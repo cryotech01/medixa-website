@@ -3,7 +3,7 @@
  * rules (docs in medixa-backend: docs/requirements/01-business-requirements.md). Copy is reviewed by the owner (Q8).
  */
 export const site = {
-  /** Name users see. Open question Q11 (DOTMEDIXA or Medixa): change it here only. */
+  /** Name users see: DOTMEDIXA (owner decision Q11, 2026-12-22). */
   name: 'DOTMEDIXA',
   legalName: 'Medis Group LLP',
   description:

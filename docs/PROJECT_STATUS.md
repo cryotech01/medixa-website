@@ -4,10 +4,10 @@ Last updated: 2026-12-22
 
 | | |
 |---|---|
-| Design | `01-frontend-design.md`: **Proposed**. The owner asked to go ahead on 2026-12-22; W0 is built on the recommended answers to Q1 (stack), Q2 (Cloudflare Pages) and Q10 (repository and git flow). Q3 (photos), Q4–Q9 and Q11 (brand name) are needed before W1 |
+| Design | `01-frontend-design.md`: **Proposed**. The owner asked to go ahead on 2026-12-22; W0 is built on the recommended answers to Q1 (stack), Q2 (Cloudflare Pages) and Q10 (repository and git flow). Q11 decided 2026-12-22: the brand name users see is **DOTMEDIXA**. Q3 (photos) and Q4–Q9 are needed before W1 |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
 | Current slice | **W0 — Foundation: built** on `feat/w0-foundation` (not pushed: the GitHub repository does not exist yet) |
-| Next slice | W1 — Public website (needs answers to Q3–Q9 and Q11) |
+| Next slice | W1 — Public website (needs answers to Q3–Q9) |
 
 ## W0 — Foundation (2026-12-22)
 
