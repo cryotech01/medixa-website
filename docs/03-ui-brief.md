@@ -154,7 +154,7 @@ Point 1 above is replaced by:
 
 - **Home:** keeps the bold Medical Blue band, the site's one brand moment (`BlueBand`).
 - **Inner pages:** a light band, the Medical Blue tint (`primary-soft`) fading to white, with the same engineering
-  grid fading out downwards; charcoal heading, blue eyebrow, the red rule, muted lead with blue links, primary and
+  grid fading out downwards and a thin (4 px) Medical Blue line along its top edge (owner); charcoal heading, blue eyebrow, the red rule, muted lead with blue links, primary and
   secondary buttons, the photo in a white frame with a shadow.
 - **The family resemblance** comes from what every page shares: the grid, the layout, the type, the red rule, the
   card style, "Where to go next" and the charcoal closing band. Blue marks what matters (buttons, icons, eyebrows,
