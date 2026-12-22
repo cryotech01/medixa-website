@@ -99,10 +99,8 @@ export default function ForEngineersPage() {
         }
         actions={
           <>
-            <ButtonLink href={`mailto:${site.supportEmail}`} variant="inverse">
-              Ask to join
-            </ButtonLink>
-            <ButtonLink href="/verification" variant="outline-inverse">
+            <ButtonLink href={`mailto:${site.supportEmail}`}>Ask to join</ButtonLink>
+            <ButtonLink href="/verification" variant="secondary">
               How verification works
             </ButtonLink>
           </>

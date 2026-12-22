@@ -81,8 +81,8 @@ Working brief: `docs/03-ui-brief.md`. Changes:
 - **Two-level header and equipment marquee** (owner, same day; UI brief §6): a slim charcoal top bar (cities; About,
   Verification, Security, support email) above the sticky main bar; the equipment list glides as a CSS marquee that
   stops on hover, keyboard focus or a tap, with no button (owner's choice) and no movement with reduced motion.
-- **One family of pages** (owner, same day; UI brief §7): every inner page opens on the same Medical Blue band as the
-  home page; feature points, checklists and link cards share one card style; every inner page ends with "Where to
+- **One family of pages** (owner, same day; UI brief §7): every inner page opens on a light hero (blue tint to white, the same
+  grid); the bold blue band stays on the home page alone (owner, §7.3); feature points, checklists and link cards share one card style; every inner page ends with "Where to
   go next", three cards to related pages (summaries written once in `src/content/pages.ts`); About shows the city
   cards; Verification's documents note is a highlighted panel.
 

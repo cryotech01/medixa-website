@@ -106,10 +106,8 @@ export default function ForHospitalsPage() {
         }
         actions={
           <>
-            <ButtonLink href={`mailto:${site.supportEmail}`} variant="inverse">
-              Ask to join
-            </ButtonLink>
-            <ButtonLink href="/how-it-works" variant="outline-inverse">
+            <ButtonLink href={`mailto:${site.supportEmail}`}>Ask to join</ButtonLink>
+            <ButtonLink href="/how-it-works" variant="secondary">
               How it works
             </ButtonLink>
           </>

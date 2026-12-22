@@ -70,10 +70,8 @@ export default async function CityPage({ params }: Props) {
         lead={<p>{city.summary}</p>}
         actions={
           <>
-            <ButtonLink href="/for-hospitals" variant="inverse">
-              For hospitals
-            </ButtonLink>
-            <ButtonLink href="/for-engineers" variant="outline-inverse">
+            <ButtonLink href="/for-hospitals">For hospitals</ButtonLink>
+            <ButtonLink href="/for-engineers" variant="secondary">
               For engineers
             </ButtonLink>
           </>

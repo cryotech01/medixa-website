@@ -146,6 +146,20 @@ Owner request: "update the UI of the other pages also, make them relate to each 
 > Best practices kept: semantic sections, each with a heading; one `<h1>` per page; contrast at least 4.5:1 (axe
 > checks every page); 44 px touch targets; no layout shift; no new dependency; motion as in §4.
 
+### 7.3 Revision: blue for the home page only
+
+Owner, same day: the brand blue on every page hero "looks odd". Agreed: a strong brand colour repeated on every
+page loses its weight and makes the site heavy and the same at first glance; the red rule also looks muddy on blue.
+Point 1 above is replaced by:
+
+- **Home:** keeps the bold Medical Blue band, the site's one brand moment (`BlueBand`).
+- **Inner pages:** a light band, the Medical Blue tint (`primary-soft`) fading to white, with the same engineering
+  grid fading out downwards; charcoal heading, blue eyebrow, the red rule, muted lead with blue links, primary and
+  secondary buttons, the photo in a white frame with a shadow.
+- **The family resemblance** comes from what every page shares: the grid, the layout, the type, the red rule, the
+  card style, "Where to go next" and the charcoal closing band. Blue marks what matters (buttons, icons, eyebrows,
+  links) instead of filling the screen.
+
 ### 7.2 Related pages
 
 | Page | Where to go next |

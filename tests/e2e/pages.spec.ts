@@ -50,11 +50,12 @@ for (const { path, jsonLd, noindex = false } of pages) {
       expect(types.sort()).toEqual([...jsonLd].sort());
     });
 
-    test('opens on the blue page hero and ends with three related pages (UI brief §7)', async ({ page }) => {
+    test('opens on the light page hero and ends with three related pages (UI brief §7)', async ({ page }) => {
       const heroColour = await page
         .getByRole('heading', { level: 1 })
         .evaluate((heading) => getComputedStyle(heading.closest('section') ?? heading).backgroundColor);
-      expect(heroColour).toBe('rgb(0, 91, 150)');
+      // The light Medical Blue tint; the bold blue band belongs to the home page alone (UI brief §7.3).
+      expect(heroColour).toBe('rgb(232, 241, 248)');
       const related = page.getByRole('region', { name: 'Where to go next.' });
       const links = related.getByRole('link');
       await expect(links).toHaveCount(3);
