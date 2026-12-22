@@ -29,3 +29,18 @@ describe('readOrigin', () => {
     expect(() => readOrigin('X', 'https://dotmedixa.com/?a=1')).toThrow(/origin only/);
   });
 });
+
+describe('readAnalyticsToken', () => {
+  it('is optional and accepts a Cloudflare token', async () => {
+    const { readAnalyticsToken } = await import('@/config');
+    expect(readAnalyticsToken(undefined)).toBeUndefined();
+    expect(readAnalyticsToken('')).toBeUndefined();
+    expect(readAnalyticsToken('0123456789abcdef0123456789abcdef')).toBe('0123456789abcdef0123456789abcdef');
+  });
+
+  it('rejects anything else, so no markup can be injected through it', async () => {
+    const { readAnalyticsToken } = await import('@/config');
+    expect(() => readAnalyticsToken('abc')).toThrow(/32-character token/);
+    expect(() => readAnalyticsToken('0123456789abcdef0123456789abcde"')).toThrow();
+  });
+});

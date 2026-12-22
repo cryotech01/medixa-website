@@ -1,11 +1,12 @@
 # medixa-website — Frontend Design
 
-Status: **Proposed** (2026-12-22); the owner asked to go ahead, so slice W0 is built on the recommended answers to Q1,
-Q2 and Q10; the other questions are needed before W1 · Repository: `medixa-website` (new) · API: `medixa-backend`
+Status: **Proposed, built slice by slice** (2026-12-22). The owner asked to go ahead: W0 is built on the recommended
+answers to Q1, Q2 and Q10; W1 on Q4–Q9 as recommended, Q11 (DOTMEDIXA) and GSAP for motion (D7). Still open: Q3
+(real photos) · Repository: `medixa-website` · API: `medixa-backend`
 
 This document is the plan for the public website and the signed-in web app used by hospitals, diagnostic centres,
 engineers and technicians. The admin app (`medixa-admin`) is a separate repository with its own design later.
-Nothing is built until the owner approves this document and answers the questions in §16.
+Each slice follows the owner's answers in §16; a slice that depends on an open question waits for it.
 
 ---
 
@@ -69,8 +70,8 @@ These are already decided in the backend documents. The frontend implements them
 | D3 | **Records are addressed by query parameter**, for example `/app/jobs/view?id=…` | A static export must know every path at build time. Query parameters keep one pre-built page per screen with no server rewrite rules | Rewrite rules per dynamic path (more moving parts, easy to break) |
 | D4 | **Hash-based CSP:** after `next build`, a small script (`scripts/csp.ts`) computes the SHA-256 of each inline script in each exported page and inserts that page's `<meta http-equiv="Content-Security-Policy">` as the first element of `<head>`. Headers that a meta tag cannot carry (`frame-ancestors`, HSTS and the rest of §11) go in `public/_headers`. An end-to-end test fails on any CSP violation | Next.js adds inline scripts to every page. Nonces need a server, and SRI alone does not cover inline scripts ([Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)). Hashes keep the site static **and** satisfy C6. The test catches a Next.js upgrade that changes its inline scripts | `'unsafe-inline'` for scripts (breaks C6) |
 | D5 | **Tailwind CSS 4**, with design tokens as CSS variables in one file (`src/styles/tokens.css`) | Zero runtime, small CSS, consistent spacing and colour. The brand colours are applied in one place | CSS-in-JS (runtime cost); a ready-made theme (template look) |
-| D6 | **Radix primitives** (`radix-ui`), unstyled, with our own styles, for dialog, menu, tabs, accordion, popover and select | Correct keyboard, focus and screen-reader behaviour, which is hard to get right by hand. Unstyled, so the site does not look like every template | A full component kit (generic look, larger) |
-| D7 | **Motion** (`motion`) loaded through `LazyMotion` with `m` components, only where animation is used; **CSS transitions** for hover, focus and colour | Small first load (a few KB, with the feature set loaded on demand, per [Motion's bundle-size guide](https://motion.dev/docs/react-reduce-bundle-size)), and it respects reduced-motion settings | GSAP (heavier, for effects we do not need); scroll-hijacking libraries such as Lenis (hurt accessibility and responsiveness) |
+| D6 | **Radix primitives** (`radix-ui`), unstyled, with our own styles, for dialog, menu, tabs, accordion, popover and select — **in the app slices (W2 onwards)**. The public site (W1) needs none: the phone menu is a native `<dialog>` and the FAQ uses native `<details>`, which give the same keyboard and screen-reader behaviour with no JavaScript library | Correct keyboard, focus and screen-reader behaviour, which is hard to get right by hand. Unstyled, so the site does not look like every template | A full component kit (generic look, larger) |
+| D7 | **GSAP 3 with ScrollTrigger** for scroll animation (owner's choice, 2026-12-22; replaces Motion). One client component (`components/motion/ScrollMotion.tsx`) animates elements marked with data attributes. **GSAP is downloaded only after the first scroll, touch or key press** (dynamic import), so it is never part of the first load. **CSS** for the hero entrance, hover, focus, the menu and the FAQ | The owner asked for GSAP. Its licence (Standard "No Charge" licence, effective 30 April 2025, [gsap.com/standard-license](https://gsap.com/standard-license)) allows commercial use, including ScrollTrigger and the formerly paid plugins, with no fee clause for charging end users; it only forbids building tools that compete with Webflow's visual animation builder. Size: about 45 KB compressed, kept out of the first load by the deferred import | Motion (the earlier plan); scroll-hijacking libraries such as Lenis or ScrollSmoother (hurt accessibility and responsiveness) |
 | D8 | **API types generated from the backend's OpenAPI document** (`openapi-typescript`, from `/api-docs/openapi.json` in development), **`openapi-fetch`** as the HTTP client, **TanStack Query** for server state | A backend change shows up as a type error, not a production bug. One small client with one middleware for auth (C1–C3). Query handles caching, retries and cursor lists | A hand-written client with hand-written types (drifts from the API) |
 | D9 | **Forms: React Hook Form + Zod.** Client rules only for quick feedback; the server's `VALIDATION_ERROR` details are mapped onto the same fields | Accessible forms without re-rendering on each key press; one schema style shared with the backend team's habits | Formik (slower, less maintained) |
 | D10 | **No global state library.** A session provider (token, user, active context) plus TanStack Query | The app's state is server data and one session | Redux or Zustand (not needed) |
@@ -84,12 +85,13 @@ These are already decided in the backend documents. The frontend implements them
 
 | Path | Purpose | Main search intent (draft, owner to confirm) |
 |---|---|---|
-| `/` | What Medixa is, the two audiences, how it works in five steps, trust and verification, call to action | "medical equipment service Pune / Mumbai" |
+| `/` | What DOTMEDIXA is, the two audiences, how it works in six steps, what we do and do not do, cities, top questions, call to action | "medical equipment service Pune / Mumbai" |
 | `/for-hospitals` | Post a job, get quotes from verified engineers, keep a machine register and service history; free for hospitals | "CT scan machine repair Pune", "MRI service engineer Mumbai" |
 | `/for-engineers` | Find imaging service work, respond with your charge, get verified, keep your history; free at launch | "biomedical engineer work Pune", "freelance MRI engineer" |
 | `/how-it-works` | The job flow in detail: post, respond, written questions, selection, introduction call, close-out | — |
 | `/verification` | How Medixa verifies engineers and organizations (trust) | — |
 | `/faq` | Honest answers: fees, who does the work, privacy, phone numbers, cities | Long-tail questions |
+| `/cities`, `/cities/<city>` | Where we work. One page per launching or live city, generated from `src/content/cities.ts`; planned cities are listed on `/cities` without a page. **A city page is `noindex` and out of the sitemap until it has real local content** (Q6) | "imaging equipment service Pune" |
 | `/about` | Medis Group LLP, mission, launch cities | Brand |
 | `/contact` | `support@dotmedixa.com`, contact form only if the owner wants one (§16) | Brand |
 | `/terms`, `/privacy` | Legal texts (OD-23). **Not published until legal approves**; until then they show "coming soon" and are `noindex` | — |
@@ -168,7 +170,7 @@ medixa-website/
 │   ├── components/
 │   │   ├── ui/                   design-system pieces: Button, Field, Dialog, Tabs, Badge, Skeleton, …
 │   │   ├── marketing/            Hero, StepFlow, AudienceSplit, FaqList, CallToAction
-│   │   └── motion/               Reveal, Stagger and the LazyMotion boundary (D7)
+│   │   └── motion/               ScrollMotion: GSAP, loaded on the first interaction (D7)
 │   ├── features/                 one folder per app area: its hooks, forms and screens
 │   │   ├── auth/  account/  organizations/  equipment/  jobs/  responses/
 │   │   ├── verification/  work/  connects/  notifications/
@@ -197,6 +199,9 @@ holds no business logic; no catch-all `utils` folder; configuration only from on
 `NEXT_PUBLIC_*` variables (the same rule as the backend's `config`).
 
 ## 7. Visual direction: a site that does not look generated
+
+The concrete look and motion of the public site (sections, blueprint grid, scroll story, motion table) are in
+`03-ui-brief.md` (2026-12-22).
 
 | Do | Avoid |
 |---|---|
@@ -257,13 +262,16 @@ three elevation levels; motion durations 150/250/400 ms with one easing curve.
 |---|---|---|
 | **Reveal**: fade and 12 px rise as a section enters the view, once | Public page sections | Text is in the HTML and visible to search engines; only opacity and transform animate |
 | **Stagger**: children appear one after another | The five-step "how it works", audience cards | At most about 400 ms in total |
-| **Step flow**: the active step highlights as you scroll | `/how-it-works` | CSS `position: sticky` plus Motion; on phones it becomes a simple vertical list |
+| **Step flow**: a line fills and the active step highlights as you scroll | Home, `/how-it-works`, city pages | GSAP ScrollTrigger (`data-progress`, `data-step`); the heading column is sticky on desktop; on phones it becomes a simple vertical list |
 | **Layout and presence**: menus, dialogs, accordions, toasts open and close smoothly | Everywhere | 150 to 250 ms |
 | **Loading**: skeletons in the shape of the coming content; a small progress line for slow actions | App | No full-screen spinner or splash screen; nothing delays the first paint |
 | **Micro-feedback**: button press, success tick, copied state | Forms | CSS where possible |
 
-Every animation is turned off or reduced to a fade when the user prefers reduced motion (`MotionConfig
-reducedMotion="user"` plus a CSS media query). Only `transform` and `opacity` are animated (no layout jank).
+Every animation is turned off when the user prefers reduced motion: GSAP is then never downloaded, and a CSS media
+query stops the CSS animations. Only `transform` and `opacity` are animated (no layout jank). Content is complete and
+visible without JavaScript; only elements still below the screen are faded before they enter, and with opacity only
+(never `visibility: hidden`), so screen readers can reach every heading before it is revealed. Browser tests check all
+of this (`tests/e2e/motion.spec.ts`).
 
 ## 9. Responsiveness and performance
 
@@ -281,11 +289,11 @@ app uses a bottom-friendly layout on phones (main actions within thumb reach). P
 | Total Blocking Time (lab stand-in for INP; good INP is ≤ 200 ms) | ≤ 200 ms |
 | Lighthouse performance / accessibility / best practices / SEO | ≥ 95 / 100 / 100 / 100 |
 | First-load JavaScript, public page | **≤ 160 KB transferred** (`lighthouserc.json`). Measured in W0 (2026-12-22): 145 KB, the Next.js 16 and React 19 baseline with no app code. Never raised without a written reason |
-| Third-party requests on public pages | 0 (until Q5 decides analytics) |
+| Third-party requests on public pages | 0 in CI. In production, only Cloudflare Web Analytics (Q5) once its token is set |
 
 **How:** static HTML; no app code, query client or API client on public pages (route groups, §6); fonts self-hosted
 with `display: swap` and size-matched fallbacks; the hero image preloaded with explicit size; every other image lazy;
-Motion's features loaded on demand; Phosphor icons imported one by one; long app lists paged with the API's cursors;
+GSAP loaded on the first interaction (D7); Phosphor icons imported one by one; long app lists paged with the API's cursors;
 immutable caching for hashed assets in `_headers`.
 
 ## 10. Accessibility
@@ -300,7 +308,7 @@ pass (NVDA, TalkBack) closes each app slice.
 - **CSP** per page (D4), roughly: `default-src 'self'; script-src 'self' 'sha256-…' [https://challenges.cloudflare.com
   on auth pages]; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: <API host>; connect-src 'self' <API
   host>; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; object-src 'none'`.
-  `style-src` allows inline styles because React and Motion set style attributes; **scripts never run inline without
+  `style-src` allows inline styles because React and GSAP set style attributes; **scripts never run inline without
   a hash**. The app slices add the S3 file host to `img-src` (signed links to photos) when they first show a photo.
   The meta tag is placed right after `<meta charset>`, before any script, so it covers every script on the page. Trusted Types: tested in slice W2 and turned on if the app runs without violations; otherwise recorded as
   a known gap.
@@ -357,8 +365,8 @@ the real content, at no cost.
 | `next` | 16.5 | runtime | D1 |
 | `react`, `react-dom` | 19.3 | runtime | D1 |
 | `tailwindcss` (+ `@tailwindcss/postcss`) | 4.3 | build | D5 |
-| `radix-ui` | 1.9 | runtime | D6 |
-| `motion` | 15.0 | runtime | D7 |
+| `radix-ui` | 1.9 | runtime (app slices) | D6 |
+| `gsap` | 3.15 | runtime (public pages, deferred) | D7 |
 | `@tanstack/react-query` | 5.108 | runtime (app only) | D8 |
 | `openapi-fetch` | 0.17 | runtime (app only) | D8 |
 | `react-hook-form`, `@hookform/resolvers`, `zod` | 7.94, 7.0, 4.6 | runtime (app only) | D9 |
@@ -369,7 +377,7 @@ the real content, at no cost.
 | `vitest`, `@testing-library/react`, `@playwright/test`, `@axe-core/playwright`, `@lhci/cli` | 5.1, 16.3, 1.66, 4.14, 0.18 | dev | D13 |
 | `typescript`, `eslint` (+ `eslint-config-next`), `prettier` | current | dev | Quality gates |
 
-**Deliberately not added:** a component kit, a CSS-in-JS library, a global state library, GSAP, smooth-scroll
+**Deliberately not added:** a component kit, a CSS-in-JS library, a global state library, smooth-scroll
 libraries, an analytics SDK, a date library (the built-in `Intl` API formats dates and ₹), a carousel.
 Versions are pinned at slice W0 to the latest patch of these lines.
 
@@ -377,15 +385,15 @@ Versions are pinned at slice W0 to the latest patch of these lines.
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | Approve the stack and approach in §3 (static export, hash-based CSP, Tailwind, Radix, Motion, generated API types)? | **Yes**, as written |
+| Q1 | Approve the stack and approach in §3 (static export, hash-based CSP, Tailwind, Radix, generated API types; GSAP for motion since 2026-12-22)? | **Yes**, as written |
 | Q2 | Host the website on **Cloudflare Pages** with `dotmedixa.com` and `staging.dotmedixa.com` (as ADR-080 already says)? | **Yes**. Workers Static Assets is the fallback, with the same files |
-| Q3 | Brand colours, logo and font: **received 2026-12-22** (§7.1). Still needed: **real photos**. Are there photos of machines, engineers or your team that we may use? | Real photos give the most trust; licensed stock only as a stop-gap |
-| Q4 | Should the **Medixa phone number** appear on public pages, or only inside the app after an engineer is selected? (Who answers it is still open.) | **Only inside the app**, after selection. The public site gives `support@dotmedixa.com` |
-| Q5 | **Analytics:** none at launch, or Cloudflare Web Analytics (free, no cookies) on public pages only? | **Cloudflare Web Analytics on public pages only**; never on app pages (C8) |
-| Q6 | **City pages** (`/pune`, `/mumbai`) for local search? | **Yes, only with real local content** (areas served, the kinds of machines). Thin pages hurt SEO |
-| Q7 | **Language:** English only in Phase 1? | **Yes**; Marathi and Hindi later if users ask |
-| Q8 | **Copy:** I draft all public text from the business rules, and you review and approve it before it goes live. No invented numbers or testimonials? | **Yes** |
-| Q9 | Contact page: email address only, or also a contact form? (A form needs a backend endpoint, which does not exist yet.) | **Email only** in Phase 1 |
+| Q3 | Brand colours, logo and font: **received 2026-12-22** (§7.1). Still needed: **real photos**. W1 uses branded line-drawing placeholders; each photo slot is one entry in `src/content/media.ts`. Are there photos of machines, engineers or your team that we may use? | Real photos give the most trust; licensed stock only as a stop-gap |
+| Q4 | Should the **Medixa phone number** appear on public pages, or only inside the app after an engineer is selected? (Who answers it is still open.) | **Decided 2026-12-22 by the owner: as recommended.** The public site shows email addresses only. Recommendation was: **Only inside the app**, after selection. The public site gives `support@dotmedixa.com` |
+| Q5 | **Analytics:** none at launch, or Cloudflare Web Analytics (free, no cookies) on public pages only? | **Decided 2026-12-22 by the owner: as recommended.** Built in W1: set `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` in Cloudflare Pages to switch it on; the CSP then allows its two origins on public pages only. Recommendation was: **Cloudflare Web Analytics on public pages only**; never on app pages (C8) |
+| Q6 | **City pages** (`/pune`, `/mumbai`) for local search? | **Decided 2026-12-22 by the owner: as recommended.** Pages live at `/cities/<city>` so the site can grow across India (owner: "we want to work all over India, starting with Pune and Mumbai"); each stays `noindex` until the owner supplies real local details (`localDetails` in `src/content/cities.ts`). Recommendation was: **Yes, only with real local content** (areas served, the kinds of machines). Thin pages hurt SEO |
+| Q7 | **Language:** English only in Phase 1? | **Decided 2026-12-22 by the owner: as recommended.** Recommendation was: **Yes**; Marathi and Hindi later if users ask |
+| Q8 | **Copy:** I draft all public text from the business rules, and you review and approve it before it goes live. No invented numbers or testimonials? | **Decided 2026-12-22 by the owner: as recommended.** The W1 copy is drafted and waits for the owner's review. Recommendation was: **Yes** |
+| Q9 | Contact page: email address only, or also a contact form? (A form needs a backend endpoint, which does not exist yet.) | **Decided 2026-12-22 by the owner: as recommended.** Recommendation was: **Email only** in Phase 1 |
 | Q10 | Create a new **private GitHub repository `medixa-website`**, same git flow as the backend (feature branches pushed by me, merged on your request)? | **Yes** |
 | Q11 | **Which name do users see**: "DOTMEDIXA" (the logo), "Medixa" (the backend, the emails from `no-reply@dotmedixa.com`, all documents), or "DOTMEDIXA" in the logo with "Medixa" in running text? | **Decided 2026-12-22 by the owner: DOTMEDIXA, everywhere users look.** The backend's emails, notices, sender name and authenticator label changed with it (`medixa-backend` branch `feat/brand-dotmedixa`); code and internal documents keep "Medixa" |
 

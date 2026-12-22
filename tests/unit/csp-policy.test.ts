@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildPolicy, inlineScriptHashes, insertPolicy } from '../../scripts/csp-policy';
+import { buildPolicy, inlineScriptHashes, insertPolicy, usesAnalytics } from '../../scripts/csp-policy';
 
 const sha = (text: string) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 
@@ -56,5 +56,26 @@ describe('insertPolicy', () => {
 
   it('refuses a page without <meta charset>', () => {
     expect(() => insertPolicy('<html><head></head></html>', "default-src 'self'")).toThrow(/meta charSet/);
+  });
+});
+
+describe('data blocks and analytics', () => {
+  it('does not hash JSON-LD data blocks, which never run', () => {
+    const html = '<script type="application/ld+json">{"a":1}</script><script>run()</script>';
+    expect(inlineScriptHashes(html)).toEqual([sha('run()')]);
+  });
+
+  it('allows Cloudflare Web Analytics only on pages that carry its beacon', () => {
+    const page =
+      '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{}"></script>';
+    expect(usesAnalytics(page)).toBe(true);
+    expect(usesAnalytics('<script src="/_next/static/a.js"></script>')).toBe(false);
+
+    const withAnalytics = buildPolicy([], 'https://api.dotmedixa.com', { analytics: true });
+    expect(withAnalytics).toContain("script-src 'self' https://static.cloudflareinsights.com");
+    expect(withAnalytics).toContain("connect-src 'self' https://api.dotmedixa.com https://cloudflareinsights.com");
+
+    const without = buildPolicy([], 'https://api.dotmedixa.com');
+    expect(without).not.toContain('cloudflareinsights');
   });
 });

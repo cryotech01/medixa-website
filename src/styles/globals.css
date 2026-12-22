@@ -37,7 +37,26 @@
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
+      /* Lets <details> animate to its natural height (FAQ), where supported. */
+      interpolate-size: allow-keywords;
     }
+
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height var(--duration-base) var(--ease-standard),
+        content-visibility var(--duration-base) allow-discrete;
+    }
+
+    details[open]::details-content {
+      height: auto;
+    }
+  }
+
+  /* The page behind the open mobile menu does not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -51,7 +70,114 @@
   }
 }
 
+/* Blueprint grid behind the hero and dark bands (UI brief §2). Put it on an aria-hidden layer, never on content: the
+   mask fades the grid out towards the edges. */
+@utility blueprint {
+  background-image:
+    linear-gradient(to right, rgb(0 91 150 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 91 150 / 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 35%, black 20%, transparent 75%);
+}
+
+@utility blueprint-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 25%, transparent 80%);
+}
+
+/* Cards that rise a little on hover or keyboard focus. */
+@utility lift {
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+
+  &:hover,
+  &:focus-within {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
 @layer components {
+  /* Marquee (UI brief §6, Marquee.tsx): two copies of the list slide left by one copy's width, then repeat. */
+  .marquee-viewport {
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
+
+  /* Sizes live here, not in utility classes, so the reduced-motion rule below can undo them. */
+  .marquee-track {
+    width: max-content;
+    animation: marquee 45s linear infinite;
+  }
+
+  .marquee-track > ul {
+    flex-shrink: 0;
+  }
+
+  /* Stops on hover, and on focus (Tab or tap) for keyboard and touch users. */
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Reduced motion: a still, wrapped list without the copy. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-viewport {
+      mask-image: none;
+    }
+
+    .marquee-track {
+      animation: none;
+      width: auto;
+      flex-wrap: wrap;
+    }
+
+    .marquee-track > ul {
+      flex-shrink: 1;
+      flex-wrap: wrap;
+      row-gap: 0.75rem;
+    }
+
+    .marquee-track > [aria-hidden='true'] {
+      display: none;
+    }
+  }
+
+  /* Mobile menu panel: slides in from the right (native <dialog>, see MobileMenu.tsx). */
+  .site-menu {
+    margin-block: 0;
+    margin-right: 0;
+    transform: translateX(100%);
+    transition:
+      transform var(--duration-base) var(--ease-standard),
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
+  }
+
+  .site-menu[open] {
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    .site-menu[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  .site-menu::backdrop {
+    background: rgb(42 51 62 / 0.5);
+  }
+
   /* Page width and side padding, shared by every section. */
   .container-page {
     width: 100%;

@@ -6,8 +6,9 @@ open decisions, testing honesty and git.
 
 ## Current state
 
-Slice **W0 (foundation)** done and merged into `main` 2026-12-22. Design: `docs/01-frontend-design.md` (Proposed;
-W0 built on the recommended answers to Q1, Q2 and Q10; the other questions are needed before W1). Status and recorded
+Slice **W0 (foundation)** done and merged into `main` 2026-12-22. Slice **W1 (public website)** built on
+`feat/w1-public-site`: copy waits for the owner's review (Q8), photos are placeholders (Q3). Design:
+`docs/01-frontend-design.md`. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
 test runs: `docs/PROJECT_STATUS.md`.
 
 ## Non-negotiable rules

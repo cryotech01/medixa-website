@@ -28,6 +28,12 @@ test.describe('home page', () => {
     await expect(page).toHaveURL(/#main$/);
   });
 
+  test('has Organization and WebSite structured data', async ({ page }) => {
+    const block = await page.locator('script[type="application/ld+json"]').textContent();
+    const types = (JSON.parse(block ?? '[]') as { '@type': string }[]).map((item) => item['@type']);
+    expect(types).toEqual(['Organization', 'WebSite']);
+  });
+
   test('describes itself to search engines and sharing apps', async ({ page }) => {
     await expect(page).toHaveTitle(/DOTMEDIXA/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /verified service engineers/i);

@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
+import { mainNavigation } from '@/content/site';
 
 // Next.js adds `<meta name="robots" content="noindex">` to this page itself.
 export const metadata: Metadata = {
@@ -23,6 +24,19 @@ export default function NotFound() {
         >
           Go to the home page
         </Link>
+        <h2 className="mt-12 text-lg font-semibold">Or try one of these</h2>
+        <ul className="mt-3 flex flex-wrap gap-x-6">
+          {mainNavigation.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </main>
       <SiteFooter />
     </>

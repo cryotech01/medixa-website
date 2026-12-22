@@ -42,6 +42,9 @@ describe('colour contrast (WCAG AA)', () => {
     ['brand-white', 'primary-hover'],
     ['brand-white', 'surface-dark'],
     ['brand-white', 'danger'],
+    ['ink', 'primary-soft'],
+    ['muted', 'primary-soft'],
+    ['primary', 'primary-soft'],
   ];
 
   it.each(textPairs)('%s text on %s is at least 4.5:1', (foreground, background) => {
