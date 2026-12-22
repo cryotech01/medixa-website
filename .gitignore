@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Local environment (never commit)
+.env
+.env.*
+!.env.example
+
+# The owner's brand package (print and social files). Only the web files are copied into public/brand/.
+DOTMEDIXA_Logo_Package/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
