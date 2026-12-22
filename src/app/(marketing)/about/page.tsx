@@ -1,5 +1,7 @@
 import { CallToAction } from '@/components/marketing/CallToAction';
+import { CityCards } from '@/components/marketing/CityCards';
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { cityList } from '@/content/cities';
 import { photos } from '@/content/media';
@@ -72,8 +74,13 @@ export default function AboutPage() {
             title={`${cityList()} first. Then the rest of India.`}
             lead="We open one city at a time, so each one starts with verified engineers ready to respond."
           />
+          <div className="mt-12">
+            <CityCards />
+          </div>
         </div>
       </section>
+
+      <RelatedPages paths={['/verification', '/cities', '/contact']} />
 
       <CallToAction />
     </>

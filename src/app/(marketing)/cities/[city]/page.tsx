@@ -6,6 +6,7 @@ import { AudienceSplit } from '@/components/marketing/AudienceSplit';
 import { CallToAction } from '@/components/marketing/CallToAction';
 import { EquipmentList } from '@/components/marketing/EquipmentList';
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { StepStory } from '@/components/marketing/StepStory';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -69,8 +70,10 @@ export default async function CityPage({ params }: Props) {
         lead={<p>{city.summary}</p>}
         actions={
           <>
-            <ButtonLink href="/for-hospitals">For hospitals</ButtonLink>
-            <ButtonLink href="/for-engineers" variant="secondary">
+            <ButtonLink href="/for-hospitals" variant="inverse">
+              For hospitals
+            </ButtonLink>
+            <ButtonLink href="/for-engineers" variant="outline-inverse">
               For engineers
             </ButtonLink>
           </>
@@ -115,6 +118,8 @@ export default async function CityPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      <RelatedPages paths={['/how-it-works', '/verification', '/faq']} />
 
       <CallToAction />
     </>

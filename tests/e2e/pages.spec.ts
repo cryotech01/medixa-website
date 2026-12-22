@@ -50,6 +50,18 @@ for (const { path, jsonLd, noindex = false } of pages) {
       expect(types.sort()).toEqual([...jsonLd].sort());
     });
 
+    test('opens on the blue page hero and ends with three related pages (UI brief §7)', async ({ page }) => {
+      const heroColour = await page
+        .getByRole('heading', { level: 1 })
+        .evaluate((heading) => getComputedStyle(heading.closest('section') ?? heading).backgroundColor);
+      expect(heroColour).toBe('rgb(0, 91, 150)');
+      const related = page.getByRole('region', { name: 'Where to go next.' });
+      const links = related.getByRole('link');
+      await expect(links).toHaveCount(3);
+      const hrefs = await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href')));
+      expect(hrefs, 'a page never links to itself').not.toContain(path);
+    });
+
     test('has no detectable accessibility problems and fits the screen', async ({ page }) => {
       await expectNoAccessibilityViolations(page);
       await expectNoHorizontalOverflow(page);

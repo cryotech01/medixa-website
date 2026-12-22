@@ -1,5 +1,6 @@
 import { CallToAction } from '@/components/marketing/CallToAction';
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { StepStory } from '@/components/marketing/StepStory';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { site } from '@/content/site';
@@ -68,13 +69,15 @@ export default function HowItWorksPage() {
         <SectionHeading id="types-heading" eyebrow="Kinds of job" title="Four kinds of job." />
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal-stagger>
           {site.jobTypes.map((type) => (
-            <li key={type.name} className="rounded-lg border border-divider p-6">
+            <li key={type.name} className="rounded-xl border border-divider bg-surface p-6">
               <h3 className="font-semibold text-ink">{type.name}</h3>
               <p className="mt-2 text-sm text-muted">{type.description}</p>
             </li>
           ))}
         </ul>
       </section>
+
+      <RelatedPages paths={['/for-hospitals', '/for-engineers', '/verification']} />
 
       <CallToAction />
     </>

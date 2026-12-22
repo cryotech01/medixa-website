@@ -81,6 +81,10 @@ Working brief: `docs/03-ui-brief.md`. Changes:
 - **Two-level header and equipment marquee** (owner, same day; UI brief §6): a slim charcoal top bar (cities; About,
   Verification, Security, support email) above the sticky main bar; the equipment list glides as a CSS marquee that
   stops on hover, keyboard focus or a tap, with no button (owner's choice) and no movement with reduced motion.
+- **One family of pages** (owner, same day; UI brief §7): every inner page opens on the same Medical Blue band as the
+  home page; feature points, checklists and link cards share one card style; every inner page ends with "Where to
+  go next", three cards to related pages (summaries written once in `src/content/pages.ts`); About shows the city
+  cards; Verification's documents note is a highlighted panel.
 
 **Recorded run (2026-12-22, from a clean `out/`, `.next/`, `test-results/`, `.lighthouseci/`):** format, lint,
 typecheck clean; `npm test` 3 files, **37 passed**; build 16 pages with CSP; `npx playwright test` **221 passed**,

@@ -1,6 +1,7 @@
 import { CallToAction } from '@/components/marketing/CallToAction';
 import { CityCards } from '@/components/marketing/CityCards';
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { cityList, plannedCities } from '@/content/cities';
 import { site } from '@/content/site';
@@ -64,6 +65,8 @@ export default function CitiesPage() {
           ) : null}
         </div>
       </section>
+
+      <RelatedPages paths={['/for-hospitals', '/for-engineers', '/about']} />
 
       <CallToAction />
     </>

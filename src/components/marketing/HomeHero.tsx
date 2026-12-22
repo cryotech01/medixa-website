@@ -4,6 +4,7 @@ import { cityList } from '@/content/cities';
 
 import { ButtonLink } from '../ui/ButtonLink';
 
+import { BlueBand } from './BlueBand';
 import { HeroVisual } from './HeroVisual';
 import { StatusPill } from './StatusPill';
 
@@ -17,15 +18,7 @@ const points = ['Free for hospitals and centres', 'Verified engineers only', 'No
 export function HomeHero() {
   return (
     <section className="relative isolate overflow-hidden bg-primary text-white">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,var(--color-primary)_0%,var(--color-primary-hover)_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(55%_60%_at_78%_38%,rgb(255_255_255/0.14),transparent_70%)]"
-      />
-      <div aria-hidden="true" className="blueprint-dark absolute inset-0 -z-10" />
+      <BlueBand />
 
       <div className="container-page grid gap-14 pb-16 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:items-center lg:gap-16 lg:pb-24 lg:pt-20">
         <div>

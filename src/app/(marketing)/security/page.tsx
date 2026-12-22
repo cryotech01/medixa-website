@@ -1,4 +1,5 @@
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { site } from '@/content/site';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -32,16 +33,9 @@ export default function SecurityPage() {
         title="Found a security problem? Tell us."
         lead={
           <p>
-            Write to{' '}
-            <a className="font-medium text-primary underline underline-offset-4" href={`mailto:${site.securityEmail}`}>
-              {site.securityEmail}
-            </a>
-            . Please do not include passwords, one-time codes or other people’s personal data. Our contact details are
-            also published in{' '}
-            <a className="font-medium text-primary underline underline-offset-4" href="/.well-known/security.txt">
-              security.txt
-            </a>
-            .
+            Write to <a href={`mailto:${site.securityEmail}`}>{site.securityEmail}</a>. Please do not include passwords,
+            one-time codes or other people’s personal data. Our contact details are also published in{' '}
+            <a href="/.well-known/security.txt">security.txt</a>.
           </p>
         }
       />
@@ -72,6 +66,8 @@ export default function SecurityPage() {
           </ul>
         </div>
       </section>
+
+      <RelatedPages paths={['/verification', '/faq', '/contact']} />
     </>
   );
 }

@@ -119,3 +119,45 @@ Owner request: "use the marquee in the website, also try the small navbar, doubl
 | Main bar | Unchanged, still sticky with the shadow once scrolled |
 | Marquee | Equipment labels as chips separated by small red dots; one full pass in about 45 s; edge fade with a mask; a focusable region named "Moving list of imaging equipment"; stops on hover, on keyboard focus and on a tap; no button (owner); reduced motion: static and wrapped |
 | Tests | The top bar's links work; the marquee stops on hover, on focus and on a tap; it is read once; with reduced motion it does not move; the only endless animation on a page is the focusable marquee |
+
+## 7. Addendum (2026-12-22): one family of pages
+
+Owner request: "update the UI of the other pages also, make them relate to each other, use best practices".
+
+### 7.1 The prompt
+
+> The home page now opens on a Medical Blue band; every inner page still opens on the old white hero, so the site
+> reads as two websites. Make every page part of one family, and let each page lead to the next, without inventing
+> any content (§1) and without slowing the site:
+>
+> 1. **One hero for every page.** Inner pages open on the same Medical Blue band as the home page (gradient, soft
+>    glow, engineering grid), with white breadcrumbs, a small eyebrow, the page's one `<h1>` in white, the red rule,
+>    the lead and white buttons. Shorter than the home hero; pages without a photo use one column.
+> 2. **One card language.** Feature points, checklists and link cards share the home page's card: white, 12 px
+>    radius, a hairline border, an icon on a soft blue tile. Only cards that are links lift on hover.
+> 3. **Pages that lead somewhere.** Before the closing band, every inner page ends with "Where to go next": three
+>    cards to the pages a reader of this page most likely needs next (a hospital reader to how it works and
+>    verification; an engineer to verification and the FAQ; and so on). Card titles and summaries are written once
+>    (`src/content/pages.ts`), so a page is described the same way everywhere. This is also good internal linking
+>    for search engines.
+> 4. **Fill the thin pages with what we already know.** About shows the city cards under "where we are going";
+>    Verification's "your documents stay private" becomes a highlighted panel.
+>
+> Best practices kept: semantic sections, each with a heading; one `<h1>` per page; contrast at least 4.5:1 (axe
+> checks every page); 44 px touch targets; no layout shift; no new dependency; motion as in §4.
+
+### 7.2 Related pages
+
+| Page | Where to go next |
+|---|---|
+| For hospitals | How it works · Verification · Cities |
+| For engineers | Verification · How it works · FAQ |
+| How it works | For hospitals · For engineers · Verification |
+| Verification | For engineers · Security · FAQ |
+| FAQ | How it works · Verification · Contact |
+| Cities | For hospitals · For engineers · About |
+| A city page | How it works · Verification · FAQ |
+| About | Verification · Cities · Contact |
+| Contact | FAQ · How it works · Security |
+| Security | Verification · FAQ · Contact |
+| Terms, Privacy | Security · FAQ · Contact |

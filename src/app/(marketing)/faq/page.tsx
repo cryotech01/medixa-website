@@ -1,6 +1,7 @@
 import { CallToAction } from '@/components/marketing/CallToAction';
 import { FaqList } from '@/components/marketing/FaqList';
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { allFaqItems, faqGroups } from '@/content/faq';
 import { site } from '@/content/site';
@@ -24,11 +25,7 @@ export default function FaqPage() {
         title="Frequently asked questions."
         lead={
           <p>
-            Not answered here? Write to{' '}
-            <a className="font-medium text-primary underline underline-offset-4" href={`mailto:${site.supportEmail}`}>
-              {site.supportEmail}
-            </a>
-            .
+            Not answered here? Write to <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.
           </p>
         }
       />
@@ -59,6 +56,8 @@ export default function FaqPage() {
           ))}
         </div>
       </div>
+
+      <RelatedPages paths={['/how-it-works', '/verification', '/contact']} />
 
       <CallToAction />
     </>

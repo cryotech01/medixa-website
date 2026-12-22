@@ -10,7 +10,9 @@ import {
 import { CallToAction } from '@/components/marketing/CallToAction';
 import { FaqList } from '@/components/marketing/FaqList';
 import { FeatureGrid } from '@/components/marketing/FeatureGrid';
+import { NumberedChecks } from '@/components/marketing/NumberedChecks';
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -104,8 +106,10 @@ export default function ForHospitalsPage() {
         }
         actions={
           <>
-            <ButtonLink href={`mailto:${site.supportEmail}`}>Ask to join</ButtonLink>
-            <ButtonLink href="/how-it-works" variant="secondary">
+            <ButtonLink href={`mailto:${site.supportEmail}`} variant="inverse">
+              Ask to join
+            </ButtonLink>
+            <ButtonLink href="/how-it-works" variant="outline-inverse">
               How it works
             </ButtonLink>
           </>
@@ -129,7 +133,7 @@ export default function ForHospitalsPage() {
           />
           <ul className="mt-12 grid gap-4 sm:grid-cols-2" data-reveal-stagger>
             {site.jobTypes.map((type) => (
-              <li key={type.name} className="rounded-lg border border-divider bg-surface p-6">
+              <li key={type.name} className="rounded-xl border border-divider bg-surface p-6">
                 <h3 className="text-lg font-semibold text-ink">{type.name}</h3>
                 <p className="mt-2 text-muted">{type.description}</p>
               </li>
@@ -153,16 +157,9 @@ export default function ForHospitalsPage() {
             title="We verify your organization once."
             lead="You can post jobs and choose an engineer straight away. Before our coordinator makes your first introduction, we check:"
           />
-          <ol className="space-y-4 lg:pt-14" data-reveal-stagger>
-            {organizationChecks.map((check, index) => (
-              <li key={check} className="flex gap-4 rounded-lg bg-surface-alt p-5">
-                <span aria-hidden="true" className="font-bold text-primary">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                {check}
-              </li>
-            ))}
-          </ol>
+          <div className="lg:pt-14">
+            <NumberedChecks checks={organizationChecks} />
+          </div>
         </div>
       </section>
 
@@ -174,6 +171,8 @@ export default function ForHospitalsPage() {
           </div>
         </div>
       </section>
+
+      <RelatedPages paths={['/how-it-works', '/verification', '/cities']} />
 
       <CallToAction />
     </>

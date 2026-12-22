@@ -1,4 +1,5 @@
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { site } from '@/content/site';
 import { pageMetadata } from '@/lib/seo/metadata';
 
@@ -13,19 +14,18 @@ export const metadata = pageMetadata({
 
 export default function TermsPage() {
   return (
-    <PageHero
-      trail={[{ name: 'Terms of use', path: '/terms' }]}
-      title="Terms of use"
-      lead={
-        <p>
-          Our terms of use are being prepared and will be published here before the platform opens. Questions until
-          then:{' '}
-          <a className="font-medium text-primary underline underline-offset-4" href={`mailto:${site.supportEmail}`}>
-            {site.supportEmail}
-          </a>
-          .
-        </p>
-      }
-    />
+    <>
+      <PageHero
+        trail={[{ name: 'Terms of use', path: '/terms' }]}
+        title="Terms of use"
+        lead={
+          <p>
+            Our terms of use are being prepared and will be published here before the platform opens. Questions until
+            then: <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.
+          </p>
+        }
+      />
+      <RelatedPages paths={['/security', '/faq', '/contact']} />
+    </>
   );
 }

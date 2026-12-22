@@ -4,6 +4,7 @@ import { CallToAction } from '@/components/marketing/CallToAction';
 import { FaqList } from '@/components/marketing/FaqList';
 import { FeatureGrid } from '@/components/marketing/FeatureGrid';
 import { PageHero } from '@/components/marketing/PageHero';
+import { RelatedPages } from '@/components/marketing/RelatedPages';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -98,8 +99,10 @@ export default function ForEngineersPage() {
         }
         actions={
           <>
-            <ButtonLink href={`mailto:${site.supportEmail}`}>Ask to join</ButtonLink>
-            <ButtonLink href="/verification" variant="secondary">
+            <ButtonLink href={`mailto:${site.supportEmail}`} variant="inverse">
+              Ask to join
+            </ButtonLink>
+            <ButtonLink href="/verification" variant="outline-inverse">
               How verification works
             </ButtonLink>
           </>
@@ -128,7 +131,7 @@ export default function ForEngineersPage() {
           />
           <div className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6" data-reveal-stagger>
             {roles.map((role) => (
-              <article key={role.title} className="rounded-lg border border-divider bg-surface p-6 sm:p-8">
+              <article key={role.title} className="rounded-xl border border-divider bg-surface p-6 sm:p-8">
                 <h3 className="text-xl font-semibold text-ink">{role.title}</h3>
                 <p className="mt-2 text-muted">{role.text}</p>
                 <h4 className="mt-6 text-sm font-semibold uppercase tracking-[0.12em] text-ink">Documents</h4>
@@ -171,6 +174,8 @@ export default function ForEngineersPage() {
           </div>
         </div>
       </section>
+
+      <RelatedPages paths={['/verification', '/how-it-works', '/faq']} />
 
       <CallToAction />
     </>
