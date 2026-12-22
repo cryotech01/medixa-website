@@ -11,13 +11,13 @@ export function CityCards() {
         <li key={city.slug}>
           <Link
             href={`/cities/${city.slug}`}
-            className="group flex h-full flex-col rounded-lg border border-divider bg-surface p-6 transition-colors duration-(--duration-base) hover:border-primary"
+            className="group lift flex h-full flex-col rounded-xl border border-divider bg-surface p-6 hover:border-primary"
           >
             <span className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] text-primary">
               <MapPin aria-hidden="true" size={18} weight="bold" />
               {city.status === 'live' ? 'Live' : 'Launching'}
             </span>
-            <span className="mt-3 text-2xl font-bold text-ink">{city.name}</span>
+            <span className="mt-4 text-3xl font-bold text-ink">{city.name}</span>
             <span className="text-sm text-muted">{city.state}</span>
             <span className="mt-5 inline-flex items-center gap-2 font-semibold text-primary">
               {city.name} page
@@ -34,7 +34,7 @@ export function CityCards() {
       <li>
         <Link
           href="/cities"
-          className="group flex h-full flex-col justify-between rounded-lg border border-dashed border-control-border p-6 transition-colors duration-(--duration-base) hover:border-primary"
+          className="group lift flex h-full flex-col justify-between rounded-xl border border-dashed border-control-border bg-surface p-6 hover:border-primary"
         >
           <span>
             <span className="block text-2xl font-bold text-ink">More of India next</span>

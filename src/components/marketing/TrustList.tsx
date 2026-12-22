@@ -14,15 +14,18 @@ const doesNot = [
   'Publish ratings or price lists.',
 ];
 
-/** What DOTMEDIXA does and does not do: the honest summary of the business rules (design §4.2 honesty rule). */
+/**
+ * What DOTMEDIXA does and does not do, the honest summary of the business rules (design §4.2), for the charcoal trust
+ * band. White text only on charcoal (design §7.1); the icons sit in filled circles so they keep their contrast.
+ */
 export function TrustList({ name }: { name: string }) {
   return (
     <div className="grid gap-5 md:grid-cols-2 md:gap-6" data-reveal-stagger>
-      <div className="rounded-lg bg-surface p-6 sm:p-8">
-        <h3 className="text-lg font-semibold text-ink">{name} does</h3>
-        <ul className="mt-5 space-y-4">
+      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+        <h3 className="text-lg font-semibold text-white">{name} does</h3>
+        <ul className="mt-6 space-y-5">
           {does.map((line) => (
-            <li key={line} className="flex gap-3">
+            <li key={line} className="flex gap-4 text-white/90">
               <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-white">
                 <Check aria-hidden="true" size={14} weight="bold" />
               </span>
@@ -31,12 +34,12 @@ export function TrustList({ name }: { name: string }) {
           ))}
         </ul>
       </div>
-      <div className="rounded-lg bg-surface p-6 sm:p-8">
-        <h3 className="text-lg font-semibold text-ink">{name} does not</h3>
-        <ul className="mt-5 space-y-4">
+      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+        <h3 className="text-lg font-semibold text-white">{name} does not</h3>
+        <ul className="mt-6 space-y-5">
           {doesNot.map((line) => (
-            <li key={line} className="flex gap-3">
-              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-accent text-accent">
+            <li key={line} className="flex gap-4 text-white/90">
+              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-white">
                 <X aria-hidden="true" size={12} weight="bold" />
               </span>
               {line}

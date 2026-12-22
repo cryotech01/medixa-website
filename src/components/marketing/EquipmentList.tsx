@@ -7,7 +7,7 @@ export function EquipmentList() {
       {site.equipmentCategories.map((category) => (
         <li
           key={category}
-          className="rounded-full border border-divider bg-surface px-4 py-2 text-sm font-medium text-ink sm:text-base"
+          className="rounded-full border border-divider bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-(--duration-fast) hover:border-primary hover:text-primary sm:text-base"
         >
           {category}
         </li>

@@ -1,9 +1,11 @@
 import { ArrowRight, Hospital, Wrench } from '@phosphor-icons/react/dist/ssr';
+import clsx from 'clsx';
 import Link from 'next/link';
 
 const audiences = [
   {
     icon: Hospital,
+    rule: 'border-t-primary',
     title: 'Hospitals and diagnostic centres',
     href: '/for-hospitals',
     link: 'For hospitals',
@@ -16,6 +18,7 @@ const audiences = [
   },
   {
     icon: Wrench,
+    rule: 'border-t-surface-dark',
     title: 'Service engineers and technicians',
     href: '/for-engineers',
     link: 'For engineers',
@@ -32,15 +35,15 @@ const audiences = [
 export function AudienceSplit() {
   return (
     <div className="grid gap-5 md:grid-cols-2 md:gap-6" data-reveal-stagger>
-      {audiences.map(({ icon: Icon, title, href, link, points }) => (
+      {audiences.map(({ icon: Icon, rule, title, href, link, points }) => (
         <article
           key={href}
-          className="flex flex-col rounded-lg border border-divider bg-surface p-6 transition-shadow duration-(--duration-base) hover:shadow-md sm:p-8"
+          className={clsx('lift flex flex-col rounded-xl border border-t-4 border-divider bg-surface p-6 sm:p-8', rule)}
         >
-          <span className="flex size-12 items-center justify-center rounded-md bg-surface-alt text-primary">
+          <span className="flex size-14 items-center justify-center rounded-lg bg-primary-soft text-primary">
             <Icon aria-hidden="true" size={28} weight="regular" />
           </span>
-          <h3 className="mt-5 text-xl font-semibold text-ink">{title}</h3>
+          <h3 className="mt-6 text-2xl font-bold text-ink">{title}</h3>
           <ul className="mt-4 flex-1 space-y-3 text-muted">
             {points.map((point) => (
               <li key={point} className="flex gap-3">

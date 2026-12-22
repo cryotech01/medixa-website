@@ -60,6 +60,30 @@ Last updated: 2026-12-22
 | `npm run lhci` (mobile, 4 pages × 3 runs: `/`, `/for-hospitals`, `/how-it-works`, `/faq`) | every assertion passed; **performance, accessibility, best practices and SEO 1.00 in all 12 runs**; LCP 0.76–0.93 s, CLS 0, TBT 41–59 ms; JavaScript 149 KB transferred (budget 160 KB), 0 third-party requests. An earlier run the same day had one outlier (`/how-it-works` performance 0.93, TBT 320 ms) |
 | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 
+### W1 visual refresh (2026-12-22, owner: "make it professional, animated and attractive")
+
+Working brief: `docs/03-ui-brief.md`. Changes:
+
+- **Hero:** blueprint grid background; status pill whose dot pulses three times; a red underline that draws itself
+  under "imaging machines" (the heading text itself is never hidden, so LCP is unaffected); trust ticks; the example
+  job card with a scan line (three passes, then stops), responses that pop in, and the coordinator chip last; slight
+  drift on desktop scroll.
+- **Scroll story** (home, `/how-it-works`, city pages): six example product screens in a phone frame beside the steps
+  on desktop: post, alert, responses, choose, introduction call, closed. The screen follows the step in the middle of
+  the window. Hidden from screen readers (the steps carry the content); screen 1 without JavaScript.
+- **Rhythm:** sections alternate white, a Medical Blue tint (new token `primary-soft` #E8F1F8, contrast tested), white
+  and charcoal. The trust section is now a charcoal band with white text.
+- **Cards:** coloured top rule, larger icons, lift on hover and focus; city cards and role cards too. Inner-page heroes
+  get the blueprint grid and a self-drawing red rule; the closing band gets a grid and larger type.
+- **Accessibility:** every CSS loop stops after three cycles (WCAG 2.2.2), checked by a test.
+
+**Recorded run (2026-12-22, from a clean `out/`, `.next/`, `test-results/`, `.lighthouseci/`):** format, lint,
+typecheck clean; `npm test` 3 files, **37 passed**; build 16 pages with CSP; `npx playwright test` **221 passed**,
+0 failed, 7 skipped (phone-only and desktop-only tests on the other sizes); the motion tests also passed three times in
+a row (`--repeat-each=3`, 66 passed); `npm run lhci` 4 pages × 3 runs, every assertion passed, **all four
+categories 1.00 in all 12 runs**, LCP 0.76–0.93 s, CLS 0, TBT 39–78 ms, JavaScript 149 KB; `npm audit` 0
+vulnerabilities.
+
 **Waiting for the owner:** review of all W1 text and the look (Q8); real photos (Q3); local details for Pune and
 Mumbai to make the city pages indexable (Q6); the Cloudflare Pages project and the analytics token when the site goes
 online.

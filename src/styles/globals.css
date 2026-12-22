@@ -70,6 +70,38 @@
   }
 }
 
+/* Blueprint grid behind the hero and dark bands (UI brief §2). Put it on an aria-hidden layer, never on content: the
+   mask fades the grid out towards the edges. */
+@utility blueprint {
+  background-image:
+    linear-gradient(to right, rgb(0 91 150 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 91 150 / 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 35%, black 20%, transparent 75%);
+}
+
+@utility blueprint-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 25%, transparent 80%);
+}
+
+/* Cards that rise a little on hover or keyboard focus. */
+@utility lift {
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+
+  &:hover,
+  &:focus-within {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
 @layer components {
   /* Mobile menu panel: slides in from the right (native <dialog>, see MobileMenu.tsx). */
   .site-menu {

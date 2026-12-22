@@ -1,6 +1,6 @@
 import { CallToAction } from '@/components/marketing/CallToAction';
 import { PageHero } from '@/components/marketing/PageHero';
-import { StepFlow } from '@/components/marketing/StepFlow';
+import { StepStory } from '@/components/marketing/StepStory';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { site } from '@/content/site';
 import { jobSteps } from '@/content/steps';
@@ -47,9 +47,7 @@ export default function HowItWorksPage() {
         <h2 id="flow-heading" className="sr-only">
           The steps
         </h2>
-        <div className="max-w-3xl">
-          <StepFlow steps={jobSteps} detailed />
-        </div>
+        <StepStory steps={jobSteps} detailed />
       </section>
 
       <section aria-labelledby="roles-heading" className="bg-surface-alt">
@@ -57,7 +55,7 @@ export default function HowItWorksPage() {
           <SectionHeading id="roles-heading" eyebrow="Who does what" title="Three parties, clear roles." />
           <dl className="mt-12 grid gap-4 md:grid-cols-3" data-reveal-stagger>
             {roles.map((role) => (
-              <div key={role.who} className="rounded-lg bg-surface p-6">
+              <div key={role.who} className="lift rounded-xl border-t-4 border-t-primary bg-surface p-6">
                 <dt className="text-lg font-semibold text-ink">{role.who}</dt>
                 <dd className="mt-2 text-muted">{role.does}</dd>
               </div>

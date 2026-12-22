@@ -6,7 +6,7 @@ import { AudienceSplit } from '@/components/marketing/AudienceSplit';
 import { CallToAction } from '@/components/marketing/CallToAction';
 import { EquipmentList } from '@/components/marketing/EquipmentList';
 import { PageHero } from '@/components/marketing/PageHero';
-import { StepFlow } from '@/components/marketing/StepFlow';
+import { StepStory } from '@/components/marketing/StepStory';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -107,12 +107,12 @@ export default async function CityPage({ params }: Props) {
         </div>
       </section>
 
-      <section aria-labelledby="steps-heading" className="bg-surface-alt">
-        <div className="container-page grid gap-12 py-16 sm:py-24 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <SectionHeading id="steps-heading" eyebrow="How it works" title={`A job in ${city.name}, step by step.`} />
+      <section aria-labelledby="steps-heading" className="bg-primary-soft">
+        <div className="container-page py-16 sm:py-24">
+          <SectionHeading id="steps-heading" eyebrow="How it works" title={`A job in ${city.name}, step by step.`} />
+          <div className="mt-12">
+            <StepStory steps={jobSteps} />
           </div>
-          <StepFlow steps={jobSteps} />
         </div>
       </section>
 

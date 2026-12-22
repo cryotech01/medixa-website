@@ -11,7 +11,8 @@ import { useEffect } from 'react';
  * - `data-reveal-stagger`: its children do the same, one after another.
  * - `data-progress`: a line that fills as its parent scrolls past (scaleY from 0 to 1).
  * - `data-step`: gets `data-active="true"` while it is in the middle of the screen.
- * - `data-parallax`: drifts slightly with the scroll, on large screens only.
+ * - `data-step-story`: gets `data-active="<index>"` of its active step, which picks the product screen shown.
+ * - `data-parallax`, `data-drift`: move slightly with the scroll, on large screens only.
  * - `data-site-header`: gets `data-scrolled="true"` once the page has scrolled.
  *
  * Rules that keep the site fast and accessible:
@@ -106,16 +107,29 @@ function animatePage(gsap: Gsap, ScrollTrigger: ScrollTriggerType) {
   }
 
   for (const step of all('[data-step]')) {
+    // Inside a scroll story, the active step also chooses the product screen shown beside the steps.
+    const story = step.closest<HTMLElement>('[data-step-story]');
+    const index = story ? [...story.querySelectorAll('[data-step]')].indexOf(step) : -1;
     ScrollTrigger.create({
       trigger: step,
       start: 'top 62%',
       end: 'bottom 62%',
-      onToggle: (self) => (step.dataset.active = String(self.isActive)),
+      onToggle: (self) => {
+        step.dataset.active = String(self.isActive);
+        if (story && self.isActive) story.dataset.active = String(index);
+      },
     });
   }
 
   const largeScreens = gsap.matchMedia();
   largeScreens.add('(min-width: 64rem)', () => {
+    for (const element of all('[data-drift]')) {
+      gsap.to(element, {
+        yPercent: -8,
+        ease: 'none',
+        scrollTrigger: { trigger: element, start: 'top 20%', end: 'bottom top', scrub: true },
+      });
+    }
     for (const image of all('[data-parallax]')) {
       gsap.fromTo(
         image,

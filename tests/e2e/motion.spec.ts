@@ -79,3 +79,57 @@ test.describe('with reduced motion', () => {
     expect(hidden).toBe(0);
   });
 });
+
+test('no animation on the page loops forever (WCAG 2.2.2)', async ({ page }) => {
+  await page.goto('/');
+  const endless = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((animation) => animation.effect?.getComputedTiming().iterations === Infinity)
+      .map((animation) => (animation as CSSAnimation).animationName ?? 'unknown'),
+  );
+  expect(endless).toEqual([]);
+});
+
+test.describe('scroll story', () => {
+  test('shows the product screen of the step in the middle of the screen', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the product screens are shown on desktop only');
+    await page.goto('/');
+    const story = page.locator('[data-step-story]').first();
+    await expect(story).toHaveAttribute('data-active', '0');
+
+    // Scroll step by step, as a person would, until the fourth step reaches the middle.
+    const fourth = story.locator('[data-step]').nth(3);
+    for (let i = 0; i < 40; i++) {
+      const top = await fourth.evaluate((step) => step.getBoundingClientRect().top);
+      if (top < windowMiddle(page)) break;
+      // Instant, not the site's smooth scrolling, so the position is known when it is checked.
+      await page.evaluate(() => window.scrollBy({ top: 80, behavior: 'instant' }));
+      await page.waitForTimeout(30);
+    }
+    await expect(story).toHaveAttribute('data-active', '3');
+    await expect(fourth).toHaveAttribute('data-active', 'true');
+    await expect(story.getByText('Choose one', { exact: true }).locator('..')).toHaveCSS('opacity', '1');
+  });
+
+  test('without JavaScript the first screen is shown, and the mock-up is hidden from screen readers', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.goto('/how-it-works');
+    const story = page.locator('[data-step-story]');
+    await expect(story).toHaveAttribute('data-active', '0');
+    const phone = story.locator(':scope > [aria-hidden="true"]');
+    await phone.scrollIntoViewIfNeeded();
+    // The screens are stacked in one place; only the active one is opaque.
+    await expect(phone.getByText('Post a job', { exact: true }).locator('..')).toHaveCSS('opacity', '1');
+    await expect(phone.getByText('Job closed', { exact: true }).locator('..')).toHaveCSS('opacity', '0');
+    await context.close();
+  });
+});
+
+/** About the middle of an 800 px high window, where a step becomes active (start: 'top 62%'). */
+function windowMiddle(page: import('@playwright/test').Page): number {
+  return (page.viewportSize()?.height ?? 800) * 0.58;
+}

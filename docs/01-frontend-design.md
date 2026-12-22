@@ -200,6 +200,9 @@ holds no business logic; no catch-all `utils` folder; configuration only from on
 
 ## 7. Visual direction: a site that does not look generated
 
+The concrete look and motion of the public site (sections, blueprint grid, scroll story, motion table) are in
+`03-ui-brief.md` (2026-12-22).
+
 | Do | Avoid |
 |---|---|
 | A clear grid with deliberate asymmetry; generous white space; content-led layouts | Everything centred in identical card grids |

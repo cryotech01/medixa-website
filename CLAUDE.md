@@ -8,7 +8,7 @@ open decisions, testing honesty and git.
 
 Slice **W0 (foundation)** done and merged into `main` 2026-12-22. Slice **W1 (public website)** built on
 `feat/w1-public-site`: copy waits for the owner's review (Q8), photos are placeholders (Q3). Design:
-`docs/01-frontend-design.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
+`docs/01-frontend-design.md`. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
 test runs: `docs/PROJECT_STATUS.md`.
 
 ## Non-negotiable rules
