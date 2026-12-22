@@ -33,6 +33,24 @@ test.describe('navigation', () => {
     await expect(nav.getByRole('link', { name: 'FAQ' })).toHaveAttribute('aria-current', 'page');
   });
 
+  test('the top bar links to the cities and, on wider screens, the company pages', async ({ page, isMobile }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: /Pune · Mumbai · more cities soon/ }).click();
+    await expect(page).toHaveURL(/\/cities$/);
+    const company = page.getByRole('navigation', { name: 'Company' });
+    if (isMobile) {
+      // Phones show the cities line only; the menu holds the other links.
+      await expect(company.getByRole('link', { name: 'Verification' })).toBeHidden();
+      return;
+    }
+    await company.getByRole('link', { name: 'Verification' }).click();
+    await expect(page).toHaveURL(/\/verification$/);
+    await expect(company.getByRole('link', { name: 'support@dotmedixa.com' })).toHaveAttribute(
+      'href',
+      'mailto:support@dotmedixa.com',
+    );
+  });
+
   test('FAQ answers open and close without JavaScript', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

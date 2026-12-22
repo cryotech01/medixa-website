@@ -85,3 +85,37 @@ All of it is off with `prefers-reduced-motion: reduce` (CSS media query; GSAP ne
 - Lighthouse budgets unchanged and met on four pages.
 - Token contrast test extended for every new colour pair.
 - No new dependency; no change to content facts.
+
+## 6. Addendum (2026-12-22): two-level header and marquee
+
+Owner request: "use the marquee in the website, also try the small navbar, double navbar".
+
+### 6.1 The prompt
+
+> Add two things that make the site feel more like an established platform, without breaking any limit in §1:
+>
+> 1. **A two-level header.** A slim **top bar** above the main navigation, in Precision Charcoal with white text: on
+>    the left, where we work (a pin, "Pune · Mumbai · more cities soon", linking to `/cities`); on the right, the
+>    company links that the main bar has no room for (About, Verification, Security) and the support email. It scrolls
+>    away; the **main bar** below it (logo, five main links, "Contact us", menu button) stays sticky. On phones the top
+>    bar shows the cities line only, since the menu already holds the other links.
+> 2. **A marquee** of the imaging equipment we cover (CT, MRI, X-ray, ...) in the band under the hero, gliding
+>    slowly from right to left and fading out at both edges. Not the obsolete `<marquee>` element (non-standard,
+>    cannot be paused or styled reliably): a CSS animation of two copies of the list, the second hidden from screen
+>    readers, so the loop is seamless and the list is read once.
+>
+> Accessibility comes first, because a marquee moves forever: WCAG 2.2.2 requires that every visitor can stop it.
+> **Owner's decision (2026-12-22): no pause button.** It stops while the pointer is over it; for keyboard and touch
+> users the strip is focusable, so a Tab or a tap stops it and leaving it starts it again. (On an iPhone, Safari
+> moves focus on only when the next tap lands on a link or button, so the strip restarts then; it stays readable
+> while stopped.) With reduced motion it does
+> not move at all: the list wraps as plain labels. Speed: CSS transform only, no JavaScript, no new dependency.
+
+### 6.2 Specification
+
+| Part | Detail |
+|---|---|
+| Top bar | 36 px high, charcoal, 13–14 px text, links at least 44 px tap height on touch screens (the bar grows on phones); `nav` landmark "Company"; not sticky |
+| Main bar | Unchanged, still sticky with the shadow once scrolled |
+| Marquee | Equipment labels as chips separated by small red dots; one full pass in about 45 s; edge fade with a mask; a focusable region named "Moving list of imaging equipment"; stops on hover, on keyboard focus and on a tap; no button (owner); reduced motion: static and wrapped |
+| Tests | The top bar's links work; the marquee stops on hover, on focus and on a tap; it is read once; with reduced motion it does not move; the only endless animation on a page is the focusable marquee |

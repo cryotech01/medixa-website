@@ -103,6 +103,56 @@
 }
 
 @layer components {
+  /* Marquee (UI brief §6, Marquee.tsx): two copies of the list slide left by one copy's width, then repeat. */
+  .marquee-viewport {
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
+
+  /* Sizes live here, not in utility classes, so the reduced-motion rule below can undo them. */
+  .marquee-track {
+    width: max-content;
+    animation: marquee 45s linear infinite;
+  }
+
+  .marquee-track > ul {
+    flex-shrink: 0;
+  }
+
+  /* Stops on hover, and on focus (Tab or tap) for keyboard and touch users. */
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Reduced motion: a still, wrapped list without the copy. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-viewport {
+      mask-image: none;
+    }
+
+    .marquee-track {
+      animation: none;
+      width: auto;
+      flex-wrap: wrap;
+    }
+
+    .marquee-track > ul {
+      flex-shrink: 1;
+      flex-wrap: wrap;
+      row-gap: 0.75rem;
+    }
+
+    .marquee-track > [aria-hidden='true'] {
+      display: none;
+    }
+  }
+
   /* Mobile menu panel: slides in from the right (native <dialog>, see MobileMenu.tsx). */
   .site-menu {
     margin-block: 0;

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { AudienceSplit } from '@/components/marketing/AudienceSplit';
 import { CallToAction } from '@/components/marketing/CallToAction';
 import { CityCards } from '@/components/marketing/CityCards';
-import { EquipmentList } from '@/components/marketing/EquipmentList';
+import { Marquee } from '@/components/marketing/Marquee';
 import { FaqList } from '@/components/marketing/FaqList';
 import { HomeHero } from '@/components/marketing/HomeHero';
 import { StepStory } from '@/components/marketing/StepStory';
@@ -42,12 +42,12 @@ export default function HomePage() {
 
       <HomeHero />
 
-      <section aria-labelledby="equipment-heading" className="border-y border-divider bg-surface-alt">
-        <div className="container-page grid gap-6 py-10 sm:py-12 lg:grid-cols-[16rem_1fr] lg:items-center lg:gap-12">
-          <h2 id="equipment-heading" className="text-lg font-semibold text-ink" data-reveal>
+      <section aria-labelledby="equipment-heading" className="border-b border-divider bg-surface-alt">
+        <div className="container-page grid gap-5 py-8 sm:py-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-center lg:gap-10">
+          <h2 id="equipment-heading" className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">
             Imaging equipment we cover
           </h2>
-          <EquipmentList />
+          <Marquee items={site.equipmentCategories} label="Moving list of imaging equipment" />
         </div>
       </section>
 

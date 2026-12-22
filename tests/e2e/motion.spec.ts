@@ -80,15 +80,72 @@ test.describe('with reduced motion', () => {
   });
 });
 
-test('no animation on the page loops forever (WCAG 2.2.2)', async ({ page }) => {
+test('anything that moves forever can be stopped by every visitor (WCAG 2.2.2)', async ({ page }) => {
   await page.goto('/');
   const endless = await page.evaluate(() =>
     document
       .getAnimations()
       .filter((animation) => animation.effect?.getComputedTiming().iterations === Infinity)
-      .map((animation) => (animation as CSSAnimation).animationName ?? 'unknown'),
+      .map((animation) => {
+        const target = (animation.effect as KeyframeEffect).target as Element | null;
+        // Stops on hover and on focus, so it must be focusable for keyboard and touch users.
+        return target?.closest('[data-marquee]')?.getAttribute('tabindex') === '0';
+      }),
   );
-  expect(endless).toEqual([]);
+  // Only the equipment marquee moves forever.
+  expect(endless).toEqual([true]);
+});
+
+test.describe('equipment marquee', () => {
+  const state = (page: Page) =>
+    page.locator('[data-marquee] .marquee-track').evaluate((element) => element.getAnimations()[0]?.playState);
+
+  test('glides, and stops while the pointer is over it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'hover needs a mouse; touch is checked below');
+    await page.goto('/');
+    await expect.poll(() => state(page)).toBe('running');
+    await page.locator('[data-marquee]').hover();
+    await expect.poll(() => state(page)).toBe('paused');
+    await page.mouse.move(0, 0);
+    await expect.poll(() => state(page)).toBe('running');
+  });
+
+  test('stops on a tap or keyboard focus, and starts again when left', async ({ page, isMobile }) => {
+    await page.goto('/');
+    const marquee = page.locator('[data-marquee]');
+    if (isMobile) await marquee.tap();
+    else await marquee.focus();
+    await expect(marquee).toBeFocused();
+    await expect.poll(() => state(page)).toBe('paused');
+    // Leave it. On a phone, a tap elsewhere ends the hover state the tap left behind; focus then moves on (on an
+    // iPhone only when the next tap lands on a link or button, so the test moves it directly).
+    if (isMobile) await page.getByRole('heading', { level: 1 }).tap();
+    await marquee.blur();
+    await expect(marquee).not.toBeFocused();
+    await expect.poll(() => state(page)).toBe('running');
+  });
+
+  test('is read once by screen readers', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('region', { name: 'Moving list of imaging equipment' }).getByRole('listitem'),
+    ).toHaveCount(9);
+    await expect(page.locator('[data-marquee]').getByRole('button')).toHaveCount(0);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('stands still as a plain list', async ({ page }) => {
+      await page.goto('/');
+      const marquee = page.locator('[data-marquee]');
+      expect(await marquee.locator('.marquee-track').evaluate((element) => element.getAnimations().length)).toBe(0);
+      // Every label is on screen at once: the list wraps instead of sliding.
+      await marquee.scrollIntoViewIfNeeded();
+      await expect(marquee.getByText('CT', { exact: true }).first()).toBeInViewport();
+      await expect(marquee.getByText('PET-CT').first()).toBeInViewport();
+    });
+  });
 });
 
 test.describe('scroll story', () => {

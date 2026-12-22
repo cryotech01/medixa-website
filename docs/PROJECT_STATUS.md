@@ -78,6 +78,9 @@ Working brief: `docs/03-ui-brief.md`. Changes:
 - **Accessibility:** every CSS loop stops after three cycles (WCAG 2.2.2), checked by a test.
 - **Hero revised** (owner, same day): deep Medical Blue band with white text and an example job screen with a progress
   line, responses and two floating notes; the whole hero fits in one desktop screen (UI brief §3, row 1).
+- **Two-level header and equipment marquee** (owner, same day; UI brief §6): a slim charcoal top bar (cities; About,
+  Verification, Security, support email) above the sticky main bar; the equipment list glides as a CSS marquee that
+  stops on hover, keyboard focus or a tap, with no button (owner's choice) and no movement with reduced motion.
 
 **Recorded run (2026-12-22, from a clean `out/`, `.next/`, `test-results/`, `.lighthouseci/`):** format, lint,
 typecheck clean; `npm test` 3 files, **37 passed**; build 16 pages with CSP; `npx playwright test` **221 passed**,
