@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+package-lock.json
+next-env.d.ts
+DOTMEDIXA_Logo_Package/
+public/brand/
+public/favicon.ico
+*.md

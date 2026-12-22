@@ -1,0 +1,56 @@
+/*
+ * Design tokens (design §7.1). Brand colours come from the DOTMEDIXA brand package and are never altered; the other
+ * colours are derived from them for interface needs. Components use the roles (primary, ink, muted, ...), never raw
+ * hex values. Contrast of every text pair is checked by tests/unit/tokens.test.ts.
+ */
+@theme {
+  /* Brand palette */
+  --color-brand-blue: #005b96; /* Medical Blue */
+  --color-brand-red: #ce202a; /* Premium Red */
+  --color-brand-white: #ffffff; /* Clinical White */
+  --color-brand-silver: #d9dee4; /* Engineering Silver */
+  --color-brand-charcoal: #2a333e; /* Precision Charcoal */
+  --color-brand-grey: #f4f6f8; /* Clinical Grey */
+
+  /* Roles */
+  --color-surface: var(--color-brand-white);
+  --color-surface-alt: var(--color-brand-grey);
+  --color-surface-dark: var(--color-brand-charcoal);
+  --color-ink: var(--color-brand-charcoal);
+  --color-muted: #5b6573; /* derived from charcoal: 5.9:1 on white */
+  --color-primary: var(--color-brand-blue);
+  --color-primary-hover: #004a7a; /* darker Medical Blue */
+  --color-accent: var(--color-brand-red);
+  --color-divider: var(--color-brand-silver); /* decoration only: 1.35:1 on white */
+  --color-control-border: #76818e; /* form fields and controls: 3.96:1 on white (WCAG 1.4.11) */
+  --color-focus: var(--color-brand-blue);
+  --color-success: #1a7340;
+  --color-warning: #8a5a00;
+  --color-danger: var(--color-brand-red);
+  --color-danger-hover: #a81a22;
+
+  /* Type: Montserrat is loaded by next/font in src/app/layout.tsx and exposed as --font-montserrat */
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgb(42 51 62 / 0.08);
+  --shadow-md: 0 4px 12px rgb(42 51 62 / 0.1);
+  --shadow-lg: 0 12px 32px rgb(42 51 62 / 0.14);
+
+  /* Motion (design §8) */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+
+  /* Breakpoints (mobile first, design §9) */
+  --breakpoint-sm: 40rem; /* 640 px */
+  --breakpoint-md: 48rem; /* 768 px */
+  --breakpoint-lg: 64rem; /* 1024 px */
+  --breakpoint-xl: 80rem; /* 1280 px */
+}
