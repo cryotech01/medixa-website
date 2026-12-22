@@ -6,7 +6,7 @@ Last updated: 2026-12-22
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed**. The owner asked to go ahead on 2026-12-22; W0 is built on the recommended answers to Q1 (stack), Q2 (Cloudflare Pages) and Q10 (repository and git flow). Q11 decided 2026-12-22: the brand name users see is **DOTMEDIXA**. Q3 (photos) and Q4–Q9 are needed before W1 |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W0 — Foundation: built** on `feat/w0-foundation` (not pushed: the GitHub repository does not exist yet) |
+| Current slice | **W0 — Foundation: done.** Merged into `main` on 2026-12-22 after CI passed on GitHub (all three jobs, confirmed by the owner); repository `cryotech01/medixa-website` (private) |
 | Next slice | W1 — Public website (needs answers to Q3–Q9) |
 
 ## W0 — Foundation (2026-12-22)
@@ -36,4 +36,8 @@ nothing elsewhere; remove it once Next.js fixes the export.
 | `npm run lhci` (mobile, 3 runs, every assertion passed) | performance 1.00 in all runs, accessibility 1.00, best practices 1.00, SEO 1.00; LCP 0.78–0.86 s, CLS 0, TBT 43–51 ms; JavaScript 145 KB transferred (budget 160 KB), 0 third-party requests. An earlier run the same day scored 0.99 once (TBT 121 ms) |
 | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 
-Not yet run: the CI workflow on GitHub (no repository yet), and a deployment to Cloudflare Pages.
+**CI on GitHub (2026-12-22, commit `2e2c583`, which added `.github/dependabot.yml`):** all three jobs passed
+(checks; build, browser tests and Lighthouse budgets on Linux; secret scan), as reported by the owner. GitHub Actions
+had to be allowed in the repository settings first.
+
+Not yet done: a deployment to Cloudflare Pages (with W1 or when the owner wants the holding page online).

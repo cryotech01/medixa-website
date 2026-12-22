@@ -6,7 +6,7 @@ open decisions, testing honesty and git.
 
 ## Current state
 
-Slice **W0 (foundation)** built 2026-12-22 on `feat/w0-foundation`. Design: `docs/01-frontend-design.md` (Proposed;
+Slice **W0 (foundation)** done and merged into `main` 2026-12-22. Design: `docs/01-frontend-design.md` (Proposed;
 W0 built on the recommended answers to Q1, Q2 and Q10; the other questions are needed before W1). Status and recorded
 test runs: `docs/PROJECT_STATUS.md`.
 
