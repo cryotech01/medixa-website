@@ -243,7 +243,7 @@ width and height (no layout shift); the files are used exactly as supplied.
 | `safari-pinned-tab.svg` is the full-colour emblem; Safari's mask icon must be one colour, and current Safari uses the normal favicon anyway | Not used |
 | `HEAD-snippet.html` links several favicon sizes that browsers do not need | Only `favicon.ico`, a 32 px and 192 px PNG, the Apple touch icon and the manifest are used |
 | The package is 15 MB of print and social files | Kept out of the repository (`.gitignore`); only the web files are copied into `public/brand/` |
-| **Brand name:** the logo says **DOTMEDIXA**; the backend, its emails (`EMAIL_FROM_NAME`) and the documents say **Medixa** | Question Q11 |
+| **Brand name:** the logo says **DOTMEDIXA**; the backend, its emails (`EMAIL_FROM_NAME`) and the documents said **Medixa** | Q11, decided 2026-12-22: **DOTMEDIXA** for everything users see |
 
 **Still needed:** real photos of machines, imaging rooms and engineers (Q3).
 
@@ -387,7 +387,7 @@ Versions are pinned at slice W0 to the latest patch of these lines.
 | Q8 | **Copy:** I draft all public text from the business rules, and you review and approve it before it goes live. No invented numbers or testimonials? | **Yes** |
 | Q9 | Contact page: email address only, or also a contact form? (A form needs a backend endpoint, which does not exist yet.) | **Email only** in Phase 1 |
 | Q10 | Create a new **private GitHub repository `medixa-website`**, same git flow as the backend (feature branches pushed by me, merged on your request)? | **Yes** |
-| Q11 | **Which name do users see**: "DOTMEDIXA" (the logo), "Medixa" (the backend, the emails from `no-reply@dotmedixa.com`, all documents), or "DOTMEDIXA" in the logo with "Medixa" in running text? | **One name everywhere.** If the brand is DOTMEDIXA, the email sender name (`EMAIL_FROM_NAME`, one setting) changes with it, so users never wonder whether an email is genuine |
+| Q11 | **Which name do users see**: "DOTMEDIXA" (the logo), "Medixa" (the backend, the emails from `no-reply@dotmedixa.com`, all documents), or "DOTMEDIXA" in the logo with "Medixa" in running text? | **Decided 2026-12-22 by the owner: DOTMEDIXA, everywhere users look.** The backend's emails, notices, sender name and authenticator label changed with it (`medixa-backend` branch `feat/brand-dotmedixa`); code and internal documents keep "Medixa" |
 
 ---
 

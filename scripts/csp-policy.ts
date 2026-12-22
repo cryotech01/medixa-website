@@ -1,0 +1,45 @@
+/**
+ * Pure functions behind scripts/csp.ts (design D4), kept separate so the unit tests can import them.
+ */
+import { createHash } from 'node:crypto';
+
+const CHARSET_META = /<meta charSet="utf-8"\s*\/?>/i;
+const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+
+/** SHA-256 hashes, in CSP source form, of the inline scripts (those without `src`) in one HTML page. */
+export function inlineScriptHashes(html: string): string[] {
+  const hashes = new Set<string>();
+  for (const match of html.matchAll(INLINE_SCRIPT)) {
+    const attributes = match[1] ?? '';
+    const body = match[2] ?? '';
+    if (/\bsrc\s*=/i.test(attributes) || body.length === 0) continue;
+    hashes.add(`'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
+  }
+  return [...hashes];
+}
+
+/** The policy for one page. `apiOrigin` is the only other origin the site may call. */
+export function buildPolicy(scriptHashes: string[], apiOrigin: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${scriptHashes.join(' ')}`.trim(),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src 'self' ${apiOrigin}`,
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    // No upgrade-insecure-requests: every URL is relative or an explicit https origin in production, HSTS forces
+    // HTTPS (public/_headers), and the directive would break the local http test server.
+  ].join('; ');
+}
+
+/** Returns the page with the policy inserted after <meta charset>. Throws if the page has no such tag. */
+export function insertPolicy(html: string, policy: string): string {
+  const match = CHARSET_META.exec(html);
+  if (!match) throw new Error('No <meta charSet="utf-8"> found: cannot place the Content-Security-Policy.');
+  const end = match.index + match[0].length;
+  return `${html.slice(0, end)}<meta http-equiv="Content-Security-Policy" content="${policy}"/>${html.slice(end)}`;
+}
