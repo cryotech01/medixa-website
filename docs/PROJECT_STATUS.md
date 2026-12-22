@@ -76,6 +76,8 @@ Working brief: `docs/03-ui-brief.md`. Changes:
 - **Cards:** coloured top rule, larger icons, lift on hover and focus; city cards and role cards too. Inner-page heroes
   get the blueprint grid and a self-drawing red rule; the closing band gets a grid and larger type.
 - **Accessibility:** every CSS loop stops after three cycles (WCAG 2.2.2), checked by a test.
+- **Hero revised** (owner, same day): deep Medical Blue band with white text and an example job screen with a progress
+  line, responses and two floating notes; the whole hero fits in one desktop screen (UI brief §3, row 1).
 
 **Recorded run (2026-12-22, from a clean `out/`, `.next/`, `test-results/`, `.lighthouseci/`):** format, lint,
 typecheck clean; `npm test` 3 files, **37 passed**; build 16 pages with CSP; `npx playwright test` **221 passed**,

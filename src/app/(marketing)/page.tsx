@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -7,11 +7,9 @@ import { CallToAction } from '@/components/marketing/CallToAction';
 import { CityCards } from '@/components/marketing/CityCards';
 import { EquipmentList } from '@/components/marketing/EquipmentList';
 import { FaqList } from '@/components/marketing/FaqList';
-import { HeroJobCard } from '@/components/marketing/HeroJobCard';
-import { StatusPill } from '@/components/marketing/StatusPill';
+import { HomeHero } from '@/components/marketing/HomeHero';
 import { StepStory } from '@/components/marketing/StepStory';
 import { TrustList } from '@/components/marketing/TrustList';
-import { ButtonLink } from '@/components/ui/ButtonLink';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { config } from '@/config';
@@ -26,8 +24,6 @@ export const metadata: Metadata = {
 };
 
 const homeQuestions = faqGroups.flatMap((group) => group.items).slice(0, 4);
-
-const heroPoints = ['Free for hospitals and centres', 'Verified engineers only', 'No phone numbers shared'];
 
 const arrow = (
   <ArrowRight
@@ -44,45 +40,7 @@ export default function HomePage() {
     <>
       <JsonLd data={[organizationJsonLd(config.siteUrl, servedCities), websiteJsonLd(config.siteUrl)]} />
 
-      <section className="relative isolate overflow-hidden">
-        <div aria-hidden="true" className="blueprint absolute inset-0 -z-10" />
-        <div className="container-page grid gap-14 pb-16 pt-10 sm:pb-20 sm:pt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:pb-28 lg:pt-20">
-          <div>
-            <StatusPill>Opening soon in {cityList()}</StatusPill>
-            <h1 className="mt-6 text-[clamp(2.25rem,7vw,4rem)] font-bold leading-[1.06] tracking-[-0.02em] text-ink">
-              Verified engineers for your{' '}
-              <span className="animate-underline bg-[linear-gradient(var(--color-accent),var(--color-accent))] bg-[length:100%_0.12em] bg-bottom bg-no-repeat pb-1 [box-decoration-break:clone]">
-                imaging machines
-              </span>
-              .
-            </h1>
-            <p className="mt-6 max-w-xl text-lg text-muted sm:text-xl">
-              Post a fault on a CT, MRI or X-ray machine. Verified service engineers reply with their availability and
-              their charge. You choose one, and we introduce you on a call.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/for-hospitals">
-                I run a hospital or centre
-                {arrow}
-              </ButtonLink>
-              <ButtonLink href="/for-engineers" variant="secondary">
-                I am a service engineer
-              </ButtonLink>
-            </div>
-            <ul className="mt-8 flex flex-col gap-x-6 gap-y-2 text-sm font-medium text-ink sm:flex-row sm:flex-wrap">
-              {heroPoints.map((point) => (
-                <li key={point} className="flex items-center gap-2">
-                  <span className="flex size-5 items-center justify-center rounded-full bg-primary-soft text-primary">
-                    <Check aria-hidden="true" size={12} weight="bold" />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <HeroJobCard />
-        </div>
-      </section>
+      <HomeHero />
 
       <section aria-labelledby="equipment-heading" className="border-y border-divider bg-surface-alt">
         <div className="container-page grid gap-6 py-10 sm:py-12 lg:grid-cols-[16rem_1fr] lg:items-center lg:gap-12">
