@@ -46,6 +46,8 @@ export { expect };
 
 /** Fails on any WCAG 2.2 A/AA violation that axe can detect. */
 export async function expectNoAccessibilityViolations(page: Page): Promise<void> {
+  // Contrast is measured on the final look, not halfway through an entrance animation.
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'));
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze();

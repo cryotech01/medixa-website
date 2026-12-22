@@ -47,6 +47,14 @@
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-slow: 400ms;
+  --animate-rise: rise 600ms var(--ease-standard) both; /* hero entrance, CSS only (design §8) */
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
 
   /* Breakpoints (mobile first, design §9) */
   --breakpoint-sm: 40rem; /* 640 px */

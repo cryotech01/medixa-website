@@ -25,3 +25,17 @@ export const config = {
   /** Address of the Medixa API (backend PUBLIC_API_URL). */
   apiUrl: readOrigin('NEXT_PUBLIC_API_URL', process.env.NEXT_PUBLIC_API_URL),
 } as const;
+
+/**
+ * Cloudflare Web Analytics site token (design Q5: public pages only, no cookies). Optional: when it is not set, no
+ * analytics script is added and the CSP stays first-party only.
+ */
+export function readAnalyticsToken(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  if (!/^[a-f0-9]{32}$/.test(value)) {
+    throw new Error('NEXT_PUBLIC_CF_ANALYTICS_TOKEN must be the 32-character token from Cloudflare Web Analytics.');
+  }
+  return value;
+}
+
+export const analyticsToken = readAnalyticsToken(process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN);

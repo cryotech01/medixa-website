@@ -3,7 +3,12 @@
     "collect": {
       "startServerCommand": "npm run serve",
       "startServerReadyPattern": "Accepting connections",
-      "url": ["http://localhost:4173/"],
+      "url": [
+        "http://localhost:4173/",
+        "http://localhost:4173/for-hospitals",
+        "http://localhost:4173/how-it-works",
+        "http://localhost:4173/faq"
+      ],
       "numberOfRuns": 3,
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox"
