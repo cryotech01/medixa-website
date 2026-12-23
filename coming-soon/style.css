@@ -95,6 +95,8 @@ b:nth-child(6) {
 .soon {
   position: relative;
   font-size: min(13vw, 30svh);
+  /* Single letters have no kerning, so the band of light must not have it either. */
+  font-kerning: none;
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.15;
