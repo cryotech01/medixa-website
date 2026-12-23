@@ -11,6 +11,9 @@ playwright-report/
 test-results/
 .lighthouseci/
 
+# Cloudflare tool (local cache)
+.wrangler/
+
 # Local environment (never commit)
 .env
 .env.*
