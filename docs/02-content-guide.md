@@ -51,6 +51,11 @@ The site shows branded line drawings until the real photos arrive. Each slot is 
 `hospitals` (an imaging room or machine), `engineers` (an engineer at work), `verification` (documents being checked),
 `about` (the team or office).
 
+The home page picture (`heroPicture` in the same file) is different: a **wide 16:9** picture with the machine on the
+right and a quiet left third (it fades into the blue), saved four times: 960 px and 1672 px wide, each as **AVIF and
+WebP** (older iPhones cannot open AVIF), the largest under 100 KB. Phones get the small one; the speed budget needs it. What it may show, and a prompt for making
+one: `03-ui-brief.md` §8.
+
 1. Make a web-sized copy: **1600 × 1200 px (4:3)**, **AVIF or WebP**, **under 200 KB**. The 4:3 shape matters: the
    frame keeps it, so the layout never moves.
 2. Put it in `public/images/`, for example `public/images/imaging-room.avif`.

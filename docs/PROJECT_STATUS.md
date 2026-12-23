@@ -104,6 +104,21 @@ before the fix (2 labels instead of 1).
 `npx playwright test`, run per screen size in parallel, **276 passed**, 0 failed, 9 skipped; Lighthouse on `/` only (the
 only page with the marquee), 3 runs, every assertion passed, performance 0.98, 1.00, 1.00, the other categories 1.00.
 
+### New home page hero (2026-12-23, `feat/w1-hero-photo`, owner request)
+
+One large picture (generated, supplied by the owner) that fades into Medical Blue behind plain text, a fine grid, three
+facts on a ruled line, no animation (UI brief §8). Removed: `HeroVisual`, `BlueBand`, `StatusPill` and their five CSS
+animations. The wording is unchanged.
+
+**Found while building:** the iPhone test browser could not open AVIF, and older iPhones cannot either, so the picture
+also exists as WebP. With one full-size file the largest paint was 2.04 s and failed the 2.0 s budget; phones now get a
+960 px file. Two later builds still had runs at 2.2 s; the final one did not. The reduced-motion marquee test sometimes
+counted 0.01 ms colour transitions in Safari; it now counts animations only.
+
+**Recorded run (2026-12-23, final build):** format, lint, typecheck clean; `npm test` **37 passed**; build 16 pages with
+CSP; `npx playwright test`, run in parallel parts, **279 passed**, 0 failed, 9 skipped; Lighthouse on `/` only, 5 runs, every
+assertion passed, performance 0.99–1.00, accessibility, best practices and SEO 1.00, LCP 1.59–1.61 s.
+
 **Waiting for the owner:** review of all W1 text and the look (Q8); real photos (Q3); local details for Pune and
 Mumbai to make the city pages indexable (Q6); the Cloudflare Pages project and the analytics token when the site goes
 online.

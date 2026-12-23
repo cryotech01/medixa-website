@@ -11,6 +11,18 @@ test.describe('home page', () => {
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'support@dotmedixa.com' })).toBeVisible();
   });
 
+  test('the hero shows its picture and keeps the text clear of it (UI brief §8)', async ({ page, isMobile }) => {
+    const hero = page.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) });
+    const picture = hero.locator('img');
+    await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    const frame = await picture.boundingBox();
+    const buttons = await hero.getByRole('link', { name: 'I am a service engineer' }).boundingBox();
+    if (!frame || !buttons) throw new Error('The hero picture or button is not on the page');
+    // Phones: the picture is under the text. Desktop: the text ends inside the solid part of the blue fade.
+    if (isMobile) expect(frame.y).toBeGreaterThanOrEqual(buttons.y + buttons.height);
+    else expect(buttons.x + buttons.width).toBeLessThanOrEqual(frame.x + frame.width * 0.18);
+  });
+
   test('fits the screen without sideways scrolling', async ({ page }) => {
     await expectNoHorizontalOverflow(page);
   });

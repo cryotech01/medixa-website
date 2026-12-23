@@ -9,7 +9,7 @@ import { PhotoFrame } from '../ui/PhotoFrame';
 
 /**
  * Top of every inner page (UI brief §7.3): a light band, Medical Blue tint fading to white, with the same engineering
- * grid as the home hero, under a thin Medical Blue line (owner, §7.3). The bold blue band is kept for the home page alone, so it stays the one brand moment and
+ * grid as the dark bands, under a thin Medical Blue line (owner, §7.3). The bold blue band is kept for the home page alone, so it stays the one brand moment and
  * inner pages stay calm. Breadcrumbs, a blue eyebrow, the page's one <h1>, the red rule, a lead, optional primary
  * and secondary buttons and an optional photo. The heading is never hidden or animated (LCP).
  */

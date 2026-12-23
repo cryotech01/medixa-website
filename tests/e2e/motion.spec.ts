@@ -139,7 +139,11 @@ test.describe('equipment marquee', () => {
     test('stands still as a plain list', async ({ page }) => {
       await page.goto('/');
       const marquee = page.locator('[data-marquee]');
-      expect(await marquee.locator('.marquee-track').evaluate((element) => element.getAnimations().length)).toBe(0);
+      // Animations only: while the page loads, Safari also lists 0.01 ms colour transitions, which move nothing.
+      const animations = await marquee
+        .locator('.marquee-track')
+        .evaluate((element) => element.getAnimations().filter((item) => item instanceof CSSAnimation).length);
+      expect(animations).toBe(0);
       // Every label is on screen at once: the list wraps instead of sliding.
       await marquee.scrollIntoViewIfNeeded();
       await expect(marquee.getByText('CT', { exact: true }).first()).toBeInViewport();

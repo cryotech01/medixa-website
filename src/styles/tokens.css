@@ -48,63 +48,12 @@
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-slow: 400ms;
-  /* CSS animations (UI brief §4). Loops run a few times and stop (WCAG 2.2.2). */
-  --animate-rise: rise 600ms var(--ease-standard) both;
-  --animate-pop: pop 450ms var(--ease-standard) both;
+  /* CSS animation (UI brief §4): the red rule under a page heading draws itself once. */
   --animate-draw: draw 900ms var(--ease-standard) 400ms both;
-  --animate-underline: underline 1000ms var(--ease-standard) 300ms both;
-  --animate-scan: scan 2400ms ease-in-out 600ms 3 both;
-  --animate-pulse-ring: pulse-ring 1600ms ease-out 3;
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-  }
-
-  @keyframes pop {
-    from {
-      opacity: 0;
-      transform: translateY(6px) scale(0.94);
-    }
-  }
 
   @keyframes draw {
     from {
       transform: scaleX(0);
-    }
-  }
-
-  @keyframes scan {
-    0% {
-      opacity: 0;
-      transform: translateY(-100%);
-    }
-    15%,
-    85% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(100%);
-    }
-  }
-
-  @keyframes underline {
-    from {
-      background-size: 0% 0.12em;
-    }
-  }
-
-  @keyframes pulse-ring {
-    from {
-      opacity: 0.6;
-      transform: scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: scale(2.6);
     }
   }
 
