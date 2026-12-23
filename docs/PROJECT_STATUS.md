@@ -23,12 +23,13 @@ soon" page until launch. `wrangler.jsonc` now publishes `coming-soon/` instead o
 | Page served by `wrangler dev`, Chromium at 360 and 1280 px | no console errors, no axe violations, no sideways scrolling; old page addresses show "Coming soon" |
 | `npm run test:e2e`, `npm run lhci` | not run here: the website's code did not change |
 
-**Animated version (2026-12-23, branch `feat/coming-soon-motion`, waits for the owner's approval):** "Coming soon." fills
-the screen as a faulty scan: twelve slices slip, and a red line puts them back in place. It replaces a first version with a
-turning CT scanner, which the owner did not like. CSS only, no scripts. A "Pause animation" box stops all movement
-(WCAG 2.2.2); nothing moves with reduced motion. Recorded run: format, lint (without the local `.wrangler/` cache) and
-types clean; `npm test` **40 passed**; Chromium at 320 to 1920 px and WebKit at 390 px: no console errors, no axe
-violations, no sideways scrolling, pause works. `npm run test:e2e` and `npm run lhci` not run (they test the website, which
+**Animated version (2026-12-23, branch `feat/coming-soon-motion`, waits for the owner's approval):** "Coming soon" and
+"Stay tuned" over a horizon with rising light, on one screen without scrolling. Text effects: letters come into focus, a
+band of light passes, a wave of bold runs through the letters. The owner did not choose two earlier versions (a turning CT
+scanner; a faulty scan that is repaired). CSS only, no scripts. "Pause animation" stops the continuous movement (WCAG
+2.2.2); nothing moves with reduced motion. Recorded run: format, lint (without the local `.wrangler/` cache) and types
+clean; `npm test` **40 passed**; nine checks in Chromium (320×568 to 1920×1080) and WebKit (390×844): no scrolling, nothing
+cut off, no console errors, no axe violations. `npm run test:e2e` and `npm run lhci` not run (they test the website, which
 did not change).
 
 ## W1 — Public website (2026-12-22)

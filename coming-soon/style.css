@@ -1,4 +1,4 @@
-/* The "coming soon" page. Brand colours and font as in src/styles/tokens.css (design §7.1). */
+/* The "coming soon" page: one screen, no scrolling. Brand blue and red (design §7.1); the darker blues are shades of it. */
 @font-face {
   font-family: Montserrat;
   src: url('/montserrat.woff2') format('woff2');
@@ -9,7 +9,9 @@
 :root {
   --blue: #005b96;
   --red: #ce202a;
-  --edge: clamp(1.25rem, 4vw, 4rem);
+  --night: #00182b;
+  --sky: #8fd0f7;
+  --edge: clamp(1rem, 3.5vmin, 2.5rem);
 }
 
 * {
@@ -18,14 +20,16 @@
 }
 
 body {
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
-  background: #fff;
-  color: var(--blue);
+  height: 100vh;
+  height: 100svh;
+  background: radial-gradient(90% 60% at 50% 74%, #00416d, transparent), var(--night);
+  color: #fff;
   font-family: Montserrat, ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 header {
@@ -34,22 +38,23 @@ header {
 
 header img {
   display: block;
-  width: clamp(10rem, 16vw, 13rem);
+  width: clamp(9.5rem, 15vw, 13rem);
   height: auto;
+  margin-inline: auto;
 }
 
 main {
-  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 2rem;
-  overflow-x: clip;
-  padding: 2rem var(--edge);
+  min-height: 0;
+  padding-bottom: 14svh;
+  text-align: center;
 }
 
-/* Read by screen readers; the slices below show the same words. */
+/* Read by screen readers only. */
 h1 {
   position: absolute;
   width: 1px;
@@ -58,123 +63,130 @@ h1 {
   clip-path: inset(50%);
 }
 
-/* Twelve copies of the words on top of each other, each showing one slice. */
-.scan {
-  --slices: 12;
+b {
+  display: inline-block;
+  font-weight: inherit;
+}
+
+b:nth-child(1) {
+  --i: 0;
+}
+
+b:nth-child(2) {
+  --i: 1;
+}
+
+b:nth-child(3) {
+  --i: 2;
+}
+
+b:nth-child(4) {
+  --i: 3;
+}
+
+b:nth-child(5) {
+  --i: 4;
+}
+
+b:nth-child(6) {
+  --i: 5;
+}
+
+.soon {
   position: relative;
-  margin-left: -0.05em;
-  font-size: min(23vw, 36svh);
-  font-weight: 800;
+  font-size: min(13vw, 30svh);
+  font-weight: 700;
   letter-spacing: -0.045em;
-  line-height: 0.86;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
-.scan span {
-  display: block;
-  /* A hair of overlap, so no gaps show between slices. */
-  clip-path: inset(
-    calc(var(--n) * 100% / var(--slices) - 0.5px) -100vw
-      calc((var(--slices) - 1 - var(--n)) * 100% / var(--slices) - 0.5px)
-  );
+span + span {
+  --word: 5;
 }
 
-.scan span + span {
+/* The same words again, filled with a band of light that passes over them. */
+.shine {
   position: absolute;
   inset: 0;
+  background: linear-gradient(105deg, transparent 42%, var(--sky) 48%, #3ba4e6 52%, transparent 58%) 100% 0 / 300% 100%
+    no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
-.scan span:nth-child(1) {
-  --n: 0;
-  --slip: -0.05em;
+.tuned {
+  margin-top: 0.4em;
+  color: #cfe8f8;
+  font-size: clamp(1.375rem, min(4vw, 7svh), 3rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
-.scan span:nth-child(2) {
-  --n: 1;
-  --slip: 0.08em;
+.tuned span {
+  display: inline-block;
 }
 
-.scan span:nth-child(3) {
-  --n: 2;
-  --slip: -0.13em;
-  --fault: var(--red);
+.tuned span + span {
+  margin-left: 0.15em;
 }
 
-.scan span:nth-child(4) {
-  --n: 3;
-  --slip: 0.04em;
+/* Keeps the width of the bold letter, so the words stand still while the weight changes. */
+.tuned b::after {
+  content: attr(data-letter);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 800;
 }
 
-.scan span:nth-child(5) {
-  --n: 4;
-  --slip: 0.22em;
-  --fault: var(--red);
-}
-
-.scan span:nth-child(6) {
-  --n: 5;
-  --slip: -0.07em;
-}
-
-.scan span:nth-child(7) {
-  --n: 6;
-  --slip: 0.05em;
-}
-
-.scan span:nth-child(8) {
-  --n: 7;
-  --slip: -0.2em;
-  --fault: var(--red);
-}
-
-.scan span:nth-child(9) {
-  --n: 8;
-  --slip: 0.1em;
-}
-
-.scan span:nth-child(10) {
-  --n: 9;
-  --slip: -0.04em;
-}
-
-.scan span:nth-child(11) {
-  --n: 10;
-  --slip: 0.16em;
-  --fault: var(--red);
-}
-
-.scan span:nth-child(12) {
-  --n: 11;
-  --slip: -0.08em;
-}
-
-/* Room for the dot of the "i", which stands above the first line. */
-.scan span:first-child {
-  clip-path: inset(-0.2em -100vw calc(11 * 100% / var(--slices) - 0.5px));
-}
-
-/* The line that repairs the picture. */
-.scan i {
+/* Light rising over a horizon, cut off at the edges of the screen. */
+.scene {
   position: absolute;
-  inset: 0 -100vw;
-  border-top: 3px solid var(--red);
-  opacity: 0;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
 }
 
-main p {
-  max-width: 19rem;
-  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
-  font-weight: 500;
+.horizon {
+  position: absolute;
+  top: 74svh;
+  left: 50%;
+  width: max(300vw, 200svh);
+  aspect-ratio: 1;
+  margin-left: calc(max(300vw, 200svh) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0, #003a61, var(--night) 16%);
+  box-shadow:
+    inset 0 2px 3px #e6f5ff,
+    inset 0 10px 40px rgb(59 164 230 / 0.55);
 }
 
-/* On wide screens the sentence stands in the free space after "soon." */
-@media (min-width: 60rem) {
-  main p {
-    position: absolute;
-    right: var(--edge);
-    bottom: calc(50% - min(23vw, 36svh) * 0.8);
-    width: min(19rem, 22vw);
-  }
+.horizon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  box-shadow:
+    0 -4px 18px #8fd0f7,
+    0 -14px 70px #1f8fd6,
+    0 -40px 160px var(--blue);
+}
+
+/* A touch of the brand's red where the light is strongest. */
+.horizon::after {
+  content: '';
+  position: absolute;
+  top: -5svh;
+  left: 50%;
+  width: min(60vw, 46rem);
+  height: 10svh;
+  margin-left: calc(min(60vw, 46rem) / -2);
+  background: radial-gradient(closest-side, rgb(206 32 42 / 0.4), transparent);
 }
 
 footer {
@@ -182,9 +194,9 @@ footer {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 2rem;
-  padding: 0.75rem var(--edge) 1.25rem;
-  font-size: 0.9375rem;
+  gap: 0 1.5rem;
+  padding: 0 var(--edge) calc(var(--edge) / 2);
+  font-size: 0.875rem;
 }
 
 a {
@@ -199,7 +211,7 @@ a {
 .pause {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   min-height: 44px;
   cursor: pointer;
 }
@@ -207,13 +219,36 @@ a {
 .pause input {
   width: 1.125rem;
   height: 1.125rem;
-  accent-color: var(--blue);
+  accent-color: var(--sky);
 }
 
 input:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid #fff;
   outline-offset: 3px;
+}
+
+/* Upright phones and tablets: the words stand on two lines. */
+@media (max-aspect-ratio: 1/1) {
+  .soon {
+    font-size: min(23vw, 17svh);
+    line-height: 0.98;
+  }
+
+  .soon span {
+    display: block;
+  }
+
+  .horizon {
+    top: 78svh;
+  }
+}
+
+@media (max-width: 40rem) {
+  footer {
+    justify-content: center;
+    font-size: 0.8125rem;
+  }
 }
 
 /* Motion. Without it (reduced motion) the page is complete and still. */
@@ -224,53 +259,84 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* One round is 11 s: the slices slip, the line repairs them from top to bottom, then the picture rests. */
-  body:not(:has(.pause input:checked)) .scan span {
-    animation: repair 11s calc(var(--n) * 0.2s) infinite backwards;
+  header,
+  footer {
+    animation: appear 1.2s ease-out 1.6s backwards;
   }
 
-  /* 12 slices x 0.2 s = 2.4 s from top to bottom, starting when the first slice is repaired (12% of 11 s). */
-  body:not(:has(.pause input:checked)) .scan i {
-    animation: pass 11s infinite;
+  .horizon {
+    animation: sunrise 2.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /* Each letter comes into focus. */
+  .letters b {
+    animation: focus 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(0.5s + (var(--word, 0) + var(--i)) * 0.07s) backwards;
+  }
+
+  .tuned {
+    animation: appear 1.2s ease-out 1.5s backwards;
+  }
+
+  body:not(:has(.pause input:checked)) .shine {
+    animation: shine 7s ease-in-out 2.4s infinite backwards;
+  }
+
+  /* A wave of bold runs through the letters. */
+  body:not(:has(.pause input:checked)) .tuned b {
+    animation: swell 3.6s ease-in-out calc(2.4s + (var(--word, 0) + var(--i)) * 0.13s) infinite;
+  }
+
+  body:not(:has(.pause input:checked)) .horizon::before {
+    animation: breathe 7s ease-in-out 2.4s infinite;
   }
 }
 
-@keyframes repair {
-  0%,
-  11% {
-    color: var(--fault, var(--blue));
-    transform: translateX(var(--slip));
-    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  17%,
-  97% {
-    color: var(--blue);
-    transform: none;
-    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
-  }
-  100% {
-    color: var(--fault, var(--blue));
-    transform: translateX(var(--slip));
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 
-@keyframes pass {
+@keyframes sunrise {
+  from {
+    opacity: 0;
+    transform: translateY(26svh);
+  }
+}
+
+@keyframes focus {
+  from {
+    opacity: 0;
+    filter: blur(0.18em);
+    transform: translateY(0.25em) scale(1.12);
+  }
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+  60%,
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes swell {
   0%,
-  11% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  12% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  33.8% {
-    opacity: 1;
-    transform: translateY(100%);
-  }
-  35%,
+  50%,
   100% {
-    opacity: 0;
-    transform: translateY(100%);
+    color: #cfe8f8;
+    font-weight: 400;
+  }
+  22% {
+    color: #fff;
+    font-weight: 800;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
   }
 }
