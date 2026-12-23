@@ -1,0 +1,19 @@
+import { existsSync, readFileSync } from 'node:fs';
+
+import { describe, expect, it } from 'vitest';
+
+const html = readFileSync('coming-soon/index.html', 'utf8');
+
+describe('coming soon page', () => {
+  it('has no scripts and links to nothing on the website', () => {
+    expect(html).not.toContain('<script');
+    const links = [...html.matchAll(/<a\s[^>]*href="([^"]*)"/g)].map((match) => match[1]);
+    expect(links).toEqual(['mailto:support@dotmedixa.com']);
+  });
+
+  it('includes every file it uses', () => {
+    const files = [...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map((match) => match[1]);
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) expect(existsSync(`coming-soon${file}`), file).toBe(true);
+  });
+});

@@ -10,6 +10,19 @@ Last updated: 2026-12-23
 | Next slice | W2 — Sign-in (register, login, two-factor, email verification, password reset), against the local backend |
 | Done before | **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
+## Coming soon page (2026-12-23)
+
+The website was online at `dotmedixa.com` for a short time on 2026-12-23. The owner then asked to show only a "coming
+soon" page until launch. `wrangler.jsonc` now publishes `coming-soon/` instead of `out/`; every address shows that page.
+
+| Check | Result |
+|---|---|
+| `npm run format:check`, `npm run lint`, `npm run typecheck` | clean (lint: 4 warnings, only in the local git-ignored `.wrangler/` cache) |
+| `npm test` | 4 files, **39 passed**, 0 failed |
+| `wrangler deploy --dry-run` | succeeded |
+| Page served by `wrangler dev`, Chromium at 360 and 1280 px | no console errors, no axe violations, no sideways scrolling; old page addresses show "Coming soon" |
+| `npm run test:e2e`, `npm run lhci` | not run here: the website's code did not change |
+
 ## W1 — Public website (2026-12-22)
 
 **Built:**
