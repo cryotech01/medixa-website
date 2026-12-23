@@ -23,7 +23,7 @@ soon" page until launch. `wrangler.jsonc` now publishes `coming-soon/` instead o
 | Page served by `wrangler dev`, Chromium at 360 and 1280 px | no console errors, no axe violations, no sideways scrolling; old page addresses show "Coming soon" |
 | `npm run test:e2e`, `npm run lhci` | not run here: the website's code did not change |
 
-**Animated version with "Notify me" (2026-12-23, branch approved by the owner and live since 2026-12-23):**
+**Animated version with "Notify me" (2026-12-23, approved by the owner and live since 2026-12-23):**
 
 - **Look:** "Coming soon" and "Stay tuned" over a horizon with rising light, on one screen without scrolling, everything on
   one centre line. The letters are lit from below; a band of light crosses them together with a glint on the horizon. CSS

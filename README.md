@@ -44,6 +44,9 @@ Only through `src/config.ts`. Variables (all public, never secret):
 
 ## Deployment
 
+Cloudflare needs the two production values above in the project's **Settings → Build → Build variables and secrets**.
+Without them the build fails and nothing is published. Check them after the repository is disconnected or connected again.
+
 **Now (2026-12-23): only the "coming soon" page in `coming-soon/` is published.** The website is still built and tested,
 but it is not online. To launch it, change the two values named in `wrangler.jsonc` and merge into `main`.
 
