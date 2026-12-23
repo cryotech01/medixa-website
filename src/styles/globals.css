@@ -105,17 +105,23 @@
 @layer components {
   /* Marquee (UI brief §6, Marquee.tsx): two copies of the list slide left by one copy's width, then repeat. */
   .marquee-viewport {
+    overflow: hidden;
+    border-radius: 9999px;
     mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
   }
 
-  /* Sizes live here, not in utility classes, so the reduced-motion rule below can undo them. */
+  /* Layout lives here, not in utility classes: utilities win over this layer, so the reduced-motion rule below could
+     not undo them (a `flex` class once kept the second copy visible). */
   .marquee-track {
+    display: flex;
     width: max-content;
     animation: marquee 45s linear infinite;
   }
 
   .marquee-track > ul {
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
   }
 
   /* Stops on hover, and on focus (Tab or tap) for keyboard and touch users. */
@@ -133,6 +139,8 @@
   /* Reduced motion: a still, wrapped list without the copy. */
   @media (prefers-reduced-motion: reduce) {
     .marquee-viewport {
+      overflow: visible;
+      border-radius: 0;
       mask-image: none;
     }
 

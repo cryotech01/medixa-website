@@ -145,6 +145,15 @@ test.describe('equipment marquee', () => {
       await expect(marquee.getByText('CT', { exact: true }).first()).toBeInViewport();
       await expect(marquee.getByText('PET-CT').first()).toBeInViewport();
     });
+
+    test('shows each label once, with nothing cut off', async ({ page }) => {
+      await page.goto('/');
+      const marquee = page.locator('[data-marquee]');
+      await expect(marquee.getByText('CT', { exact: true }).filter({ visible: true })).toHaveCount(1);
+      await expect(marquee.locator('ul[aria-hidden="true"]')).toBeHidden();
+      // The rounded, clipping frame is for the moving strip; around a wrapped list it cuts the corner labels.
+      await expect(marquee).toHaveCSS('overflow-x', 'visible');
+    });
   });
 });
 

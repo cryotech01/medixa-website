@@ -7,7 +7,7 @@
  */
 export function Marquee({ items, label }: { items: readonly string[]; label: string }) {
   const list = (hidden: boolean) => (
-    <ul aria-hidden={hidden || undefined} className="flex items-center">
+    <ul aria-hidden={hidden || undefined}>
       {items.map((item) => (
         <li key={item} className="flex items-center">
           <span className="whitespace-nowrap rounded-full border border-divider bg-surface px-5 py-2.5 text-base font-semibold text-ink">
@@ -25,9 +25,9 @@ export function Marquee({ items, label }: { items: readonly string[]; label: str
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="marquee marquee-viewport min-w-0 cursor-default overflow-hidden rounded-full"
+      className="marquee marquee-viewport min-w-0 cursor-default"
     >
-      <div className="marquee-track flex">
+      <div className="marquee-track">
         {list(false)}
         {list(true)}
       </div>
