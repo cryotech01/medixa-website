@@ -44,6 +44,9 @@ Only through `src/config.ts`. Variables (all public, never secret):
 
 ## Deployment
 
+**Now (2026-12-23): only the "coming soon" page in `coming-soon/` is published.** The website is still built and tested,
+but it is not online. To launch it, change the two values named in `wrangler.jsonc` and merge into `main`.
+
 Cloudflare runs `npm run build`, then `npx wrangler deploy` (settings: `wrangler.jsonc`), and serves `out/` on `dotmedixa.com` (staging `staging.dotmedixa.com`). The
 site must never be used from `*.workers.dev` addresses: the sign-in cookie only works on the real domain (design §2,
 C5). Security headers: `public/_headers`.

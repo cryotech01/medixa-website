@@ -1,0 +1,94 @@
+/* The "coming soon" page. Brand colours and font as in src/styles/tokens.css (design §7.1). */
+@font-face {
+  font-family: Montserrat;
+  src: url('/montserrat.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --blue: #005b96;
+  --red: #ce202a;
+  --line: rgb(255 255 255 / 0.07);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background:
+    linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--blue);
+  color: #fff;
+  font-family: Montserrat, ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+header img {
+  display: block;
+  width: clamp(11rem, 22vw, 15rem);
+  height: auto;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 3rem;
+}
+
+h1 {
+  font-size: clamp(2.75rem, 9vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+h1::after {
+  content: '';
+  display: block;
+  width: 4rem;
+  height: 4px;
+  margin-top: 1.75rem;
+  background: var(--red);
+}
+
+main p {
+  max-width: 32rem;
+  margin-top: 1.75rem;
+  font-size: clamp(1.0625rem, 2vw, 1.25rem);
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  font-size: 0.9375rem;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}

@@ -1,13 +1,18 @@
-// Cloudflare settings (design D2): the built site in out/ is served as plain static files, with no server code.
-// Without this file, `wrangler deploy` tries to turn the site into a Next.js server app, and the deployment fails.
+// Cloudflare settings (design D2): plain static files, with no server code. Without this file, `wrangler deploy` tries
+// to turn the site into a Next.js server app, and the deployment fails.
+//
+// COMING SOON (owner, 2026-12-23): only the page in coming-soon/ is published; the website itself is not online at any
+// address. To launch the website, change `directory` to "./out" and `not_found_handling` to "404-page".
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "medixa-website",
   "compatibility_date": "2026-12-17",
+  // No separate addresses for older or unmerged versions, which could show the website before launch.
+  "preview_urls": false,
   "assets": {
-    "directory": "./out",
-    // /about is served from about.html; unknown addresses get 404.html.
+    "directory": "./coming-soon",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
+    // Every address shows the "coming soon" page.
+    "not_found_handling": "single-page-application",
   },
 }
