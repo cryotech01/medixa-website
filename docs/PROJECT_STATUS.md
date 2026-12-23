@@ -44,7 +44,7 @@ soon" page until launch. `wrangler.jsonc` now publishes `coming-soon/` instead o
 | First deployment, by `wrangler deploy` from the developer's computer | succeeded; Cloudflare created the KV storage `medixa-website-emails` |
 | Live site, 19 old and new addresses on `dotmedixa.com` and `*.workers.dev` | all show "Coming soon"; `http://` and `www` forward to `https://dotmedixa.com` |
 | Live form in Chromium | test address saved, then deleted |
-| Open | Cloudflare's Git builds did not publish the pushes to `main` (cause not found), so GitHub Actions publishes instead; its first run is not confirmed yet. Cloudflare's own analytics script is added to the page and blocked by our CSP: switch it off in the dashboard |
+| Open | Cloudflare's Git builds did not publish the pushes to `main` (cause not found), so GitHub Actions publishes instead; its first publication was version `522168a2` (13:23 UTC), after the key got the "Workers Scripts: Edit" permission. Cloudflare's own analytics script is added to the page and blocked by our CSP: switch it off in the dashboard |
 | `npm run test:e2e`, `npm run lhci` | not run: they test the website, which did not change |
 
 ## W1 — Public website (2026-12-22)

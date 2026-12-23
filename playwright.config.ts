@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// End-to-end tests run against the built static site (out/), served the way Cloudflare Pages serves it
+// End-to-end tests run against the built static site (out/), served the way Cloudflare serves it
 // (about.html at /about, 404.html for unknown paths). Run `npm run build` first.
 const port = 4173;
 

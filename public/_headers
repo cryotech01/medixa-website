@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers (design §11). The per-page script policy is a <meta> tag added by scripts/csp.ts;
+# Cloudflare response headers (design §11). The per-page script policy is a <meta> tag added by scripts/csp.ts;
 # directives a <meta> tag cannot carry (frame-ancestors) are sent here. Both policies apply together.
 /*
   Content-Security-Policy: frame-ancestors 'none'
