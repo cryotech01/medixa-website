@@ -32,3 +32,16 @@ export const photos = {
   /** About: the team or the office. */
   about: placeholder('team'),
 } satisfies Record<string, Photo>;
+
+/**
+ * Home page hero, wide (16:9), the machine on the right; its left edge fades into blue. Saved in two widths and two
+ * formats: `<file>-<width>.avif` and `.webp`. A generated picture supplied by the owner (2026-12-23, UI brief §8), to be
+ * replaced by a real photograph when there is one.
+ */
+export const heroPicture = {
+  file: '/images/hero-ct-room',
+  widths: [960, 1672],
+  alt: 'CT scanner in an imaging room, its side cover open for servicing, with a tool trolley beside it',
+  width: 1672,
+  height: 941,
+} as const;

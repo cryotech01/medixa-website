@@ -49,7 +49,7 @@ everything-centred layouts, identical card grids repeated down the page.
 
 | # | Section | Background | Content and motion |
 |---|---|---|---|
-| 1 | **Hero** (revised 2026-12-22 at the owner's request) | Deep Medical Blue band (one hue, lighter at the top) with the blueprint grid; white text (7.15:1) | Status pill whose dot pulses three times. Static white heading in three lines on desktop. Lead, a white primary button and an outlined one, three trust ticks under a thin rule. Right: an example job screen as the hospital sees it (details, a four-stage progress line that draws itself, two responses that pop in, a scan line passing three times) with two floating notes, "New response" and "Your name stays hidden" (tablet and desktop; phones show the screen only). Fits in one desktop screen |
+| 1 | **Hero** (**replaced 2026-12-23, see §8**; the text here is the earlier version) | Deep Medical Blue band (one hue, lighter at the top) with the blueprint grid; white text (7.15:1) | Status pill whose dot pulses three times. Static white heading in three lines on desktop. Lead, a white primary button and an outlined one, three trust ticks under a thin rule. Right: an example job screen as the hospital sees it (details, a four-stage progress line that draws itself, two responses that pop in, a scan line passing three times) with two floating notes, "New response" and "Your name stays hidden" (tablet and desktop; phones show the screen only). Fits in one desktop screen |
 | 2 | **Equipment** | Clinical Grey band | "Imaging equipment we cover" and the categories as chips that rise in one after another |
 | 3 | **Two audiences** | White | Two large cards with a coloured top rule (blue for hospitals, charcoal for engineers), icon, four points, link. Lift on hover |
 | 4 | **How it works** (scroll story) | Soft blue tint | Left: the six steps; the line fills and the current step lights up as you scroll. Right (desktop, sticky): a phone-sized product screen that changes with the active step: post form → alert → responses → chosen → introduction call → closed job. Phones show the steps only |
@@ -65,9 +65,9 @@ Inner pages get the same hero treatment (grid, pill), the same section rhythm, a
 
 | Motion | Tool | When | Duration | Notes |
 |---|---|---|---|---|
-| Hero entrance (pill, underline, card, responses, chip) | CSS | On load | 0.6 s each, staggered to about 1.6 s | Heading itself is static (LCP) |
-| Scan line | CSS | On load | 2.4 s × 3, then stops | Decorative, aria-hidden |
-| Status dot pulse | CSS | On load | 1.6 s × 3 | Stops (WCAG 2.2.2) |
+| ~~Hero entrance (pill, underline, card, responses, chip)~~ removed 2026-12-23, §8 | CSS | On load | 0.6 s each, staggered to about 1.6 s | Heading itself is static (LCP) |
+| ~~Scan line~~ removed, §8 | CSS | On load | 2.4 s × 3, then stops | Decorative, aria-hidden |
+| ~~Status dot pulse~~ removed, §8 | CSS | On load | 1.6 s × 3 | Stops (WCAG 2.2.2) |
 | Section reveal, stagger | GSAP ScrollTrigger | When the element enters | 0.5–0.6 s | Opacity and transform only; content below the screen only |
 | Step line fill, active step | GSAP ScrollTrigger | While scrolling | scrubbed | Existing |
 | Story screen change | GSAP sets `data-active`; CSS cross-fades | When a step becomes active | 0.35 s | Screen 1 shown without JavaScript |
@@ -175,3 +175,34 @@ Point 1 above is replaced by:
 | Contact | FAQ · How it works · Security |
 | Security | Verification · FAQ · Contact |
 | Terms, Privacy | Security · FAQ · Contact |
+
+## 8. Revision (2026-12-23): a hero with one picture
+
+Owner request: the hero "is not looking good"; use a background picture and make it look proper, "not AI generated".
+
+The old hero carried the usual marks of a template: a glowing gradient with a grid, a pill with a pulsing dot, a
+made-up dashboard with floating cards, round tick badges. All of it is removed. The new hero:
+
+- **One picture, one message.** On desktop the picture fills the right 66 %; Medical Blue is solid behind the text and
+  slowly turns transparent across the picture, dark to light (owner). On phones the picture sits under the buttons.
+- **Fine squares** (owner): thin white lines at 7 % on the blue, gone before they reach the machine or, on phones, the
+  picture. Styles: `.hero-fade` and `.hero-grid` in `globals.css`.
+- **Text on solid blue only** (apart from the faint squares), so contrast never depends on the picture.
+- **Three facts** on a ruled line below, as plain words: no icons, no badges.
+- **No animation.** The wording is unchanged.
+
+The picture is the `heroPicture` entry in `src/content/media.ts`: a generated picture the owner made with the prompt below
+(2026-12-23), saved as `public/images/hero-ct-room-*` in two widths (phones, desktop) and two formats (AVIF, and WebP for older iPhones). A real
+photograph is always the first choice. A generated picture must show a room and a machine only: no people, so nobody is
+presented as one of our engineers; no maker's logo; no readable screen. Prompt:
+
+> Wide documentary photograph of a CT scanner in a clean, modern hospital imaging room in India, empty of people. The
+> scanner stands right of centre, seen from the front at a slight three-quarter angle, at eye level, with the whole
+> gantry and the patient table in frame. One side cover of the gantry is open for servicing, with a small neat trolley of
+> hand tools beside it. The left third of the frame is a plain, evenly lit wall in shadow with nothing on it. Soft
+> daylight from one side mixed with cool ceiling light, natural shadows, muted blue-grey and white colours, vinyl floor
+> with faint reflections and slight signs of everyday use. Full-frame camera, 35 mm lens, f/5.6, realistic materials,
+> fine natural grain, true colours, straight verticals. 16:9, at least 2400 pixels wide.
+>
+> Avoid: people, faces, hands, text, letters, logos, brand names, watermarks, readable screens, holograms, glowing lines,
+> neon, lens flare, blue haze, 3D render, illustration, plastic look, extreme wide angle, distorted or duplicated parts.
