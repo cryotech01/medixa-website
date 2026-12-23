@@ -20,11 +20,32 @@
       <img src="/logo.svg" alt="DOTMEDIXA" width="862" height="190" />
     </header>
     <main>
-      <h1>Coming soon.</h1>
-      <p>We are getting ready to open. Please visit us again.</p>
+      <div>
+        <h1>
+          <span class="word"><span>Coming</span></span> <span class="word"><span>soon.</span></span>
+        </h1>
+        <p>We are getting ready to open. Please visit us again.</p>
+      </div>
+      <!-- A CT scanner from the front: the X-ray source and the detector turn around the opening. -->
+      <div class="scanner" aria-hidden="true">
+        <svg class="housing" viewBox="0 0 600 600">
+          <circle cx="300" cy="300" r="296" pathLength="1" />
+          <circle cx="300" cy="300" r="244" pathLength="1" />
+          <circle cx="300" cy="300" r="136" pathLength="1" />
+        </svg>
+        <svg class="scale" viewBox="0 0 600 600">
+          <circle cx="300" cy="300" r="270" pathLength="360" />
+        </svg>
+        <svg class="beam" viewBox="0 0 600 600">
+          <path class="fan" d="M300 95 L417.6 467.9 A205 205 0 0 1 182.4 467.9 Z" />
+          <path class="detector" d="M417.6 467.9 A205 205 0 0 1 182.4 467.9" />
+          <rect class="source" x="274" y="78" width="52" height="26" rx="3" />
+        </svg>
+      </div>
     </main>
     <footer>
       <a href="mailto:support@dotmedixa.com">support@dotmedixa.com</a>
+      <label class="pause"><input type="checkbox" autocomplete="off" /> Pause animation</label>
       <span>© 2026 Medis Group LLP</span>
     </footer>
   </body>
