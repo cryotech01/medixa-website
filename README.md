@@ -44,12 +44,13 @@ Only through `src/config.ts`. Variables (all public, never secret):
 
 ## Deployment
 
-Cloudflare needs the two production values above in the project's **Settings → Build → Build variables and secrets**.
-Without them the build fails and nothing is published. Check them after the repository is disconnected or connected again.
+A push to `main` is published by GitHub Actions (job `deploy` in `.github/workflows/ci.yml`) when every check has passed.
+It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers") and `CLOUDFLARE_ACCOUNT_ID`.
+Keep Cloudflare's own Git builds disconnected. Pushes that change only `docs/` publish nothing.
 
 **Now (2026-12-23): only the "coming soon" page in `coming-soon/` is published.** The website is still built and tested,
 but it is not online. To launch it, change the two values named in `wrangler.jsonc` and merge into `main`.
 
-Cloudflare runs `npm run build`, then `npx wrangler deploy` (settings: `wrangler.jsonc`), and serves `out/` on `dotmedixa.com` (staging `staging.dotmedixa.com`). The
+At launch, `out/` is served (settings: `wrangler.jsonc`) on `dotmedixa.com` (staging `staging.dotmedixa.com`). The
 site must never be used from `*.workers.dev` addresses: the sign-in cookie only works on the real domain (design §2,
 C5). Security headers: `public/_headers`.
