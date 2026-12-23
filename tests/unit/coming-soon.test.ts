@@ -21,6 +21,6 @@ describe('coming soon page', () => {
   it('moves only when the visitor has not asked for reduced motion', () => {
     const [still, moving] = css.split('@media (prefers-reduced-motion: no-preference)');
     expect(still).not.toMatch(/animation|transition/);
-    expect(moving).toContain('animation-play-state: paused');
+    expect(moving).toContain('.pause input:checked');
   });
 });
