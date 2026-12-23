@@ -1,7 +1,7 @@
 # medixa-website
 
 The public website and the web app for hospitals, diagnostic centres and service engineers, built on the Medixa API
-(`medixa-backend`). Static Next.js export hosted on Cloudflare Pages. Design: `docs/01-frontend-design.md`.
+(`medixa-backend`). Static Next.js export hosted on Cloudflare (Workers Static Assets). Design: `docs/01-frontend-design.md`.
 
 ## Requirements
 
@@ -44,6 +44,6 @@ Only through `src/config.ts`. Variables (all public, never secret):
 
 ## Deployment
 
-Cloudflare Pages builds `npm run build` and serves `out/` on `dotmedixa.com` (staging `staging.dotmedixa.com`). The
-site must never be used from `*.pages.dev` addresses: the sign-in cookie only works on the real domain (design §2,
+Cloudflare runs `npm run build`, then `npx wrangler deploy` (settings: `wrangler.jsonc`), and serves `out/` on `dotmedixa.com` (staging `staging.dotmedixa.com`). The
+site must never be used from `*.workers.dev` addresses: the sign-in cookie only works on the real domain (design §2,
 C5). Security headers: `public/_headers`.
