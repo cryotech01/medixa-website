@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>DOTMEDIXA | Coming soon</title>
-    <meta name="description" content="DOTMEDIXA is coming soon." />
-    <meta name="theme-color" content="#005b96" />
+    <meta name="description" content="DOTMEDIXA is coming soon. Stay tuned." />
+    <meta name="theme-color" content="#00182b" />
     <meta property="og:title" content="DOTMEDIXA" />
-    <meta property="og:description" content="Coming soon." />
+    <meta property="og:description" content="Coming soon. Stay tuned." />
     <link rel="canonical" href="https://dotmedixa.com/" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon-32.png" type="image/png" />
@@ -19,12 +19,50 @@
     <header>
       <img src="/logo.svg" alt="DOTMEDIXA" width="862" height="190" />
     </header>
+    <div class="scene">
+      <div class="horizon"><i></i></div>
+    </div>
     <main>
-      <h1>Coming soon.</h1>
-      <p>We are getting ready to open. Please visit us again.</p>
+      <h1>Coming soon. Stay tuned.</h1>
+      <!-- The visible words, letter by letter for the text effects. Screen readers read the heading above. -->
+      <div class="words" aria-hidden="true">
+        <div class="lit">
+          <p>
+            <span><b>C</b><b>o</b><b>m</b><b>i</b><b>n</b><b>g</b></span> <span><b>s</b><b>o</b><b>o</b><b>n</b></span>
+          </p>
+          <p>
+            <span><b>S</b><b>t</b><b>a</b><b>y</b></span> <span><b>t</b><b>u</b><b>n</b><b>e</b><b>d</b></span>
+          </p>
+        </div>
+        <div class="shine">
+          <p><span>Coming</span> <span>soon</span></p>
+          <p><span>Stay</span> <span>tuned</span></p>
+        </div>
+      </div>
+      <!-- worker/notify.ts saves the address and comes back to one of the three messages. -->
+      <p class="message" id="invalid" role="alert">That email address does not look right. Please check it.</p>
+      <p class="message" id="error" role="alert">That did not work. Please try again in a minute.</p>
+      <p class="message" id="joined" role="status">Thank you. We will email you when we open.</p>
+      <form action="/notify" method="post">
+        <label for="email">Leave your email. We will use it only to tell you when we open.</label>
+        <div class="field">
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            placeholder="name@example.com"
+            required
+          />
+          <button>Notify me</button>
+        </div>
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      </form>
     </main>
     <footer>
       <a href="mailto:support@dotmedixa.com">support@dotmedixa.com</a>
+      <label class="pause"><input type="checkbox" autocomplete="off" /> Pause animation</label>
       <span>© 2026 Medis Group LLP</span>
     </footer>
   </body>

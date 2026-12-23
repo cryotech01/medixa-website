@@ -23,6 +23,26 @@ soon" page until launch. `wrangler.jsonc` now publishes `coming-soon/` instead o
 | Page served by `wrangler dev`, Chromium at 360 and 1280 px | no console errors, no axe violations, no sideways scrolling; old page addresses show "Coming soon" |
 | `npm run test:e2e`, `npm run lhci` | not run here: the website's code did not change |
 
+**Animated version with "Notify me" (2026-12-23, branch `feat/coming-soon-motion`, waits for the owner's approval):**
+
+- **Look:** "Coming soon" and "Stay tuned" over a horizon with rising light, on one screen without scrolling, everything on
+  one centre line. The letters are lit from below; a band of light crosses them together with a glint on the horizon. CSS
+  only, no scripts. "Pause animation" stops the continuous movement (WCAG 2.2.2); nothing moves with reduced motion. The
+  owner did not choose the earlier versions (CT scanner; repaired scan; same horizon with heavy white text).
+- **Notify me** (asked for by the owner): `worker/notify.ts` saves the email address and the date in Cloudflare KV, nothing
+  else. Only our own page can send; at most 5 tries a minute per visitor; a hidden field stops simple spam programs. No
+  email is sent yet. The page promises to use the address only to tell people when we open. Open points: the privacy policy
+  is not ready, and the list must be deleted after the launch message.
+
+| Check | Result |
+|---|---|
+| `npm run format:check`, `npm run lint` (without the local `.wrangler/` cache), `npm run typecheck` | clean |
+| `npm test` | 5 files, **50 passed**, 0 failed |
+| Nine checks in Chromium (320×568 to 1920×1080) and WebKit (390×844) | no scrolling, nothing cut off, no console errors, no axe violations |
+| Form in Chromium and WebKit with `wrangler dev` | address saved, thank-you message shown, wrong address refused, repeated tries refused |
+| `wrangler deploy --dry-run` | succeeded. **Not checked:** the first real deployment, where Cloudflare creates the storage |
+| `npm run test:e2e`, `npm run lhci` | not run: they test the website, which did not change |
+
 ## W1 — Public website (2026-12-22)
 
 **Built:**
