@@ -73,7 +73,7 @@ one: `03-ui-brief.md` §8.
 
 ## Analytics
 
-Cloudflare Web Analytics (design Q5, no cookies) is off until its token is set. In the Cloudflare Pages project, set
+Cloudflare Web Analytics (design Q5, no cookies) is off until its token is set. In the deploy job of `.github/workflows/ci.yml`, set
 `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` to the 32-character token from Web Analytics and redeploy. The beacon is then added to
 public pages only, and the CSP allows its two origins on those pages only. Do **not** turn on Cloudflare's automatic
 injection: the CSP would block it.
