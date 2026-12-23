@@ -1,12 +1,12 @@
 # medixa-website — Project Status
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 | | |
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W1 — Public website: built** on `feat/w1-public-site` (pushed, not merged). Waits for the owner's review of the copy and look (Q8) |
+| Current slice | **W1 — Public website: built**, merged into `main` 2026-12-22. Waits for the owner's review of the copy and look (Q8) |
 | Next slice | W2 — Sign-in (register, login, two-factor, email verification, password reset), against the local backend |
 | Done before | **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
@@ -92,6 +92,17 @@ typecheck clean; `npm test` 3 files, **37 passed**; build 16 pages with CSP; `np
 a row (`--repeat-each=3`, 66 passed); `npm run lhci` 4 pages × 3 runs, every assertion passed, **all four
 categories 1.00 in all 12 runs**, LCP 0.76–0.93 s, CLS 0, TBT 39–78 ms, JavaScript 149 KB; `npm audit` 0
 vulnerabilities.
+
+### Fix: equipment list shown twice with reduced motion (2026-12-23, `fix/marquee-reduced-motion`)
+
+With reduced motion, the marquee's second copy stayed visible and the corner labels were cut off: the utility classes
+`flex`, `overflow-hidden` and `rounded-full` win over the `components` layer, so the reduced-motion rules could not undo
+them. The layout now lives in `globals.css`. New browser test "shows each label once, with nothing cut off"; it failed
+before the fix (2 labels instead of 1).
+
+**Recorded run (2026-12-23):** format, lint, typecheck clean; `npm test` **37 passed**; build 16 pages with CSP;
+`npx playwright test`, run per screen size in parallel, **276 passed**, 0 failed, 9 skipped; Lighthouse on `/` only (the
+only page with the marquee), 3 runs, every assertion passed, performance 0.98, 1.00, 1.00, the other categories 1.00.
 
 **Waiting for the owner:** review of all W1 text and the look (Q8); real photos (Q3); local details for Pune and
 Mumbai to make the city pages indexable (Q6); the Cloudflare Pages project and the analytics token when the site goes
