@@ -23,7 +23,7 @@ soon" page until launch. `wrangler.jsonc` now publishes `coming-soon/` instead o
 | Page served by `wrangler dev`, Chromium at 360 and 1280 px | no console errors, no axe violations, no sideways scrolling; old page addresses show "Coming soon" |
 | `npm run test:e2e`, `npm run lhci` | not run here: the website's code did not change |
 
-**Animated version with "Notify me" (2026-12-23, branch `feat/coming-soon-motion`, waits for the owner's approval):**
+**Animated version with "Notify me" (2026-12-23, branch approved by the owner and live since 2026-12-23):**
 
 - **Look:** "Coming soon" and "Stay tuned" over a horizon with rising light, on one screen without scrolling, everything on
   one centre line. The letters are lit from below; a band of light crosses them together with a glint on the horizon. CSS
@@ -40,7 +40,11 @@ soon" page until launch. `wrangler.jsonc` now publishes `coming-soon/` instead o
 | `npm test` | 5 files, **50 passed**, 0 failed |
 | Nine checks in Chromium (320×568 to 1920×1080) and WebKit (390×844) | no scrolling, nothing cut off, no console errors, no axe violations |
 | Form in Chromium and WebKit with `wrangler dev` | address saved, thank-you message shown, wrong address refused, repeated tries refused |
-| `wrangler deploy --dry-run` | succeeded. **Not checked:** the first real deployment, where Cloudflare creates the storage |
+| `wrangler deploy --dry-run` | succeeded |
+| First deployment, by `wrangler deploy` from the developer's computer | succeeded; Cloudflare created the KV storage `medixa-website-emails` |
+| Live site, 19 old and new addresses on `dotmedixa.com` and `*.workers.dev` | all show "Coming soon"; `http://` and `www` forward to `https://dotmedixa.com` |
+| Live form in Chromium | test address saved, then deleted |
+| Open | Cloudflare did not publish the pushes to `main` by itself (being checked). Cloudflare's own analytics script is added to the page and blocked by our CSP: switch it off in the dashboard |
 | `npm run test:e2e`, `npm run lhci` | not run: they test the website, which did not change |
 
 ## W1 — Public website (2026-12-22)
