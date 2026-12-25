@@ -24,6 +24,12 @@ describe('inlineScriptHashes', () => {
 });
 
 describe('buildPolicy', () => {
+  it('allows uploaded photos only where it is told to', () => {
+    const images = 'https://files.example.com';
+    expect(buildPolicy([], 'https://api.dotmedixa.com')).toContain("img-src 'self' data:;");
+    expect(buildPolicy([], 'https://api.dotmedixa.com', { images })).toContain(`img-src 'self' data: ${images};`);
+  });
+
   const policy = buildPolicy([sha('a()')], 'https://api.dotmedixa.com');
 
   it('allows only the site, the hashed scripts and the API', () => {

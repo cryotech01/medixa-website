@@ -1,48 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import path from 'node:path';
 
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { API_PORT, BACKEND_LOG, CAPTCHA_TOKEN, SITE_ORIGIN } from './settings';
-
-const API = `http://localhost:${API_PORT}/api/v1`;
-const PASSWORD = 'correct horse battery staple';
-const newEmail = () => `live-${randomUUID().slice(0, 8)}@example.com`;
-
-/** The newest emailed link to `page` for this person. The backend prints emails to its log; names are unique here. */
-async function emailedLink(fullName: string, page: string): Promise<string> {
-  let link: string | undefined;
-  await expect
-    .poll(
-      () => {
-        const emails = readFileSync(BACKEND_LOG, 'utf8').split('DEV EMAIL').slice(1);
-        const mine = emails.filter((text) => text.includes(`Hello ${fullName},`)).join('\n');
-        link = [...mine.matchAll(new RegExp(`${SITE_ORIGIN}${page}\\?token=[A-Za-z0-9_-]{43}`, 'g'))].at(-1)?.[0];
-        return link;
-      },
-      { timeout: 10_000 },
-    )
-    .toBeTruthy();
-  return link ?? '';
-}
-
-async function createAccount(request: APIRequestContext) {
-  const account = { email: newEmail(), fullName: `Asha ${randomUUID().slice(0, 8)}`, password: PASSWORD };
-  const { data: terms } = await (await request.get(`${API}/terms`)).json();
-  const response = await request.post(`${API}/auth/register`, {
-    data: { ...account, phone: '9876543210', termsVersion: terms.version, captchaToken: CAPTCHA_TOKEN },
-  });
-  expect(response.status()).toBe(202);
-  return account;
-}
-
-async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.getByLabel('Email address').fill(email);
-  await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-}
+import { API, authenticator, bearer, createAccount, emailedLink, newEmail, PASSWORD, signIn } from './journeys';
 
 test('register, confirm the email, sign in, reload and sign out', async ({ page, context }) => {
   const email = newEmail();
@@ -76,7 +36,6 @@ test('register, confirm the email, sign in, reload and sign out', async ({ page,
   await signIn(page, email);
   await expect(page).toHaveURL('/app');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Hello, ${fullName}`);
-  await expect(page.getByText('+919876543210')).toBeVisible();
   await expect(page.getByText('not confirmed yet')).toHaveCount(0);
 
   // The access token is in memory only (C1), and the refresh cookie is hidden from scripts.
@@ -177,26 +136,17 @@ test('after three wrong passwords the security check is asked for, and sign-in s
 
 test('two-factor sign-in with an app code and with a recovery code', async ({ page, request }) => {
   const account = await createAccount(request);
-  const headers = { Origin: SITE_ORIGIN };
-  const login = await request.post(`${API}/auth/login`, {
-    headers,
-    data: { email: account.email, password: PASSWORD },
-  });
-  const bearer = { ...headers, Authorization: `Bearer ${(await login.json()).data.accessToken}` };
+  const headers = await bearer(request, account.email);
   const setup = await request.post(`${API}/auth/mfa/totp/setup`, {
-    headers: bearer,
+    headers,
     data: { currentPassword: PASSWORD },
   });
-  const backend = path.resolve(process.env.MEDIXA_BACKEND_DIR ?? '../medixa-backend', 'package.json');
-  const { URI } = createRequire(backend)('otpauth') as {
-    URI: { parse(uri: string): { generate(options: { timestamp: number }): string } };
-  };
-  const totp = URI.parse((await setup.json()).data.otpauthUri);
+  const totp = authenticator((await setup.json()).data.otpauthUri);
   // Each code works once, and one 30-second step early or late is accepted: set-up uses the code of this step, the
   // sign-in below the code of the next.
   const now = Date.now();
   const enabled = await request.post(`${API}/auth/mfa/totp/enable`, {
-    headers: bearer,
+    headers,
     data: { code: totp.generate({ timestamp: now }) },
   });
   expect(enabled.status()).toBe(200);
@@ -221,4 +171,19 @@ test('two-factor sign-in with an app code and with a recovery code', async ({ pa
   await expect(page.getByText(`You have ${recoveryCodes.length - 1} codes left.`)).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL('/app');
+});
+
+test('leaving a page while the session is being renewed does not lose the session', async ({ page, request }) => {
+  const account = await createAccount(request);
+  await page.goto('/login');
+  await signIn(page, account.email);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Hello, ${account.fullName}`);
+  for (let round = 1; round <= 5; round += 1) {
+    // Leaves as soon as the API has the request, so the answer arrives after the page is gone.
+    const renewal = page.waitForRequest((sent) => sent.url().endsWith('/auth/refresh') && sent.method() === 'POST');
+    await page.goto('/app', { waitUntil: 'commit' });
+    await renewal;
+    await page.goto('/app/account');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Account');
+  }
 });

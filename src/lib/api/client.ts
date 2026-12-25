@@ -22,6 +22,8 @@ export function sendRequest(request: Request, accessToken?: string): Promise<Res
     new Request(request, {
       headers,
       credentials: isAuthCall ? 'include' : 'omit',
+      // Leaving the page must not lose the answer: it carries the new refresh cookie, and the old one no longer works.
+      keepalive: isAuthCall,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     }),
   );

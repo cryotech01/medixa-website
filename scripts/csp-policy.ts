@@ -41,12 +41,13 @@ export function usesCaptcha(html: string): boolean {
 
 /**
  * The policy for one page. `apiOrigin` is the only other origin the site may call; the analytics origins are added
- * only to pages that carry the beacon, and the Turnstile origin only to pages with the captcha.
+ * only to pages that carry the beacon, and the Turnstile origin only to pages with the captcha. `images` is where uploaded
+ * photos come from, given only for the app.
  */
 export function buildPolicy(
   scriptHashes: string[],
   apiOrigin: string,
-  { analytics = false, captcha = false } = {},
+  { analytics = false, captcha = false, images = '' } = {},
 ): string {
   const captchaScript = captcha ? ` ${CAPTCHA_ORIGIN}` : '';
   const analyticsScript = analytics ? ` ${ANALYTICS_SCRIPT_ORIGIN}` : '';
@@ -55,7 +56,7 @@ export function buildPolicy(
     "default-src 'self'",
     `script-src 'self'${analyticsScript}${captchaScript} ${scriptHashes.join(' ')}`.trim(),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `img-src 'self' data:${images && ` ${images}`}`,
     "font-src 'self'",
     `connect-src 'self' ${apiOrigin}${analyticsReport}`,
     captcha ? `frame-src ${CAPTCHA_ORIGIN}` : "frame-src 'none'",

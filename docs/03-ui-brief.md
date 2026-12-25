@@ -239,7 +239,9 @@ do not touch the public website; do not over-engineer.
 | Main button | The arrow of the public site moves on hover; a small spinner while sending |
 | Success | A tick that draws itself, on "Check your email", "confirmed" and "password changed" |
 | App header | Logo, the person's initials and name, "Sign out". The thin blue line under it, as on inner pages |
-| App home | Tinted band with the greeting and the DOTMEDIXA ID; below it "Your details" and "Account status" (email, mobile, two-factor), each status with an icon and words |
+| App navigation (W3) | One row of four under the header: Home, Notifications with a red count, Account, Security. Icon above the word on phones; a red line under the current page |
+| App pages (W3) | Tinted band with the heading, then white cards with one thin border. A detail opens its form in place; a question before anything that is hard to undo appears in place too, never in a pop-up |
+| App home | The greeting; waiting invitations; "Where you work" and "Account status" (email, mobile, two-factor), each status with an icon and words |
 | Loading | Grey shapes of the coming page, pulsing softly while it loads |
 
 Everything is still with `prefers-reduced-motion: reduce`.

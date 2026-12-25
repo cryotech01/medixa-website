@@ -18,6 +18,7 @@ export type SessionState =
 
 const LOADING: SessionState = { status: 'loading' };
 const REFRESH_BEFORE_EXPIRY_SECONDS = 60;
+const SUPERSEDED_WAIT_MS = 500;
 /** The two calls that use the cookie document this header as required (auth doc §4.4). */
 const FROM_WEBSITE = { params: { header: { 'X-Medixa-Client': 'website' as const } } };
 
@@ -25,6 +26,8 @@ let state: SessionState = LOADING;
 let accessToken: string | undefined;
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 let refreshing: Promise<void> | undefined;
+/** Open while this tab follows the others. Announcing on it never reaches this tab itself. */
+let followed: BroadcastChannel | undefined;
 const listeners = new Set<() => void>();
 
 export const getSession = () => state;
@@ -50,18 +53,33 @@ function end(): void {
   setState({ status: 'signedOut' });
 }
 
-/** Two tabs refreshing at the same moment is normal: the second one tries once more with the new cookie (C2). */
+interface Tokens {
+  accessToken: string;
+  expiresIn: number;
+}
+
+function keepToken({ accessToken: token, expiresIn }: Tokens): void {
+  accessToken = token;
+  clearTimeout(refreshTimer);
+  const seconds = Math.max(expiresIn - REFRESH_BEFORE_EXPIRY_SECONDS, 1);
+  // A failure here is not shown: the next call meets an expired token and refreshes again.
+  refreshTimer = setTimeout(() => void refresh().catch(() => undefined), seconds * 1000);
+}
+
+/**
+ * Two refreshes at the same moment are normal (two tabs, or a page left while it refreshed): the second one waits for the
+ * new cookie of the first and tries once more (C2).
+ */
 async function requestToken(mayRetry = true): Promise<void> {
   try {
     const { data } = await call(publicApi.POST('/api/v1/auth/refresh', FROM_WEBSITE));
-    accessToken = data.accessToken;
-    clearTimeout(refreshTimer);
-    const seconds = Math.max(data.expiresIn - REFRESH_BEFORE_EXPIRY_SECONDS, 1);
-    // A failure here is not shown: the next call meets an expired token and refreshes again.
-    refreshTimer = setTimeout(() => void refresh().catch(() => undefined), seconds * 1000);
+    keepToken(data);
   } catch (error) {
     if (error instanceof ApiError && error.code === 'REFRESH_SUPERSEDED') {
-      if (mayRetry) return requestToken(false);
+      if (mayRetry) {
+        await new Promise((resolve) => setTimeout(resolve, SUPERSEDED_WAIT_MS));
+        return requestToken(false);
+      }
     } else if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       end();
     }
@@ -129,16 +147,20 @@ export async function startSession(): Promise<void> {
 
 /** Tells the other tabs that someone signed in or out here, so none keeps showing another person's account. */
 export function announceSessionChange(): void {
-  const channel = new BroadcastChannel('medixa-session');
+  const channel = followed ?? new BroadcastChannel('medixa-session');
   channel.postMessage('changed');
-  channel.close();
+  if (channel !== followed) channel.close();
 }
 
 /** Starts again whenever another tab signs in or out. Returns the function that stops listening. */
 export function followOtherTabs(): () => void {
   const channel = new BroadcastChannel('medixa-session');
   channel.onmessage = () => void startSession();
-  return () => channel.close();
+  followed = channel;
+  return () => {
+    channel.close();
+    if (followed === channel) followed = undefined;
+  };
 }
 
 /** Signs this device out. Throws when the API cannot be reached: the cookie then still works, so we must not claim it. */
@@ -146,6 +168,27 @@ export async function signOut(): Promise<void> {
   // A refresh that ends after the sign-out would set the cookie again.
   await refreshing?.catch(() => undefined);
   await call(publicApi.POST('/api/v1/auth/logout', FROM_WEBSITE));
+  end();
+  announceSessionChange();
+}
+
+/**
+ * For changes that sign out every other device and give this one new tokens (password, two-factor, email address).
+ * The other tabs of this browser share the new cookie, so they start again with it.
+ */
+export async function withNewTokens<T extends Tokens>(change: () => Promise<{ data: T }>): Promise<T> {
+  // A refresh in the middle of the change would arrive with a cookie that no longer works.
+  await refreshing?.catch(() => undefined);
+  const { data } = await change();
+  keepToken(data);
+  announceSessionChange();
+  return data;
+}
+
+/** Signs out every device, this one included. */
+export async function signOutEverywhere(): Promise<void> {
+  await refreshing?.catch(() => undefined);
+  await call(api.POST('/api/v1/auth/logout-all'));
   end();
   announceSessionChange();
 }

@@ -11,14 +11,15 @@ import { Notice } from '@/components/ui/Notice';
 import { call, publicApi } from '@/lib/api/client';
 import { ApiError, errorMessage } from '@/lib/api/errors';
 
-import { showApiErrors } from './form-errors';
-import { PASSWORD_MIN_LENGTH, resetPasswordSchema } from './schemas';
-import { Step } from './Step';
-import { useLinkToken } from './useLinkToken';
+import { showApiErrors } from '@/lib/forms/api-errors';
+import { PASSWORD_MIN_LENGTH } from '@/lib/forms/fields';
+import { resetPasswordSchema } from './schemas';
+import { Step } from '@/components/ui/Step';
+import { useLinkParameter } from '@/lib/useLinkParameter';
 
 /** Chooses a new password with the emailed link. */
 export function ResetPassword() {
-  const token = useLinkToken();
+  const token = useLinkParameter('token');
   const [result, setResult] = useState<'changed' | 'invalid'>();
   const [problem, setProblem] = useState<string>();
   const { register, handleSubmit, setError, formState } = useForm({

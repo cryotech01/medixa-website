@@ -9,15 +9,15 @@ import { call, publicApi } from '@/lib/api/client';
 import { ApiError, errorMessage } from '@/lib/api/errors';
 
 import { EmailLinkForm } from './EmailLinkForm';
-import { Step } from './Step';
-import { useLinkToken } from './useLinkToken';
+import { Step } from '@/components/ui/Step';
+import { useLinkParameter } from '@/lib/useLinkParameter';
 
 /**
  * Confirms an email address. The link works once, and some mail systems open links before the person does, so the
  * address is confirmed by a button and not by opening the page.
  */
 export function VerifyEmail() {
-  const token = useLinkToken();
+  const token = useLinkParameter('token');
   const [result, setResult] = useState<'confirmed' | 'invalid'>();
   const [pending, setPending] = useState(false);
   const [problem, setProblem] = useState<string>();

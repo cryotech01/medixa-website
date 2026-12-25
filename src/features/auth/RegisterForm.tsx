@@ -10,9 +10,10 @@ import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { call, publicApi } from '@/lib/api/client';
 
-import { showApiErrors } from './form-errors';
-import { PASSWORD_MIN_LENGTH, registerSchema } from './schemas';
-import { Step } from './Step';
+import { showApiErrors } from '@/lib/forms/api-errors';
+import { PASSWORD_MIN_LENGTH } from '@/lib/forms/fields';
+import { registerSchema } from './schemas';
+import { Step } from '@/components/ui/Step';
 import { useCaptcha } from './useCaptcha';
 
 export function RegisterForm() {

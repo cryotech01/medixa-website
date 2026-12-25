@@ -9,7 +9,7 @@ import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { call, publicApi } from '@/lib/api/client';
 
-import { showApiErrors } from './form-errors';
+import { showApiErrors } from '@/lib/forms/api-errors';
 import { emailOnlySchema } from './schemas';
 import { useCaptcha } from './useCaptcha';
 

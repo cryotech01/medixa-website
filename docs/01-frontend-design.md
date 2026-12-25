@@ -126,7 +126,7 @@ Each screen calls only the endpoints listed in `docs/api/02-endpoint-inventory.m
 | **Auth** (`/login`, `/register`, …) | Register (Turnstile), sign in, two-factor step, verify email, resend, forgot and reset password, confirm email change (W3). Account set-up is a page of the admin app | `/auth/**` |
 | **Terms gate** | Shown whenever the API asks for it (C10) | `GET /terms`, `POST /me/terms-acceptance` |
 | **Home** (`/app`) | Context switcher (each organization, professional), unread count, next steps | `GET /me`, `GET /me/contexts`, `POST /me/active-context` |
-| **Account** | Profile and photo, email and phone change, password, two-factor (set up, recovery codes, turn off), signed-in devices, sign out everywhere, deletion request | `/me/**`, `/auth/**` |
+| **Account** | Profile and photo, email and phone change, password, two-factor (set up, recovery codes, turn off), signed-in devices, sign out everywhere, deletion request | `/me/**`, `/auth/**` (the deletion request waits for the backend, which does not have it yet) |
 | **Notifications, invitations** | List, mark read; accept or decline an invitation | `/me/notifications/**`, `/me/invitations/**` |
 | **Organization** (`?org=`) | Create organization; profile and logo; members and roles; invitations; request verification and see the decision | `/organizations/**` |
 | **Equipment** | Register list, add and edit, photos, decommission, service history | `/organizations/:orgId/equipment/**` |
@@ -330,7 +330,13 @@ separate documents: links between the groups are plain links (`DocumentLink`), a
 |---|---|---|
 | Public pages | Cloudflare Web Analytics, once its token is set | none |
 | `/login`, `/register`, `/forgot-password`, `/verify-email`, `/reset-password` | Turnstile (only pages with `data-captcha`) | never kept |
-| `/app` | none | in memory; one refresh when the page opens |
+| `/confirm-email-change`, `/invitations` (W3; emailed links that need a signed-in person) | none | in memory; one refresh when the page opens |
+| `/app/**` | none | in memory; one refresh when the page opens |
+
+- **Emailed links while signed out (W3):** the page asks the person to sign in and open the link again. The token is a secret,
+  so it is neither stored nor carried through the sign-in.
+- **Photos (W3):** `img-src` of the `/app` pages also allows the server that stores uploads: `NEXT_PUBLIC_FILES_ORIGIN`, or
+  the API itself when that is empty (local storage).
 
 - **Turnstile:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. A local backend takes `NEXT_PUBLIC_CAPTCHA_TEST_TOKEN` instead, refused
   for any API that is not on localhost. With neither, the forms say that they are not available.
@@ -362,7 +368,7 @@ Each slice is one branch with its tests and docs, merged only when the owner ask
 | **W0. Foundation** | Repository, tooling, CI, tokens, root layout, header and footer, CSP step, `_headers`, Lighthouse CI. The Cloudflare Pages project is connected once the GitHub repository exists | A holding page passes every gate and the CSP test |
 | **W1. Public website** | All pages of §4.1, motion, SEO (metadata, sitemap, robots, JSON-LD, OG images), copy drafted for the owner's review | Lighthouse budget met at 360 px; owner approves copy and look |
 | **W2. Sign-in** | Register (Turnstile), login, two-factor, email verification, password reset, session refresh, terms gate, sign-out. Not here: account set-up, because the backend sends that link to the admin app (`ADMIN_URL`); confirming an email change, which comes with the change itself in W3 | Journeys pass against the local backend; Trusted Types decided |
-| **W3. Account and contexts** | App shell, context switcher, account settings, two-factor management, devices, notifications, invitations | — |
+| **W3. Account and contexts** | App shell, context switcher, account settings, two-factor management, devices, notifications, invitations, confirming an email change | Journeys pass against the local backend |
 | **W4. Professional profile and verification** | Profile, capabilities, verification records and uploads | — |
 | **W5. Organizations and equipment** | Create organization, members, invitations, verification request, equipment register, photos, service history | — |
 | **W6. Jobs (requester side)** | Post, list, detail, edit, cancel, photos, responses, thread, selection (organization and individual requests) | A hospital can post a job and pick a responder |
@@ -388,6 +394,7 @@ the real content, at no cost.
 | `react-hook-form`, `@hookform/resolvers`, `zod` | 7.94, 7.0, 4.6 | runtime (app only) | D9 |
 | `@phosphor-icons/react` | 2.1 | runtime | D11 |
 | `@marsidev/react-turnstile` | 1.7 | runtime (auth pages) | Turnstile widget (OD-46); small wrapper, avoids hand-written script loading |
+| `qrcode.react` | 4.2 | runtime (app only) | QR code for two-factor set-up, drawn in the browser so that the key goes to no other service. No dependencies of its own. Approved by the owner 2026-12-25 |
 | `clsx` | 2.1 | runtime | Conditional class names |
 | `openapi-typescript` | 7.13 | dev, through `npx` | D8. Not installed: it does not accept TypeScript 6 yet |
 | `vitest`, `@testing-library/react`, `@playwright/test`, `@axe-core/playwright`, `@lhci/cli` | 5.1, 16.3, 1.66, 4.14, 0.18 | dev | D13 |
