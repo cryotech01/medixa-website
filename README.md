@@ -29,6 +29,7 @@ Run all of these before pushing; CI runs the same set (`.github/workflows/ci.yml
 | `npm test` | Unit tests (Vitest): CSP builder, colour contrast, configuration |
 | `npm run build` | Static export to `out/`, then the Windows prefetch fix and the per-page Content-Security-Policy |
 | `npm run test:e2e` | Browser tests (Playwright) at 360 px Android, 390 px iPhone (WebKit) and 1280 px desktop: accessibility (axe), CSP violations, failed requests, overflow, SEO tags, site files |
+| `npm run test:live` | Sign-in journeys against the real backend in `../medixa-backend` (or `MEDIXA_BACKEND_DIR`), with an in-memory database and its own secrets: your `.env` and database are not used. Needs a build and a free port 4000 (another port: `LIVE_API_PORT`, with the same one in `NEXT_PUBLIC_API_URL` for the build). Not in CI |
 | `npm run lhci` | Lighthouse CI (mobile) with the performance budget in `lighthouserc.json` |
 
 `npm run serve` serves the built site at http://localhost:4173, as Cloudflare Pages would (without `_headers`).
@@ -41,6 +42,13 @@ Only through `src/config.ts`. Variables (all public, never secret):
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | `https://dotmedixa.com` |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:4000` | `https://api.dotmedixa.com` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | not set | the site key from Cloudflare Turnstile (**needed at launch**) |
+| `NEXT_PUBLIC_CAPTCHA_TEST_TOKEN` | `dev-captcha-ok` | never |
+
+With a real site key in `.env.local`, build for the browser tests with `NEXT_PUBLIC_TURNSTILE_SITE_KEY=` (empty): they use the
+test token.
+
+After a change of the API, start the backend and run `npm run api:types`; type errors then show what to adapt.
 
 ## Deployment
 

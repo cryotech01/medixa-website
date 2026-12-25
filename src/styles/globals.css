@@ -88,6 +88,18 @@
   mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 25%, transparent 80%);
 }
 
+/* A link inside text or under a form. */
+@utility text-link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  &:hover {
+    color: var(--color-primary-hover);
+  }
+}
+
 /* Cards that rise a little on hover or keyboard focus. */
 @utility lift {
   transition:
@@ -185,6 +197,108 @@
 
     @media (min-width: 64rem) {
       mask-image: linear-gradient(to right, black 25%, transparent 64%);
+    }
+  }
+
+  /* Sign-in pages (UI brief §9): the picture fades down into the solid blue that carries the text. Fixed lengths, so the
+     logo and the text keep their contrast on short screens too. */
+  .panel-picture-area {
+    height: calc(100% - 19rem);
+  }
+
+  .panel-fade {
+    background-image:
+      linear-gradient(
+        to top,
+        var(--color-primary) 1rem,
+        color-mix(in srgb, var(--color-primary) 86%, transparent) 5rem,
+        color-mix(in srgb, var(--color-primary) 40%, transparent) 9rem,
+        transparent 15rem
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-primary) 82%, transparent) 6rem,
+        color-mix(in srgb, var(--color-primary) 24%, transparent) 13rem
+      );
+  }
+
+  .panel-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to top, black 30%, transparent 62%);
+  }
+
+  /* White focus ring where the page behind is blue. */
+  .on-blue:focus-visible {
+    outline-color: var(--color-surface);
+  }
+
+  /* Motion of the sign-in pages and the app. Declared only when motion is welcome, so nothing starts hidden without it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .step-in > * {
+      animation: step-in 420ms var(--ease-standard) backwards;
+    }
+
+    /* The heading only moves: it is never hidden or delayed (UI brief §1). */
+    .step-in > :first-child {
+      animation-name: rise;
+    }
+
+    .step-in > :nth-child(2) {
+      animation-delay: 60ms;
+    }
+
+    .step-in > :nth-child(3) {
+      animation-delay: 120ms;
+    }
+
+    .step-in > :nth-child(n + 4) {
+      animation-delay: 180ms;
+    }
+
+    .message-in {
+      animation: step-in 200ms var(--ease-standard) backwards;
+    }
+
+    .panel-picture {
+      animation: settle 600ms var(--ease-standard) backwards;
+    }
+
+    .success-mark > * {
+      stroke-dasharray: 1;
+      animation: stroke 420ms var(--ease-standard) 80ms backwards;
+    }
+
+    .success-mark > path {
+      animation-delay: 300ms;
+      animation-duration: 300ms;
+    }
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: scale(1.03);
+    }
+  }
+
+  @keyframes stroke {
+    from {
+      stroke-dashoffset: 1;
     }
   }
 

@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { site } from '@/content/site';
 
+import { DocumentLink } from '../ui/DocumentLink';
 import { ButtonLink } from '../ui/ButtonLink';
 
 import { MobileMenu } from './MobileMenu';
@@ -35,6 +36,13 @@ export function SiteHeader() {
             <NavLinks />
           </nav>
           <div className="flex items-center gap-3">
+            {/* /app opens directly for someone already signed in, and asks everyone else to sign in. */}
+            <DocumentLink
+              href="/app"
+              className="hidden min-h-11 items-center px-2 text-[0.9375rem] font-semibold text-primary hover:text-primary-hover hover:underline underline-offset-4 sm:inline-flex"
+            >
+              Sign in
+            </DocumentLink>
             <span className="hidden sm:block">
               <ButtonLink href="/contact" size="sm">
                 Contact us

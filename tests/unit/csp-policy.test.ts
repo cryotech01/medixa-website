@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildPolicy, inlineScriptHashes, insertPolicy, usesAnalytics } from '../../scripts/csp-policy';
+import { buildPolicy, inlineScriptHashes, insertPolicy, usesAnalytics, usesCaptcha } from '../../scripts/csp-policy';
 
 const sha = (text: string) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 
@@ -77,5 +77,18 @@ describe('data blocks and analytics', () => {
 
     const without = buildPolicy([], 'https://api.dotmedixa.com');
     expect(without).not.toContain('cloudflareinsights');
+  });
+});
+
+describe('captcha', () => {
+  it('allows Turnstile only on pages with a captcha form', () => {
+    expect(usesCaptcha('<form><div data-captcha=""></div></form>')).toBe(true);
+    expect(usesCaptcha('<form></form>')).toBe(false);
+    const withCaptcha = buildPolicy([], 'https://api.dotmedixa.com', { captcha: true });
+    expect(withCaptcha).toContain("script-src 'self' https://challenges.cloudflare.com");
+    expect(withCaptcha).toContain('frame-src https://challenges.cloudflare.com');
+    const without = buildPolicy([], 'https://api.dotmedixa.com');
+    expect(without).not.toContain('challenges.cloudflare.com');
+    expect(without).toContain("frame-src 'none'");
   });
 });

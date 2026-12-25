@@ -39,3 +39,36 @@ export function readAnalyticsToken(value: string | undefined): string | undefine
 }
 
 export const analyticsToken = readAnalyticsToken(process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN);
+
+/**
+ * The check against automated sign-ups (OD-46). Real environments use the Cloudflare Turnstile site key. A local
+ * backend accepts a fixed test token instead, which is refused here for any other API address. With neither value the
+ * forms that need the check say that they are not available.
+ */
+export type Captcha = { kind: 'turnstile'; siteKey: string } | { kind: 'test'; token: string };
+
+export function readCaptcha(
+  siteKey: string | undefined,
+  testToken: string | undefined,
+  apiUrl: string,
+): Captcha | undefined {
+  if (siteKey) {
+    if (!/^[0-9]x[A-Za-z0-9_-]{20,}$/.test(siteKey)) {
+      throw new Error('NEXT_PUBLIC_TURNSTILE_SITE_KEY must be the site key from Cloudflare Turnstile.');
+    }
+    return { kind: 'turnstile', siteKey };
+  }
+  if (testToken) {
+    if (new URL(apiUrl).hostname !== 'localhost') {
+      throw new Error('NEXT_PUBLIC_CAPTCHA_TEST_TOKEN works only with an API on localhost.');
+    }
+    return { kind: 'test', token: testToken };
+  }
+  return undefined;
+}
+
+export const captcha = readCaptcha(
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+  process.env.NEXT_PUBLIC_CAPTCHA_TEST_TOKEN,
+  config.apiUrl,
+);

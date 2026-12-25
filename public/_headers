@@ -9,6 +9,14 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
 
+# Pages whose address carries a token never send it on (design §2, C7). `!` removes the value set above.
+/verify-email
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+/reset-password
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+
 # Build files carry a content hash in their name, so they can be cached for a year.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable

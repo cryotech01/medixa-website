@@ -72,7 +72,7 @@ These are already decided in the backend documents. The frontend implements them
 | D5 | **Tailwind CSS 4**, with design tokens as CSS variables in one file (`src/styles/tokens.css`) | Zero runtime, small CSS, consistent spacing and colour. The brand colours are applied in one place | CSS-in-JS (runtime cost); a ready-made theme (template look) |
 | D6 | **Radix primitives** (`radix-ui`), unstyled, with our own styles, for dialog, menu, tabs, accordion, popover and select — **in the app slices (W2 onwards)**. The public site (W1) needs none: the phone menu is a native `<dialog>` and the FAQ uses native `<details>`, which give the same keyboard and screen-reader behaviour with no JavaScript library | Correct keyboard, focus and screen-reader behaviour, which is hard to get right by hand. Unstyled, so the site does not look like every template | A full component kit (generic look, larger) |
 | D7 | **GSAP 3 with ScrollTrigger** for scroll animation (owner's choice, 2026-12-22; replaces Motion). One client component (`components/motion/ScrollMotion.tsx`) animates elements marked with data attributes. **GSAP is downloaded only after the first scroll, touch or key press** (dynamic import), so it is never part of the first load. **CSS** for the hero entrance, hover, focus, the menu and the FAQ | The owner asked for GSAP. Its licence (Standard "No Charge" licence, effective 30 April 2025, [gsap.com/standard-license](https://gsap.com/standard-license)) allows commercial use, including ScrollTrigger and the formerly paid plugins, with no fee clause for charging end users; it only forbids building tools that compete with Webflow's visual animation builder. Size: about 45 KB compressed, kept out of the first load by the deferred import | Motion (the earlier plan); scroll-hijacking libraries such as Lenis or ScrollSmoother (hurt accessibility and responsiveness) |
-| D8 | **API types generated from the backend's OpenAPI document** (`openapi-typescript`, from `/api-docs/openapi.json` in development), **`openapi-fetch`** as the HTTP client, **TanStack Query** for server state | A backend change shows up as a type error, not a production bug. One small client with one middleware for auth (C1–C3). Query handles caching, retries and cursor lists | A hand-written client with hand-written types (drifts from the API) |
+| D8 | **API types generated from the backend's OpenAPI document** (`openapi-typescript`, from `/api-docs/openapi.json` in development; `npm run api:types`, without the staff endpoints), **`openapi-fetch`** as the HTTP client, **TanStack Query** for server state (added with the first lists, W3) | A backend change shows up as a type error, not a production bug. One small client with one middleware for auth (C1–C3). Query handles caching, retries and cursor lists | A hand-written client with hand-written types (drifts from the API) |
 | D9 | **Forms: React Hook Form + Zod.** Client rules only for quick feedback; the server's `VALIDATION_ERROR` details are mapped onto the same fields | Accessible forms without re-rendering on each key press; one schema style shared with the backend team's habits | Formik (slower, less maintained) |
 | D10 | **No global state library.** A session provider (token, user, active context) plus TanStack Query | The app's state is server data and one session | Redux or Zustand (not needed) |
 | D11 | **Icons: Phosphor** (per-icon imports). **Fonts: `next/font`**, self-hosted at build | Consistent, distinctive icon set, only the icons used are shipped. Fonts never load from Google at runtime (privacy, speed, CSP) | Icon fonts; runtime Google Fonts |
@@ -123,7 +123,7 @@ Each screen calls only the endpoints listed in `docs/api/02-endpoint-inventory.m
 
 | Area | Screens | Key endpoints |
 |---|---|---|
-| **Auth** (`/login`, `/register`, …) | Register (Turnstile), sign in, two-factor step, verify email, resend, forgot and reset password, account set-up from an invitation, confirm email change | `/auth/**` |
+| **Auth** (`/login`, `/register`, …) | Register (Turnstile), sign in, two-factor step, verify email, resend, forgot and reset password, confirm email change (W3). Account set-up is a page of the admin app | `/auth/**` |
 | **Terms gate** | Shown whenever the API asks for it (C10) | `GET /terms`, `POST /me/terms-acceptance` |
 | **Home** (`/app`) | Context switcher (each organization, professional), unread count, next steps | `GET /me`, `GET /me/contexts`, `POST /me/active-context` |
 | **Account** | Profile and photo, email and phone change, password, two-factor (set up, recovery codes, turn off), signed-in devices, sign out everywhere, deletion request | `/me/**`, `/auth/**` |
@@ -310,8 +310,8 @@ pass (NVDA, TalkBack) closes each app slice.
   host>; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; object-src 'none'`.
   `style-src` allows inline styles because React and GSAP set style attributes; **scripts never run inline without
   a hash**. The app slices add the S3 file host to `img-src` (signed links to photos) when they first show a photo.
-  The meta tag is placed right after `<meta charset>`, before any script, so it covers every script on the page. Trusted Types: tested in slice W2 and turned on if the app runs without violations; otherwise recorded as
-  a known gap.
+  The meta tag is placed right after `<meta charset>`, before any script, so it covers every script on the page. **Trusted Types: tested in slice W2 (2026-12-25) and left off, a known gap.** Next.js 16.5's own loader sets script addresses and
+  `innerHTML` directly, so moving between pages breaks with `require-trusted-types-for 'script'`. Try again after a Next.js upgrade.
 - **`_headers`:** `frame-ancestors 'none'` (as a header CSP), `Strict-Transport-Security`, `X-Content-Type-Options:
   nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` (and `no-referrer` on the token pages, C7),
   `Permissions-Policy` (camera, microphone and geolocation off), `Cross-Origin-Opener-Policy: same-origin`.
@@ -320,6 +320,22 @@ pass (NVDA, TalkBack) closes each app slice.
 - **Uploads:** checked for type and size in the browser for quick feedback only; the server's checks are the real
   ones.
 - **Dependencies:** lockfile committed; `npm audit` and gitleaks in CI (as in the backend); Dependabot.
+
+### 11.1 Three groups of pages (W2, 2026-12-25)
+
+The browser reads a page's policy only when a document loads, so the public pages, the sign-in pages and `/app` are
+separate documents: links between the groups are plain links (`DocumentLink`), and a sign-in ends by opening `/app` anew.
+
+| Group | Third-party script | Access token |
+|---|---|---|
+| Public pages | Cloudflare Web Analytics, once its token is set | none |
+| `/login`, `/register`, `/forgot-password`, `/verify-email`, `/reset-password` | Turnstile (only pages with `data-captcha`) | never kept |
+| `/app` | none | in memory; one refresh when the page opens |
+
+- **Turnstile:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. A local backend takes `NEXT_PUBLIC_CAPTCHA_TEST_TOKEN` instead, refused
+  for any API that is not on localhost. With neither, the forms say that they are not available.
+- **Tabs:** a sign-in or sign-out in one tab makes the others start again, so none keeps showing another account.
+- **No answer from the API** is never treated as signed out, and a sign-out that did not reach the API is not claimed.
 
 ## 12. Errors, loading and empty states
 
@@ -345,7 +361,7 @@ Each slice is one branch with its tests and docs, merged only when the owner ask
 |---|---|---|
 | **W0. Foundation** | Repository, tooling, CI, tokens, root layout, header and footer, CSP step, `_headers`, Lighthouse CI. The Cloudflare Pages project is connected once the GitHub repository exists | A holding page passes every gate and the CSP test |
 | **W1. Public website** | All pages of §4.1, motion, SEO (metadata, sitemap, robots, JSON-LD, OG images), copy drafted for the owner's review | Lighthouse budget met at 360 px; owner approves copy and look |
-| **W2. Sign-in** | Register (Turnstile), login, two-factor, email verification, password reset, account set-up, session refresh, terms gate, sign-out | Journeys pass against the local backend; Trusted Types decided |
+| **W2. Sign-in** | Register (Turnstile), login, two-factor, email verification, password reset, session refresh, terms gate, sign-out. Not here: account set-up, because the backend sends that link to the admin app (`ADMIN_URL`); confirming an email change, which comes with the change itself in W3 | Journeys pass against the local backend; Trusted Types decided |
 | **W3. Account and contexts** | App shell, context switcher, account settings, two-factor management, devices, notifications, invitations | — |
 | **W4. Professional profile and verification** | Profile, capabilities, verification records and uploads | — |
 | **W5. Organizations and equipment** | Create organization, members, invitations, verification request, equipment register, photos, service history | — |
@@ -373,7 +389,7 @@ the real content, at no cost.
 | `@phosphor-icons/react` | 2.1 | runtime | D11 |
 | `@marsidev/react-turnstile` | 1.7 | runtime (auth pages) | Turnstile widget (OD-46); small wrapper, avoids hand-written script loading |
 | `clsx` | 2.1 | runtime | Conditional class names |
-| `openapi-typescript` | 7.13 | dev | D8 |
+| `openapi-typescript` | 7.13 | dev, through `npx` | D8. Not installed: it does not accept TypeScript 6 yet |
 | `vitest`, `@testing-library/react`, `@playwright/test`, `@axe-core/playwright`, `@lhci/cli` | 5.1, 16.3, 1.66, 4.14, 0.18 | dev | D13 |
 | `typescript`, `eslint` (+ `eslint-config-next`), `prettier` | current | dev | Quality gates |
 

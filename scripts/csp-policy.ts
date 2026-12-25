@@ -31,21 +31,34 @@ export function usesAnalytics(html: string): boolean {
   return html.includes(`src="${ANALYTICS_SCRIPT_ORIGIN}/beacon.min.js"`);
 }
 
+/** Cloudflare Turnstile (OD-46): its script and the frame it opens. */
+const CAPTCHA_ORIGIN = 'https://challenges.cloudflare.com';
+
+/** True when the page has a form with the captcha (src/features/auth/useCaptcha.tsx). */
+export function usesCaptcha(html: string): boolean {
+  return /<div data-captcha=""/.test(html);
+}
+
 /**
  * The policy for one page. `apiOrigin` is the only other origin the site may call; the analytics origins are added
- * only to pages that carry the beacon.
+ * only to pages that carry the beacon, and the Turnstile origin only to pages with the captcha.
  */
-export function buildPolicy(scriptHashes: string[], apiOrigin: string, { analytics = false } = {}): string {
+export function buildPolicy(
+  scriptHashes: string[],
+  apiOrigin: string,
+  { analytics = false, captcha = false } = {},
+): string {
+  const captchaScript = captcha ? ` ${CAPTCHA_ORIGIN}` : '';
   const analyticsScript = analytics ? ` ${ANALYTICS_SCRIPT_ORIGIN}` : '';
   const analyticsReport = analytics ? ` ${ANALYTICS_REPORT_ORIGIN}` : '';
   return [
     "default-src 'self'",
-    `script-src 'self'${analyticsScript} ${scriptHashes.join(' ')}`.trim(),
+    `script-src 'self'${analyticsScript}${captchaScript} ${scriptHashes.join(' ')}`.trim(),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
     `connect-src 'self' ${apiOrigin}${analyticsReport}`,
-    "frame-src 'none'",
+    captcha ? `frame-src ${CAPTCHA_ORIGIN}` : "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

@@ -29,6 +29,8 @@ const config = [
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
+      'test-results-live/**',
+      'src/lib/api/schema.d.ts',
       '.lighthouseci/**',
       'next-env.d.ts',
       'DOTMEDIXA_Logo_Package/**',

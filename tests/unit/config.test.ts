@@ -1,11 +1,8 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 let readOrigin: (name: string, value: string | undefined) => string;
 
 beforeAll(async () => {
-  // src/config.ts reads the environment when it loads; give it valid values so the import succeeds.
-  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://dotmedixa.com');
-  vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.dotmedixa.com');
   ({ readOrigin } = await import('@/config'));
 });
 
@@ -42,5 +39,22 @@ describe('readAnalyticsToken', () => {
     const { readAnalyticsToken } = await import('@/config');
     expect(() => readAnalyticsToken('abc')).toThrow(/32-character token/);
     expect(() => readAnalyticsToken('0123456789abcdef0123456789abcde"')).toThrow();
+  });
+});
+
+describe('readCaptcha', () => {
+  const siteKey = '0x4AAAAAAAexample_example';
+
+  it('uses the Turnstile site key when there is one', async () => {
+    const { readCaptcha } = await import('@/config');
+    expect(readCaptcha(siteKey, 'dev', 'http://localhost:4000')).toEqual({ kind: 'turnstile', siteKey });
+    expect(readCaptcha('', '', 'https://api.dotmedixa.com')).toBeUndefined();
+    expect(() => readCaptcha('key', undefined, 'https://api.dotmedixa.com')).toThrow(/site key/);
+  });
+
+  it('accepts the test token only with a local API', async () => {
+    const { readCaptcha } = await import('@/config');
+    expect(readCaptcha(undefined, 'dev', 'http://localhost:4000')).toEqual({ kind: 'test', token: 'dev' });
+    expect(() => readCaptcha(undefined, 'dev', 'https://api.dotmedixa.com')).toThrow(/localhost/);
   });
 });
