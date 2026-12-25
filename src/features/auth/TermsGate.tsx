@@ -8,7 +8,7 @@ import { call } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
 import { api, updateUser } from '@/lib/session/session';
 
-import { Step } from './Step';
+import { Step } from '@/components/ui/Step';
 
 interface Terms {
   version: string;

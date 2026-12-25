@@ -10,9 +10,9 @@ import { Notice } from '@/components/ui/Notice';
 import { call, publicApi } from '@/lib/api/client';
 import { ApiError, errorMessage } from '@/lib/api/errors';
 
-import { showApiErrors } from './form-errors';
+import { showApiErrors } from '@/lib/forms/api-errors';
 import { recoverySchema, totpSchema } from './schemas';
-import { Step } from './Step';
+import { Step } from '@/components/ui/Step';
 
 interface Props {
   challengeToken: string;

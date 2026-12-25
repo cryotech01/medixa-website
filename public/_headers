@@ -16,6 +16,12 @@
 /reset-password
   ! Referrer-Policy
   Referrer-Policy: no-referrer
+/confirm-email-change
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+/invitations
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
 
 # Build files carry a content hash in their name, so they can be cached for a year.
 /_next/static/*

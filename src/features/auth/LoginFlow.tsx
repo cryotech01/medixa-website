@@ -12,9 +12,9 @@ import { call, publicApi } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { announceSessionChange } from '@/lib/session/session';
 
-import { showApiErrors } from './form-errors';
+import { showApiErrors } from '@/lib/forms/api-errors';
 import { loginSchema } from './schemas';
-import { Step } from './Step';
+import { Step } from '@/components/ui/Step';
 import { TwoFactorStep } from './TwoFactorStep';
 import { useCaptcha } from './useCaptcha';
 

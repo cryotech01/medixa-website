@@ -2,21 +2,17 @@
 
 import { useEffect, type ReactNode } from 'react';
 
-import { Button } from '@/components/ui/Button';
-import { followOtherTabs, startSession } from '@/lib/session/session';
 import { useSession } from '@/lib/session/useSession';
 
-import { Step } from './Step';
+import { SessionProblem } from './SessionProblem';
 import { TermsGate } from './TermsGate';
+import { useStartSession } from './useStartSession';
 
 /** Shows the pages under /app only to a signed-in person who has accepted the current terms (design §2, C2 and C10). */
 export function AppGate({ children }: { children: ReactNode }) {
   const session = useSession();
 
-  useEffect(() => {
-    void startSession();
-    return followOtherTabs();
-  }, []);
+  useStartSession();
 
   useEffect(() => {
     if (session.status === 'signedOut') window.location.replace('/login');
@@ -25,20 +21,7 @@ export function AppGate({ children }: { children: ReactNode }) {
   if (session.status === 'unavailable') {
     return (
       <Standalone>
-        <Step
-          takeFocus
-          title="We could not reach DOTMEDIXA"
-          lead={
-            <p>
-              Check your internet connection. If it works, the problem is on our side: please try again in a few
-              minutes.
-            </p>
-          }
-        >
-          <Button className="mt-8" onClick={() => void startSession()}>
-            Try again
-          </Button>
-        </Step>
+        <SessionProblem />
       </Standalone>
     );
   }

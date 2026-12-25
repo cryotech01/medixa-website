@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 
 const variants = {
   primary: 'bg-primary text-white hover:bg-primary-hover',
+  danger: 'bg-danger text-white hover:bg-danger-hover',
   secondary: 'border border-control-border bg-surface text-ink hover:border-primary hover:text-primary',
 };
 

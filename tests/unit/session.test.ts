@@ -58,7 +58,10 @@ describe('starting', () => {
 
   it('tries once more when another tab refreshed at the same moment', async () => {
     answers['/auth/refresh'] = [() => failure(401, 'REFRESH_SUPERSEDED'), () => tokens('token-2')];
-    await session.startSession();
+    const started = session.startSession();
+    // The short wait for the other refresh.
+    await vi.advanceTimersByTimeAsync(500);
+    await started;
     expect(session.getSession().status).toBe('signedIn');
     expect(callsTo('/auth/refresh')).toHaveLength(2);
   });
@@ -70,7 +73,9 @@ describe('starting', () => {
     ['two superseded refreshes', () => failure(401, 'REFRESH_SUPERSEDED')],
   ])('never takes %s for a sign-out', async (_name, answer) => {
     answers['/auth/refresh'] = [answer];
-    await session.startSession();
+    const started = session.startSession();
+    await vi.advanceTimersByTimeAsync(500);
+    await started;
     expect(session.getSession()).toEqual({ status: 'unavailable' });
   });
 });
@@ -145,5 +150,40 @@ describe('signing out', () => {
     answers['/auth/logout'] = [() => Promise.reject(new TypeError('failed'))];
     await expect(session.signOut()).rejects.toMatchObject({ code: 'NETWORK' });
     expect(session.getSession().status).toBe('signedIn');
+  });
+});
+
+describe('changes that replace the tokens', () => {
+  const change = () => session.withNewTokens(async () => ({ data: { accessToken: 'token-2', expiresIn: 600 } }));
+
+  it('goes on with the new token, and refreshes on its schedule', async () => {
+    await session.startSession();
+    await vi.advanceTimersByTimeAsync(300_000);
+    await change();
+    await session.api.GET('/api/v1/me');
+    expect(calls.at(-1)?.headers.get('Authorization')).toBe('Bearer token-2');
+    await vi.advanceTimersByTimeAsync(539_000);
+    expect(callsTo('/auth/refresh')).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(callsTo('/auth/refresh')).toHaveLength(2);
+  });
+
+  it('keeps the old token when the change is refused', async () => {
+    await session.startSession();
+    await expect(session.withNewTokens(() => Promise.reject(new Error('refused')))).rejects.toThrow('refused');
+    await session.api.GET('/api/v1/me');
+    expect(calls.at(-1)?.headers.get('Authorization')).toBe('Bearer token-1');
+  });
+
+  it('signs out everywhere only when the API did', async () => {
+    await session.startSession();
+    answers['/auth/logout-all'] = [
+      () => Promise.reject(new TypeError('failed')),
+      () => new Response(null, { status: 204 }),
+    ];
+    await expect(session.signOutEverywhere()).rejects.toMatchObject({ code: 'NETWORK' });
+    expect(session.getSession().status).toBe('signedIn');
+    await session.signOutEverywhere();
+    expect(session.getSession()).toEqual({ status: 'signedOut' });
   });
 });

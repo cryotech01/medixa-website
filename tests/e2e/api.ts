@@ -5,6 +5,7 @@ import { API_ORIGIN } from './fixtures';
 export interface Answer {
   status?: number;
   data?: unknown;
+  meta?: unknown;
   /** An error code; the body then has the shape of the API standards §2. */
   error?: string;
   details?: { path: string; message: string }[];
@@ -41,7 +42,7 @@ export async function prepareApi(page: Page, answers: Record<string, Answer | An
       'Access-Control-Allow-Origin': (await request.headerValue('origin')) ?? '*',
       'Access-Control-Allow-Credentials': 'true',
       'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Medixa-Client',
-      'Access-Control-Allow-Methods': 'GET, POST',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
       'Access-Control-Expose-Headers': 'X-Request-Id, Retry-After',
     };
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
@@ -51,9 +52,9 @@ export async function prepareApi(page: Page, answers: Record<string, Answer | An
     const answer = queue.length > 1 ? queue.shift() : queue[0];
     if (!answer) throw new Error(`No answer prepared for ${call}`);
     if (answer.offline) return route.abort('internetdisconnected');
-    const { error, details, data, headers } = answer;
+    const { error, details, data, meta, headers } = answer;
     const status = answer.status ?? (error ? 400 : data === undefined ? 204 : 200);
-    const body = error ? { error: { code: error, message: error, details, requestId: 'req-1' } } : { data };
+    const body = error ? { error: { code: error, message: error, details, requestId: 'req-1' } } : { data, meta };
     return route.fulfill({
       status,
       headers: { ...cors, ...headers },
@@ -66,4 +67,9 @@ export async function prepareApi(page: Page, answers: Record<string, Answer | An
 export const signedIn = {
   'POST /auth/refresh': { data: { accessToken: 'access-token', expiresIn: 600 } },
   'GET /me': { data: user },
+  'GET /me/contexts': { data: [] },
+  'GET /me/invitations': { data: [] },
+  'GET /me/notifications/unread-count': {
+    data: { total: 0, byContext: { ACCOUNT: 0, PROFESSIONAL: 0, ORGANIZATION: 0, STAFF: 0 } },
+  },
 };

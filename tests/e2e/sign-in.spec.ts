@@ -180,7 +180,8 @@ test.describe('/app', () => {
     await expectNoAccessibilityViolations(page);
     await page.getByRole('button', { name: 'I accept the terms of use' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Asha Kulkarni');
-    expect(requests.at(-1)?.postDataJSON()).toEqual({ version: '2027-01' });
+    const accepted = requests.find((request) => request.url().endsWith('/terms-acceptance'));
+    expect(accepted?.postDataJSON()).toEqual({ version: '2027-01' });
   });
 
   test('a sign-out that does not reach the API is not claimed', async ({ page }) => {

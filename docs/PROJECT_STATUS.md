@@ -6,9 +6,9 @@ Last updated: 2026-12-25
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W2 — Sign-in: built** on `feat/w2-sign-in` (2026-12-25), not merged yet |
-| Next slice | W3 — Account and contexts |
-| Done before | **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+| Current slice | **W3 — Account and contexts: built** on `feat/w3-account` (2026-12-25), not merged yet |
+| Next slice | W4 (design §14) |
+| Done before | **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
 ## Before launch (owner, 2026-12-25: these can wait until just before launch)
 
@@ -17,9 +17,45 @@ terms and privacy policy (OD-23; the live "Notify me" form already collects addr
 script switched off on the coming soon page; a Cloudflare Turnstile site key for the sign-up forms.
 
 **At launch:** set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the deploy job of `.github/workflows/ci.yml` (without it the sign-up and
-password-reset forms say that they are not available), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
+password-reset forms say that they are not available), `NEXT_PUBLIC_FILES_ORIGIN` there too (the origin of the S3 photo links;
+without it profile photos do not show), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
 server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
+
+## W3 — Account and contexts (2026-12-25)
+
+**Built:** the app's navigation with the unread count; `/app` (waiting invitations, "Where you work", account status);
+`/app/account` (photo, name, email address, mobile number); `/app/security` (password, two-factor sign-in with recovery codes,
+devices, sign out everywhere); `/app/notifications`; `/invitations` and `/confirm-email-change` for the emailed links.
+New dependencies: `@tanstack/react-query` (design D8, §15) and `qrcode.react`, for the QR code of the two-factor set-up (approved
+by the owner 2026-12-25; wide screens only, because a phone cannot scan itself). Radix is still not needed: questions are asked in place.
+
+**Decided while building:** the choice under "Where you work" is in the address (`?org=`, `?as=professional`) and is
+remembered at the API; DOTMEDIXA team contexts are left out, they belong to the admin app. An invitation is accepted only with
+its emailed link, because that link proves the address. Notifications do not link anywhere until their screens exist.
+
+**Needs the backend branch `fix/invitation-link`:** the email linked to `/invitations/<id>`, which a static site cannot serve;
+it is now `/invitations?id=<id>&token=…`.
+
+**Found while building (from W2, fixed):** leaving a page in the moment its session was renewed lost the new cookie, and the next
+page said "We could not reach DOTMEDIXA". Sign-in calls now outlive the page (`keepalive`), and a superseded refresh waits half a
+second before its second try. A live test forces the case; it failed in both browsers before the fix.
+
+**Not here:** the deletion request (the backend does not have it yet).
+
+**Recorded run (2026-12-25, Windows 11, Node 24.21.0):**
+
+| Check | Result |
+|---|---|
+| `format:check`, `lint`, `tsc --noEmit` | clean (lint: 8 warnings, only in the local git-ignored `.wrangler/` cache) |
+| `npm test` | 8 files, **83 passed** |
+| `npm run build` | succeeded, 27 pages with CSP; also with the production settings, without the test token in the output |
+| `npx playwright test` (prepared API answers; phone and desktop together, then iPhone with two at a time) | **396 passed** (265 + 131), 0 failed, 9 skipped by design; sign-in and account again after the session fix: **117 passed** |
+| `npm run test:live` (Chromium and iPhone WebKit, real backend, in-memory database) | **20 passed**, 0 failed, on the final build. The two runs before it had 1 failure each: a test mistake, and the lost session below |
+| `npm run lhci` (4 public pages × 3) | every assertion passed; performance 0.96–1.00, LCP 0.91–1.60 s, TBT 44–105 ms |
+| Backend, branch `fix/invitation-link`: format, lint, types, all tests | clean, **880 passed** |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass; photos from the real S3 bucket |
 
 ## W2 — Sign-in (2026-12-25)
 
@@ -53,6 +89,13 @@ open links by themselves and the link works once.
 | Turnstile with Cloudflare's public test key, Chromium | token received and sent; no CSP violation |
 | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 | Not done | manual screen-reader pass (NVDA, TalkBack, design §10); a real Turnstile key on the real domain |
+
+### W2 — CI on GitHub failed, fixed (2026-12-25)
+
+CI sets `NEXT_PUBLIC_CAPTCHA_TEST_TOKEN`, and the unit tests set the live API address: together `src/config.ts` refuses them,
+so 15 tests failed there and none locally. `vitest.config.ts` now gives the unit tests their own fixed settings. In a clean
+copy with CI's settings: fast checks, build, production build and Lighthouse passed; browser tests 336 passed, 6 on a second
+try, 3 failed with six browsers at once (WebKit crashed); the iPhone and motion tests passed again with two at a time.
 
 ### W2 — New look of the sign-in pages and the app page (2026-12-25)
 

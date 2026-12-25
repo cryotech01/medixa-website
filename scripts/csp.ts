@@ -18,6 +18,9 @@ const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 if (!apiUrl) throw new Error('NEXT_PUBLIC_API_URL is not set.');
 const apiOrigin = new URL(apiUrl).origin;
 
+// Uploaded photos: the storage server, or a local backend itself. Only the app shows them.
+const filesOrigin = new URL(process.env.NEXT_PUBLIC_FILES_ORIGIN || apiUrl).origin;
+
 const entries = await readdir(OUTPUT_DIRECTORY, { recursive: true, withFileTypes: true });
 const files = entries
   .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
@@ -32,6 +35,7 @@ for (const file of files) {
   const policy = buildPolicy(inlineScriptHashes(html), apiOrigin, {
     analytics: usesAnalytics(html),
     captcha: usesCaptcha(html),
+    images: /^app(\.html$|[\\/])/.test(path.relative(OUTPUT_DIRECTORY, file)) ? filesOrigin : '',
   });
   await writeFile(file, insertPolicy(html, policy), 'utf8');
 }

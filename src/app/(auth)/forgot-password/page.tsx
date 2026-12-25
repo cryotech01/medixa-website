@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { EmailLinkForm } from '@/features/auth/EmailLinkForm';
-import { Step } from '@/features/auth/Step';
+import { Step } from '@/components/ui/Step';
 
 export const metadata: Metadata = {
   title: 'Forgot your password?',

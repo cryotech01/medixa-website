@@ -60,6 +60,8 @@ const env: NodeJS.ProcessEnv = {
   EMAIL_DRIVER: 'console',
   EMAIL_FROM_ADDRESS: 'no-reply@example.com',
   STORAGE_DRIVER: 'local',
+  // Not the developer's own uploads folder.
+  STORAGE_LOCAL_DIR: path.resolve('test-results-live/uploads'),
   MALWARE_SCAN_DRIVER: 'none',
   // Every test comes from the same address, so the per-address limits would stop a run halfway.
   RATE_LIMIT_REGISTER_PER_IP: '200/1h',
