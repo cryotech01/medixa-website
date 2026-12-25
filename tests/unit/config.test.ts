@@ -1,11 +1,8 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 let readOrigin: (name: string, value: string | undefined) => string;
 
 beforeAll(async () => {
-  // src/config.ts reads the environment when it loads; give it valid values so the import succeeds.
-  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://dotmedixa.com');
-  vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.dotmedixa.com');
   ({ readOrigin } = await import('@/config'));
 });
 

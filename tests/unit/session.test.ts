@@ -16,8 +16,6 @@ const callsTo = (path: string) => calls.filter(({ url }) => url.endsWith(path));
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://dotmedixa.com');
-  vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.dotmedixa.com');
   vi.resetModules();
   calls = [];
   answers = {
@@ -38,7 +36,6 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
 });
 
 describe('starting', () => {
