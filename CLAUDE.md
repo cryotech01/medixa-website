@@ -8,7 +8,7 @@ open decisions, testing honesty and git.
 
 Slice **W0 (foundation)** done and merged into `main` 2026-12-22. Slice **W1 (public website)** built on
 `feat/w1-public-site`: copy waits for the owner's review (Q8), photos are placeholders (Q3). Design:
-`docs/01-frontend-design.md`. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
+`docs/01-frontend-design.md`. Slice **W2 (sign-in)** built on `feat/w2-sign-in` 2026-12-25. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
 test runs: `docs/PROJECT_STATUS.md`.
 
 ## Non-negotiable rules
@@ -41,4 +41,5 @@ test runs: `docs/PROJECT_STATUS.md`.
 
 `npm run dev` · `npm run build` (static export + Windows fix + CSP) · `npm run serve` (serves `out/` on port 4173) ·
 `npm run lint` · `npm run typecheck` · `npm run format:check` · `npm test` · `npm run test:e2e` (after a build) ·
+`npm run test:live` (sign-in against the real backend, after a build) · `npm run api:types` (backend running) ·
 `npm run lhci` (after a build). Details in `README.md`.

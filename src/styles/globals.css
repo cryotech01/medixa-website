@@ -88,6 +88,18 @@
   mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 25%, transparent 80%);
 }
 
+/* A link inside text or under a form. */
+@utility text-link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  &:hover {
+    color: var(--color-primary-hover);
+  }
+}
+
 /* Cards that rise a little on hover or keyboard focus. */
 @utility lift {
   transition:

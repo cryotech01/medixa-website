@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page } from '@playwright/test';
 
+/** The API address of the test build (.github/workflows/ci.yml). */
+export const API_ORIGIN = 'http://localhost:4000';
+
 /**
  * Every page test gets these checks for free (design §10, §11):
  * - no Content-Security-Policy violation (recorded by a listener installed before any page script runs);
@@ -25,6 +28,8 @@ export const test = base.extend<{ pageProblems: string[] }>({
       });
       page.on('response', (response) => {
         // The page itself may be a deliberate 404 (the not-found test); any failed file or prefetch is a problem.
+        // Answers of the API are prepared by the tests themselves (api.ts), errors included.
+        if (response.url().startsWith(API_ORIGIN)) return;
         if (response.status() >= 400 && response.request().resourceType() !== 'document') {
           problems.push(`http ${response.status()}: ${response.url()}`);
         }

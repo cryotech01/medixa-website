@@ -44,3 +44,20 @@ describe('readAnalyticsToken', () => {
     expect(() => readAnalyticsToken('0123456789abcdef0123456789abcde"')).toThrow();
   });
 });
+
+describe('readCaptcha', () => {
+  const siteKey = '0x4AAAAAAAexample_example';
+
+  it('uses the Turnstile site key when there is one', async () => {
+    const { readCaptcha } = await import('@/config');
+    expect(readCaptcha(siteKey, 'dev', 'http://localhost:4000')).toEqual({ kind: 'turnstile', siteKey });
+    expect(readCaptcha('', '', 'https://api.dotmedixa.com')).toBeUndefined();
+    expect(() => readCaptcha('key', undefined, 'https://api.dotmedixa.com')).toThrow(/site key/);
+  });
+
+  it('accepts the test token only with a local API', async () => {
+    const { readCaptcha } = await import('@/config');
+    expect(readCaptcha(undefined, 'dev', 'http://localhost:4000')).toEqual({ kind: 'test', token: 'dev' });
+    expect(() => readCaptcha(undefined, 'dev', 'https://api.dotmedixa.com')).toThrow(/localhost/);
+  });
+});

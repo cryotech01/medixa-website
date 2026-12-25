@@ -11,3 +11,5 @@ DOTMEDIXA_Logo_Package/
 public/brand/
 public/favicon.ico
 *.md
+test-results-live/
+src/lib/api/schema.d.ts

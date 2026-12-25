@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
+import { DocumentLink } from '@/components/ui/DocumentLink';
 import { companyNavigation, mainNavigation, site } from '@/content/site';
 
 /**
@@ -70,9 +71,15 @@ export function MobileMenu() {
               ))}
             </ul>
           </nav>
+          <DocumentLink
+            href="/app"
+            className="mb-3 mt-auto flex min-h-12 items-center justify-center rounded-md border border-control-border px-5 font-semibold hover:border-primary hover:text-primary"
+          >
+            Sign in
+          </DocumentLink>
           <a
             href={`mailto:${site.supportEmail}`}
-            className="mt-auto flex min-h-12 items-center justify-center rounded-md bg-primary px-5 font-semibold text-white hover:bg-primary-hover"
+            className="flex min-h-12 items-center justify-center rounded-md bg-primary px-5 font-semibold text-white hover:bg-primary-hover"
           >
             Write to us
           </a>

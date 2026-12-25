@@ -10,7 +10,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { buildPolicy, inlineScriptHashes, insertPolicy, usesAnalytics } from './csp-policy';
+import { buildPolicy, inlineScriptHashes, insertPolicy, usesAnalytics, usesCaptcha } from './csp-policy';
 
 const OUTPUT_DIRECTORY = 'out';
 
@@ -29,7 +29,10 @@ for (const file of files) {
   if (html.includes('http-equiv="Content-Security-Policy"')) {
     throw new Error(`${file} already has a policy: was the build output processed twice?`);
   }
-  const policy = buildPolicy(inlineScriptHashes(html), apiOrigin, { analytics: usesAnalytics(html) });
+  const policy = buildPolicy(inlineScriptHashes(html), apiOrigin, {
+    analytics: usesAnalytics(html),
+    captcha: usesCaptcha(html),
+  });
   await writeFile(file, insertPolicy(html, policy), 'utf8');
 }
 

@@ -1,14 +1,57 @@
 # medixa-website — Project Status
 
-Last updated: 2026-12-23
+Last updated: 2026-12-25
 
 | | |
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W1 — Public website: built**, merged into `main` 2026-12-22. Waits for the owner's review of the copy and look (Q8) |
-| Next slice | W2 — Sign-in (register, login, two-factor, email verification, password reset), against the local backend |
-| Done before | **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+| Current slice | **W2 — Sign-in: built** on `feat/w2-sign-in` (2026-12-25), not merged yet |
+| Next slice | W3 — Account and contexts |
+| Done before | **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+
+## Before launch (owner, 2026-12-25: these can wait until just before launch)
+
+**From the owner:** review of the copy and look (Q8); real photos (Q3); local details for Pune and Mumbai (Q6); approved
+terms and privacy policy (OD-23; the live "Notify me" form already collects addresses); Cloudflare's automatic analytics
+script switched off on the coming soon page; a Cloudflare Turnstile site key for the sign-up forms.
+
+**At launch:** set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the deploy job of `.github/workflows/ci.yml` (without it the sign-up and
+password-reset forms say that they are not available); save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
+the launch message, delete the list; optionally set the analytics token.
+
+## W2 — Sign-in (2026-12-25)
+
+**Built:** `/register`, `/login` (with two-factor code or recovery code), `/verify-email`, `/forgot-password`,
+`/reset-password`, and `/app` with the terms gate, the account's details and sign-out. API types generated from the backend
+(`npm run api:types`). Session rules C1–C3 and C10 in `src/lib/session/session.ts`. "Sign in" in the header and phone menu.
+How the page groups are kept apart: design §11.1. Dependencies: those of design §15; TanStack Query and Radix wait for W3.
+
+**Decided while building:** no account set-up page (the backend sends that link to the admin app); confirming an email change
+moves to W3; Trusted Types stay off (design §11); the email address is confirmed with a button, because some mail systems
+open links by themselves and the link works once.
+
+**Found while building:**
+
+- **Backend, fixed 2026-12-25** (`medixa-backend`, branch `fix/password-reset-link`): `resetPassword` used the emailed link up
+  before it checked the password, so a refused password cost the person their link. The page needs that fix.
+- Zod tries `eval` when it loads, which our CSP blocks and reports: `jitless` is on.
+- Default values in the forms erased what was typed before the page was ready: removed, with a test.
+
+**Recorded run (2026-12-25, Windows 11, Node 24.21.0):**
+
+| Check | Result |
+|---|---|
+| `format:check`, `lint`, `tsc --noEmit` | clean (lint: 8 warnings, only in the local git-ignored `.wrangler/` cache) |
+| `npm test` | 7 files, **71 passed**, 0 failed |
+| `npm run build` | succeeded, 22 pages with CSP; also with the production settings, without the test token in the output |
+| `npx playwright test tests/e2e/sign-in.spec.ts` (three screens, prepared API answers) | **60 passed**, 0 failed, on the final build |
+| `npx playwright test home motion navigation pages site-files` | **279 passed**, 0 failed, 9 skipped by design; run before a last spacing change to the sign-in layout, which these pages do not use |
+| `npm run test:live` (Chromium and iPhone WebKit, real backend, in-memory database) | **12 passed**, 0 failed, on the final build. Earlier runs failed: a build without the captcha value, test mistakes, the two form problems above, and timeouts when run beside the other browser tests |
+| `npm run lhci` (4 public pages × 3; before the same spacing change) | every assertion passed; performance 0.99–1.00, all other categories 1.00; LCP 0.91–2.19 s (one of three runs on `/` was over 2.0 s), CLS 0, TBT 44–69 ms, JavaScript 149 KB |
+| Turnstile with Cloudflare's public test key, Chromium | token received and sent; no CSP violation |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass (NVDA, TalkBack, design §10); a real Turnstile key on the real domain |
 
 ## Coming soon page (2026-12-23)
 
