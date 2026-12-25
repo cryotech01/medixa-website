@@ -12,7 +12,7 @@ import { call, publicApi } from '@/lib/api/client';
 
 import { showApiErrors } from './form-errors';
 import { PASSWORD_MIN_LENGTH, registerSchema } from './schemas';
-import { StepHeading } from './StepHeading';
+import { Step } from './Step';
 import { useCaptcha } from './useCaptcha';
 
 export function RegisterForm() {
@@ -51,30 +51,42 @@ export function RegisterForm() {
 
   if (sentTo) {
     return (
-      <div className="space-y-5">
-        <StepHeading takeFocus>Check your email</StepHeading>
-        <p>
-          We sent a message to <strong className="break-all">{sentTo}</strong>. Open the link in it to confirm your
-          address, then sign in.
-        </p>
-        <p className="text-muted">
-          Nothing after a few minutes? Look in your spam folder, or{' '}
-          <Link href="/verify-email" className="text-link">
-            ask for a new link
-          </Link>
-          .
-        </p>
-      </div>
+      <Step
+        key="sent"
+        success
+        takeFocus
+        title="Check your email"
+        lead={
+          <>
+            {' '}
+            <p>
+              We sent a message to <strong className="break-all text-ink">{sentTo}</strong>. Open the link in it to
+              confirm your address, then sign in.
+            </p>
+            <p>
+              Nothing after a few minutes? Look in your spam folder, or{' '}
+              <Link href="/verify-email" className="text-link">
+                ask for a new link
+              </Link>
+              .
+            </p>
+          </>
+        }
+      />
     );
   }
 
   return (
-    <>
-      <StepHeading>Create your account</StepHeading>
-      <p className="mt-3 text-muted">
-        One account for everything: hospitals and centres, engineers and technicians. You choose what you do after
-        signing in.
-      </p>
+    <Step
+      key="form"
+      title="Create your account"
+      lead={
+        <p>
+          One account for everything: hospitals and centres, engineers and technicians. You choose what you do after
+          signing in.
+        </p>
+      }
+    >
       {/* method="post": if the form is sent before the page is ready, nothing typed ends up in the address. */}
       <form method="post" noValidate onSubmit={submit} className="mt-8 space-y-6">
         <Field label="Full name" autoComplete="name" error={errors.fullName?.message} {...register('fullName')} />
@@ -119,23 +131,23 @@ export function RegisterForm() {
             </span>
           </label>
           {errors.acceptTerms ? (
-            <p id="terms-error" className="mt-1 text-sm font-medium text-danger">
+            <p id="terms-error" className="message-in mt-1 text-sm font-medium text-danger">
               {errors.acceptTerms.message}
             </p>
           ) : null}
         </div>
         {captcha.element}
         {problem ? <Notice kind="error">{problem}</Notice> : null}
-        <Button type="submit" pending={isSubmitting} pendingLabel="Creating your account…" className="w-full">
+        <Button type="submit" pending={isSubmitting} arrow pendingLabel="Creating your account…" className="w-full">
           Create account
         </Button>
       </form>
-      <p className="mt-6">
+      <p className="mt-6 border-t border-divider pt-6">
         Already have an account?{' '}
         <Link href="/login" className="text-link">
           Sign in
         </Link>
       </p>
-    </>
+    </Step>
   );
 }

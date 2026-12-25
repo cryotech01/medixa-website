@@ -8,7 +8,7 @@ import { call } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
 import { api, updateUser } from '@/lib/session/session';
 
-import { StepHeading } from './StepHeading';
+import { Step } from './Step';
 
 interface Terms {
   version: string;
@@ -52,24 +52,29 @@ export function TermsGate() {
   };
 
   return (
-    <div className="max-w-xl space-y-6">
-      <StepHeading takeFocus>Our terms of use have changed</StepHeading>
-      <p>Please read and accept them to continue.</p>
-      {terms ? (
-        <p>
-          <a href={terms.url} target="_blank" rel="noreferrer" className="text-link inline-flex min-h-11 items-center">
-            Read the terms of use<span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </p>
-      ) : null}
-      {problem ? <Notice kind="error">{problem}</Notice> : null}
-      {terms ? (
-        <Button onClick={() => void accept(terms.version)} pending={pending} pendingLabel="Saving…">
-          I accept the terms of use
-        </Button>
-      ) : problem ? (
-        <Button onClick={() => void load()}>Try again</Button>
-      ) : null}
-    </div>
+    <Step takeFocus title="Our terms of use have changed" lead={<p>Please read and accept them to continue.</p>}>
+      <div className="mt-6 space-y-6">
+        {terms ? (
+          <p>
+            <a
+              href={terms.url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-link inline-flex min-h-11 items-center"
+            >
+              Read the terms of use<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        ) : null}
+        {problem ? <Notice kind="error">{problem}</Notice> : null}
+        {terms ? (
+          <Button onClick={() => void accept(terms.version)} pending={pending} pendingLabel="Saving…">
+            I accept the terms of use
+          </Button>
+        ) : problem ? (
+          <Button onClick={() => void load()}>Try again</Button>
+        ) : null}
+      </div>
+    </Step>
   );
 }

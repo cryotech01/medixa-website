@@ -202,3 +202,35 @@ test('public pages link to sign-in without loading any app code', async ({ page,
   await page.waitForLoadState('networkidle');
   expect(requested.filter((url) => /localhost:4000|\/(app|login)(\.|\/|\?|$)/.test(url))).toEqual([]);
 });
+
+test('the brand panel is for wide screens: phones do not show it and do not download its picture', async ({
+  page,
+  isMobile,
+}) => {
+  const pictures: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/images/login-')) pictures.push(request.url());
+  });
+  await page.goto('/login', { waitUntil: 'networkidle' });
+  const panel = page.getByRole('complementary', { name: 'About DOTMEDIXA' });
+  if (isMobile) {
+    await expect(panel).toBeHidden();
+    expect(pictures).toEqual([]);
+  } else if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await expect(panel).toBeVisible();
+    await expect.poll(() => pictures.length).toBe(1);
+  }
+});
+
+test('the parts of a step move in once, and not at all with reduced motion', async ({ page }) => {
+  const animations = () =>
+    page.locator('.step-in form').evaluate((form) => {
+      const { animationName, animationIterationCount } = getComputedStyle(form);
+      return { animationName, animationIterationCount };
+    });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/login');
+  expect(await animations()).toEqual({ animationName: 'step-in', animationIterationCount: '1' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect((await animations()).animationName).toBe('none');
+});

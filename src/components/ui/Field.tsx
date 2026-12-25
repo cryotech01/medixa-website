@@ -11,8 +11,15 @@ export function Field({
   hint,
   error,
   type = 'text',
+  code = false,
   ...input
-}: InputProps & { label: string; hint?: string; error?: string | undefined }) {
+}: InputProps & {
+  label: string;
+  hint?: string;
+  error?: string | undefined;
+  /** Large, widely spaced characters. */
+  code?: boolean;
+}) {
   const id = useId();
   const [shown, setShown] = useState(false);
   const isPassword = type === 'password';
@@ -35,8 +42,11 @@ export function Field({
           aria-describedby={describedBy || undefined}
           className={clsx(
             'block min-h-12 w-full rounded-md border bg-surface px-3.5 text-base text-ink',
+            'transition-[border-color,box-shadow] duration-(--duration-fast)',
+            'focus-visible:rounded-md focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1',
+            code && 'text-center text-2xl font-semibold tracking-[0.3em]',
             isPassword && 'pr-20',
-            error ? 'border-danger' : 'border-control-border',
+            error ? 'border-danger' : 'border-control-border hover:border-ink',
           )}
           {...input}
         />
@@ -53,7 +63,7 @@ export function Field({
         ) : null}
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-2 text-sm font-medium text-danger">
+        <p id={`${id}-error`} className="message-in mt-2 text-sm font-medium text-danger">
           {error}
         </p>
       ) : null}

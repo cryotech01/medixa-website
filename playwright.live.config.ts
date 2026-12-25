@@ -8,8 +8,12 @@ export default defineConfig({
   testDir: 'tests/live',
   outputDir: 'test-results-live/output',
   fullyParallel: true,
-  // Every sign-in hashes a password on purpose slowly, so more workers only wait for each other.
-  workers: 4,
+  // Two at a time: more journeys only wait for each other, for the slow password hashing and for the database's disk.
+  workers: 2,
+  // The database writes to disk, and a busy or nearly full disk has made single answers take over 5 s. These tests check
+  // that the journeys work, not how fast the test database is.
+  timeout: 120_000,
+  expect: { timeout: 30_000 },
   reporter: 'list',
   use: { baseURL: SITE_ORIGIN, trace: 'retain-on-failure' },
   projects: [

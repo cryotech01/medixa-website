@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { PlainFooter } from '@/components/site/PlainFooter';
 import { PlainHeader } from '@/components/site/PlainHeader';
+import { UserBadge } from '@/features/account/UserBadge';
 import { AppGate } from '@/features/auth/AppGate';
 import { SignOutButton } from '@/features/auth/SignOutButton';
 
@@ -12,11 +14,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <PlainHeader homeHref="/app">
-        <SignOutButton />
+        <div className="flex min-w-0 items-center gap-4">
+          <UserBadge />
+          <SignOutButton />
+        </div>
       </PlainHeader>
-      <main id="main" className="container-page flex-1 py-10 sm:py-14">
+      <main id="main" className="flex-1">
         <AppGate>{children}</AppGate>
       </main>
+      <PlainFooter />
     </>
   );
 }

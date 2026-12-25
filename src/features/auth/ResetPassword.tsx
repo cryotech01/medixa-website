@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { call, publicApi } from '@/lib/api/client';
@@ -13,7 +13,7 @@ import { ApiError, errorMessage } from '@/lib/api/errors';
 
 import { showApiErrors } from './form-errors';
 import { PASSWORD_MIN_LENGTH, resetPasswordSchema } from './schemas';
-import { StepHeading } from './StepHeading';
+import { Step } from './Step';
 import { useLinkToken } from './useLinkToken';
 
 /** Chooses a new password with the emailed link. */
@@ -27,25 +27,32 @@ export function ResetPassword() {
 
   if (result === 'changed') {
     return (
-      <div className="space-y-5">
-        <StepHeading takeFocus>Your password is changed</StepHeading>
-        <p>For your safety, every device was signed out. Sign in with your new password.</p>
-        <Link href="/login" className="text-link inline-flex min-h-11 items-center">
+      <Step
+        key="changed"
+        success
+        takeFocus
+        title="Your password is changed"
+        lead={<p>For your safety, every device was signed out. Sign in with your new password.</p>}
+      >
+        <Link href="/login" className={`${buttonClass()} mt-8 w-full`}>
           Sign in
         </Link>
-      </div>
+      </Step>
     );
   }
 
   if (token === null || result === 'invalid') {
     return (
-      <div className="space-y-5">
-        <StepHeading takeFocus={result === 'invalid'}>This link no longer works</StepHeading>
-        <p>It may have expired, been used already, or been cut off by your email app.</p>
-        <Link href="/forgot-password" className="text-link inline-flex min-h-11 items-center">
+      <Step
+        key="invalid"
+        takeFocus={result === 'invalid'}
+        title="This link no longer works"
+        lead={<p>It may have expired, been used already, or been cut off by your email app.</p>}
+      >
+        <Link href="/forgot-password" className={`${buttonClass()} mt-8 w-full`}>
           Ask for a new link
         </Link>
-      </div>
+      </Step>
     );
   }
 
@@ -64,8 +71,7 @@ export function ResetPassword() {
   });
 
   return (
-    <>
-      <StepHeading>Choose a new password</StepHeading>
+    <Step key="form" title="Choose a new password">
       <form method="post" noValidate onSubmit={submit} className="mt-8 space-y-6">
         <Field
           label="New password"
@@ -80,6 +86,6 @@ export function ResetPassword() {
           Save the new password
         </Button>
       </form>
-    </>
+    </Step>
   );
 }

@@ -1,14 +1,26 @@
+import clsx from 'clsx';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import { DocumentLink } from '@/components/ui/DocumentLink';
 import { site } from '@/content/site';
 
-/** Header of the sign-in pages and the app: the logo and, at the end, whatever the page group needs. */
-export function PlainHeader({ homeHref, children }: { homeHref: string; children?: ReactNode }) {
+/**
+ * Header of the sign-in pages (phones and tablets) and the app: the logo and, at the end, whatever the page group needs.
+ * The thin Medical Blue line below it is the one of the public inner pages (UI brief §7.3).
+ */
+export function PlainHeader({
+  homeHref,
+  className,
+  children,
+}: {
+  homeHref: string;
+  className?: string;
+  children?: ReactNode;
+}) {
   return (
-    <header className="border-b border-divider bg-surface pt-[env(safe-area-inset-top)]">
-      <div className="container-page flex h-16 items-center justify-between gap-6 sm:h-20">
+    <header className={clsx('border-b-4 border-primary bg-surface pt-[env(safe-area-inset-top)]', className)}>
+      <div className="container-page flex h-16 items-center justify-between gap-4 sm:h-20">
         <DocumentLink href={homeHref} aria-label={`${site.name} home`} className="inline-flex shrink-0">
           <Image
             src="/brand/logo-horizontal.svg"

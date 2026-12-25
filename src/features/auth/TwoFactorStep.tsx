@@ -12,7 +12,7 @@ import { ApiError, errorMessage } from '@/lib/api/errors';
 
 import { showApiErrors } from './form-errors';
 import { recoverySchema, totpSchema } from './schemas';
-import { StepHeading } from './StepHeading';
+import { Step } from './Step';
 
 interface Props {
   challengeToken: string;
@@ -26,17 +26,20 @@ export function TwoFactorStep(props: Props) {
   const [method, setMethod] = useState<'app' | 'recovery'>('app');
   const useApp = method === 'app';
   return (
-    <>
-      <StepHeading key={method} takeFocus>
-        {useApp ? 'Enter your code' : 'Use a recovery code'}
-      </StepHeading>
-      <p className="mt-3 text-muted">
-        {useApp
-          ? 'Open your authenticator app and type the 6-digit code for DOTMEDIXA.'
-          : 'Type one of the codes you saved when you set up two-factor sign-in. Each code works once.'}
-      </p>
-      <CodeForm key={`${method}-form`} method={method} {...props} />
-      <div className="mt-6 flex flex-col items-start gap-1">
+    <Step
+      key={method}
+      takeFocus
+      title={useApp ? 'Enter your code' : 'Use a recovery code'}
+      lead={
+        <p>
+          {useApp
+            ? 'Open your authenticator app and type the 6-digit code for DOTMEDIXA.'
+            : 'Type one of the codes you saved when you set up two-factor sign-in. Each code works once.'}
+        </p>
+      }
+    >
+      <CodeForm method={method} {...props} />
+      <div className="mt-6 flex flex-col items-start gap-1 border-t border-divider pt-4">
         <button type="button" onClick={() => setMethod(useApp ? 'recovery' : 'app')} className="text-link min-h-11">
           {useApp ? 'Use a recovery code instead' : 'Use the authenticator app instead'}
         </button>
@@ -44,7 +47,7 @@ export function TwoFactorStep(props: Props) {
           Back to sign in
         </button>
       </div>
-    </>
+    </Step>
   );
 }
 
@@ -78,6 +81,7 @@ function CodeForm({ method, challengeToken, onSignedIn, onStartAgain }: Props & 
       {method === 'app' ? (
         <Field
           label="6-digit code"
+          code
           inputMode="numeric"
           autoComplete="one-time-code"
           error={errors.code?.message}
@@ -94,7 +98,7 @@ function CodeForm({ method, challengeToken, onSignedIn, onStartAgain }: Props & 
         />
       )}
       {problem ? <Notice kind="error">{problem}</Notice> : null}
-      <Button type="submit" pending={isSubmitting} pendingLabel="Checking…" className="w-full">
+      <Button type="submit" pending={isSubmitting} arrow pendingLabel="Checking…" className="w-full">
         Continue
       </Button>
     </form>

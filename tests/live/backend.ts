@@ -6,7 +6,7 @@
 import { spawn } from 'node:child_process';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { createWriteStream, mkdirSync } from 'node:fs';
+import { createWriteStream, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -21,10 +21,16 @@ const base64Json = (value: unknown) => Buffer.from(JSON.stringify(value)).toStri
 const secret = () => randomBytes(32).toString('base64url');
 const { privateKey } = generateKeyPairSync('ed25519');
 
+// One folder, emptied at every start: Playwright stops this process by force on Windows, so nothing can clean up at the
+// end, and each run used to leave about 200 MB in the temp folder.
+const dbPath = path.resolve('test-results-live/mongo');
+rmSync(dbPath, { recursive: true, force: true, maxRetries: 5 });
+mkdirSync(dbPath, { recursive: true });
+
 const mongo = await MongoMemoryReplSet.create({
   binary: { version: '8.2.6' },
   replSet: { count: 1, storageEngine: 'wiredTiger' },
-  instanceOpts: [{ launchTimeout: 60_000 }],
+  instanceOpts: [{ dbPath, launchTimeout: 60_000 }],
 });
 
 const env: NodeJS.ProcessEnv = {

@@ -1,38 +1,24 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { PlainFooter } from '@/components/site/PlainFooter';
 import { PlainHeader } from '@/components/site/PlainHeader';
-import { DocumentLink } from '@/components/ui/DocumentLink';
-import { legalNavigation, site } from '@/content/site';
+import { BrandPanel } from '@/features/auth/BrandPanel';
 
-// Sign-in pages: one form in the middle and nothing else to distract. Never indexed.
+// Sign-in pages (UI brief §9): the brand on one side, one form on the other. Never indexed.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <PlainHeader homeHref="/" />
-      <main id="main" className="flex-1 sm:bg-surface-alt sm:py-14">
-        <div className="mx-auto w-full max-w-lg bg-surface px-4 py-10 sm:rounded-lg sm:border sm:border-divider sm:px-10">
-          {children}
-        </div>
-      </main>
-      <footer className="border-t border-divider pb-[env(safe-area-inset-bottom)]">
-        <ul className="container-page flex flex-wrap gap-x-6 py-3 text-sm">
-          {legalNavigation.map((link) => (
-            <li key={link.href}>
-              <DocumentLink href={link.href} className="inline-flex min-h-11 items-center hover:underline">
-                {link.label}
-              </DocumentLink>
-            </li>
-          ))}
-          <li>
-            <a href={`mailto:${site.supportEmail}`} className="inline-flex min-h-11 items-center hover:underline">
-              {site.supportEmail}
-            </a>
-          </li>
-        </ul>
-      </footer>
-    </>
+    <div className="grid flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <BrandPanel />
+      <div className="flex flex-col">
+        <PlainHeader homeHref="/" className="lg:hidden" />
+        <main id="main" className="flex flex-1 flex-col px-4 py-10 sm:px-8 sm:py-14 lg:justify-center lg:py-16">
+          <div className="mx-auto w-full max-w-[27rem]">{children}</div>
+        </main>
+        <PlainFooter />
+      </div>
+    </div>
   );
 }

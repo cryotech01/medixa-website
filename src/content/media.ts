@@ -45,3 +45,15 @@ export const heroPicture = {
   width: 1672,
   height: 941,
 } as const;
+
+/**
+ * Blue panel of the sign-in pages, 4:3, the machine in the middle, plain at the top (logo) and the bottom (heading).
+ * Saved like `heroPicture`. A generated picture supplied by the owner (2026-12-25, UI brief §9.3). It is decorative
+ * there, so it has no alt text.
+ */
+export const loginPicture = {
+  file: '/images/login-ct-room',
+  widths: [960, 1448],
+  width: 1448,
+  height: 1080,
+} as const;

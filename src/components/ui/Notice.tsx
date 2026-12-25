@@ -12,7 +12,7 @@ const kinds = {
 export function Notice({ kind, children }: { kind: keyof typeof kinds; children: ReactNode }) {
   const { icon: NoticeIcon, colour, role } = kinds[kind];
   return (
-    <div role={role} className={clsx('flex gap-3 rounded-md border bg-surface p-4', colour)}>
+    <div role={role} className={clsx('message-in flex gap-3 rounded-md border border-l-4 bg-surface p-4', colour)}>
       <NoticeIcon aria-hidden="true" size={22} weight="bold" className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1 break-words text-ink">{children}</div>
     </div>

@@ -17,7 +17,8 @@ terms and privacy policy (OD-23; the live "Notify me" form already collects addr
 script switched off on the coming soon page; a Cloudflare Turnstile site key for the sign-up forms.
 
 **At launch:** set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the deploy job of `.github/workflows/ci.yml` (without it the sign-up and
-password-reset forms say that they are not available); save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
+password-reset forms say that they are not available), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
+server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
 
 ## W2 — Sign-in (2026-12-25)
@@ -52,6 +53,22 @@ open links by themselves and the link works once.
 | Turnstile with Cloudflare's public test key, Chromium | token received and sent; no CSP violation |
 | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 | Not done | manual screen-reader pass (NVDA, TalkBack, design §10); a real Turnstile key on the real domain |
+
+### W2 — New look of the sign-in pages and the app page (2026-12-25)
+
+Owner request; brief and specification: `03-ui-brief.md` §9. A blue brand panel beside the form on wide screens, steps that
+move in, a drawn tick on success, a clear message when the security check cannot load, and an app page with the band of the
+public inner pages, "Your details" and "Account status". CSS only, no new dependency. No public page file changed.
+
+| Check | Result |
+|---|---|
+| `prettier --check`, `eslint src tests scripts`, `tsc --noEmit` | clean |
+| `npm test` | 7 files, **71 passed** |
+| `npx playwright test tests/e2e/sign-in.spec.ts` (three screens; two new tests: panel and picture, motion) | **66 passed** |
+| `npx playwright test home motion navigation pages site-files` | **279 passed**, 9 skipped by design |
+| `npm run test:live -- --workers=2` | **12 passed**. Four runs before it had 5, 8, 2 and 1 failures: single answers of the test backend took up to 25 s, because the disk stalled (drive C 98 % full). In the clean run the slowest took 2.6 s. The tests now run two at a time, wait longer, and keep their database in `test-results-live/`, emptied at every start |
+| `npm run lhci` (4 public pages × 3) | every assertion passed; performance 0.91–1.00 (best of three 1.00 on each page), all other categories 1.00; LCP 0.91–1.60 s, CLS 0, TBT 41–66 ms, JavaScript 149 KB |
+| Not done | manual screen-reader pass; the real Turnstile widget on an allowed address |
 
 ## Coming soon page (2026-12-23)
 

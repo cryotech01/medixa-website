@@ -14,11 +14,11 @@ import { announceSessionChange } from '@/lib/session/session';
 
 import { showApiErrors } from './form-errors';
 import { loginSchema } from './schemas';
-import { StepHeading } from './StepHeading';
+import { Step } from './Step';
 import { TwoFactorStep } from './TwoFactorStep';
 import { useCaptcha } from './useCaptcha';
 
-type Step =
+type LoginStep =
   | { name: 'password'; notice?: string }
   | { name: 'code'; challengeToken: string }
   | { name: 'recoveryCodeUsed'; remaining: number }
@@ -34,7 +34,7 @@ function openApp() {
 
 /** Sign-in: password, then a two-factor code when the account uses one. */
 export function LoginFlow() {
-  const [step, setStep] = useState<Step>({ name: 'password' });
+  const [step, setStep] = useState<LoginStep>({ name: 'password' });
 
   if (step.name === 'code') {
     return (
@@ -51,32 +51,42 @@ export function LoginFlow() {
   }
   if (step.name === 'recoveryCodeUsed') {
     return (
-      <div className="space-y-5">
-        <StepHeading takeFocus>You are signed in</StepHeading>
-        <p>
-          That recovery code is now used up.{' '}
-          <strong>
-            {step.remaining === 0
-              ? 'You have none left.'
-              : `You have ${step.remaining} ${step.remaining === 1 ? 'code' : 'codes'} left.`}
-          </strong>{' '}
-          Without your authenticator app or a recovery code, you cannot sign in.
-        </p>
-        <Button onClick={openApp} className="w-full">
+      <Step
+        key="recovery"
+        success
+        takeFocus
+        title="You are signed in"
+        lead={
+          <p>
+            That recovery code is now used up.{' '}
+            <strong>
+              {step.remaining === 0
+                ? 'You have none left.'
+                : `You have ${step.remaining} ${step.remaining === 1 ? 'code' : 'codes'} left.`}
+            </strong>{' '}
+            Without your authenticator app or a recovery code, you cannot sign in.
+          </p>
+        }
+      >
+        <Button onClick={openApp} arrow className="mt-8 w-full">
           Continue
         </Button>
-      </div>
+      </Step>
     );
   }
   if (step.name === 'staff') {
     return (
-      <div className="space-y-5">
-        <StepHeading takeFocus>Set up two-factor sign-in first</StepHeading>
-        <p>
-          This is a DOTMEDIXA team account. Sign in to the admin app and set up two-factor sign-in there. After that you
-          can sign in here too.
-        </p>
-      </div>
+      <Step
+        key="staff"
+        takeFocus
+        title="Set up two-factor sign-in first"
+        lead={
+          <p>
+            This is a DOTMEDIXA team account. Sign in to the admin app and set up two-factor sign-in there. After that
+            you can sign in here too.
+          </p>
+        }
+      />
     );
   }
   return (
@@ -98,7 +108,7 @@ function PasswordStep({
 }: {
   notice: string | undefined;
   onSignedIn: () => void;
-  onNext: (step: Step) => void;
+  onNext: (step: LoginStep) => void;
 }) {
   const [problem, setProblem] = useState(notice);
   // The API asks for the check only after several failed attempts.
@@ -130,8 +140,7 @@ function PasswordStep({
   });
 
   return (
-    <>
-      <StepHeading takeFocus={notice !== undefined}>Sign in</StepHeading>
+    <Step title="Sign in" takeFocus={notice !== undefined} lead={<p>Use the email address you registered with.</p>}>
       <form method="post" noValidate onSubmit={submit} className="mt-8 space-y-6">
         <Field
           label="Email address"
@@ -152,13 +161,14 @@ function PasswordStep({
         <Button
           type="submit"
           pending={isSubmitting || isSubmitSuccessful}
+          arrow
           pendingLabel="Signing in…"
           className="w-full"
         >
           Sign in
         </Button>
       </form>
-      <ul className="mt-6 space-y-1">
+      <ul className="mt-6 space-y-1 border-t border-divider pt-4">
         <li>
           <Link href="/forgot-password" className="text-link inline-flex min-h-11 items-center">
             Forgot your password?
@@ -171,6 +181,6 @@ function PasswordStep({
           </Link>
         </li>
       </ul>
-    </>
+    </Step>
   );
 }

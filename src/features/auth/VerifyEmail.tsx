@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { DocumentLink } from '@/components/ui/DocumentLink';
 import { Notice } from '@/components/ui/Notice';
 import { call, publicApi } from '@/lib/api/client';
 import { ApiError, errorMessage } from '@/lib/api/errors';
 
 import { EmailLinkForm } from './EmailLinkForm';
-import { StepHeading } from './StepHeading';
+import { Step } from './Step';
 import { useLinkToken } from './useLinkToken';
 
 /**
@@ -24,13 +24,18 @@ export function VerifyEmail() {
 
   if (result === 'confirmed') {
     return (
-      <div className="space-y-6">
-        <StepHeading takeFocus>Your email address is confirmed</StepHeading>
+      <Step
+        key="confirmed"
+        success
+        takeFocus
+        title="Your email address is confirmed"
+        lead={<p>You can now use your account.</p>}
+      >
         {/* /app opens directly when this browser is already signed in, and asks for sign-in otherwise. */}
-        <DocumentLink href="/app" className="text-link inline-flex min-h-11 items-center">
+        <DocumentLink href="/app" className={`${buttonClass()} mt-8 w-full`}>
           Continue to DOTMEDIXA
         </DocumentLink>
-      </div>
+      </Step>
     );
   }
 
@@ -49,28 +54,31 @@ export function VerifyEmail() {
       }
     };
     return (
-      <div className="space-y-6">
-        <StepHeading>Confirm your email address</StepHeading>
-        <p>One tap and your address is confirmed.</p>
-        {problem ? <Notice kind="error">{problem}</Notice> : null}
-        <Button onClick={() => void confirm()} pending={pending} pendingLabel="Confirming…" className="w-full">
-          Confirm my email address
-        </Button>
-      </div>
+      <Step key="confirm" title="Confirm your email address" lead={<p>One tap and your address is confirmed.</p>}>
+        <div className="mt-8 space-y-6">
+          {problem ? <Notice kind="error">{problem}</Notice> : null}
+          <Button onClick={() => void confirm()} pending={pending} pendingLabel="Confirming…" className="w-full">
+            Confirm my email address
+          </Button>
+        </div>
+      </Step>
     );
   }
 
   return (
-    <>
-      <StepHeading key={result} takeFocus={result === 'invalid'}>
-        {result === 'invalid' ? 'This link no longer works' : 'Get a new confirmation link'}
-      </StepHeading>
-      <p className="mt-3 text-muted">
-        {result === 'invalid'
-          ? 'It may have expired or been used already. If you confirmed your address before, just sign in. Otherwise, ask for a new link.'
-          : 'Enter the address you registered with and we will send the link again.'}
-      </p>
+    <Step
+      key={result ?? 'ask'}
+      takeFocus={result === 'invalid'}
+      title={result === 'invalid' ? 'This link no longer works' : 'Get a new confirmation link'}
+      lead={
+        <p>
+          {result === 'invalid'
+            ? 'It may have expired or been used already. If you confirmed your address before, just sign in. Otherwise, ask for a new link.'
+            : 'Enter the address you registered with and we will send the link again.'}
+        </p>
+      }
+    >
       <EmailLinkForm purpose="verify" />
-    </>
+    </Step>
   );
 }
