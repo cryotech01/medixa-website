@@ -4,6 +4,7 @@ import { PageBand } from '@/components/app/PageBand';
 import { DocumentLink } from '@/components/ui/DocumentLink';
 import { Notice } from '@/components/ui/Notice';
 import { InvitationPanel } from '@/features/invitations/InvitationPanel';
+import { ProfessionalPanel } from '@/features/professional/ProfessionalPanel';
 import { useSession } from '@/lib/session/useSession';
 
 import { AccountStatus } from './AccountStatus';
@@ -30,6 +31,7 @@ export function AccountHome() {
           </Notice>
         )}
         <InvitationPanel />
+        <ProfessionalPanel />
         <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
           <ContextSwitcher />
           <AccountStatus user={user} />

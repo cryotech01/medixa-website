@@ -8,6 +8,8 @@ import type { paths } from './schema';
 
 const AUTH_PATH = '/api/v1/auth/';
 const TIMEOUT_MS = 30_000;
+/** A 5 MB document takes well over 30 s on a slow mobile connection. */
+const UPLOAD_TIMEOUT_MS = 180_000;
 
 /**
  * Sends one request the way the contracts ask (design §2, C3): the refresh cookie and the X-Medixa-Client header go to
@@ -16,6 +18,7 @@ const TIMEOUT_MS = 30_000;
 export function sendRequest(request: Request, accessToken?: string): Promise<Response> {
   const isAuthCall = new URL(request.url).pathname.startsWith(AUTH_PATH);
   const headers = new Headers(request.headers);
+  const isUpload = headers.get('Content-Type')?.startsWith('multipart/') ?? false;
   if (isAuthCall) headers.set('X-Medixa-Client', 'website');
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
   return fetch(
@@ -24,7 +27,7 @@ export function sendRequest(request: Request, accessToken?: string): Promise<Res
       credentials: isAuthCall ? 'include' : 'omit',
       // Leaving the page must not lose the answer: it carries the new refresh cookie, and the old one no longer works.
       keepalive: isAuthCall,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(isUpload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),
     }),
   );
 }

@@ -9,7 +9,8 @@ open decisions, testing honesty and git.
 Slice **W0 (foundation)** done and merged into `main` 2026-12-22. Slice **W1 (public website)** built on
 `feat/w1-public-site`: copy waits for the owner's review (Q8), photos are placeholders (Q3). Design:
 `docs/01-frontend-design.md`. Slice **W2 (sign-in)** merged 2026-12-25. Slice **W3 (account
-and contexts)** built on `feat/w3-account` 2026-12-25. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
+and contexts)** merged 2026-12-25. Slice **W4 (professional profile and verification)** built on
+`feat/w4-professional` 2026-12-25. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
 test runs: `docs/PROJECT_STATUS.md`.
 
 ## Non-negotiable rules

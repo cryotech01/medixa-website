@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormRegisterReturn, UseFormSetError } from 'react-hook-form';
-import { z } from 'zod';
+import { z } from '@/lib/forms/zod';
 
 import { Field } from '@/components/ui/Field';
 import { ApiError } from '@/lib/api/errors';

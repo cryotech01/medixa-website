@@ -82,11 +82,17 @@ function run(...args: string[]) {
   return child;
 }
 
-// Indexes first: building them at start-up can stall an empty database (backend README).
-const [status] = (await once(run('scripts/sync-indexes.ts', '--confirm'), 'exit')) as [number | null];
-if (status !== 0) {
-  await mongo.stop();
-  throw new Error(`The backend's indexes could not be created: see ${BACKEND_LOG}`);
+// Indexes first: building them at start-up can stall an empty database (backend README). Then what the forms offer.
+for (const script of [
+  ['scripts/sync-indexes.ts', '--confirm'],
+  ['scripts/seed-catalog.ts'],
+  ['scripts/seed-document-types.ts'],
+]) {
+  const [status] = (await once(run(...script), 'exit')) as [number | null];
+  if (status !== 0) {
+    await mongo.stop();
+    throw new Error(`${script[0]} failed: see ${BACKEND_LOG}`);
+  }
 }
 
 const server = run('src/server.ts');

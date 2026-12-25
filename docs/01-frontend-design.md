@@ -369,7 +369,7 @@ Each slice is one branch with its tests and docs, merged only when the owner ask
 | **W1. Public website** | All pages of §4.1, motion, SEO (metadata, sitemap, robots, JSON-LD, OG images), copy drafted for the owner's review | Lighthouse budget met at 360 px; owner approves copy and look |
 | **W2. Sign-in** | Register (Turnstile), login, two-factor, email verification, password reset, session refresh, terms gate, sign-out. Not here: account set-up, because the backend sends that link to the admin app (`ADMIN_URL`); confirming an email change, which comes with the change itself in W3 | Journeys pass against the local backend; Trusted Types decided |
 | **W3. Account and contexts** | App shell, context switcher, account settings, two-factor management, devices, notifications, invitations, confirming an email change | Journeys pass against the local backend |
-| **W4. Professional profile and verification** | Profile, capabilities, verification records and uploads | — |
+| **W4. Professional profile and verification** | Profile, capabilities, verification records and uploads | Journey passes against the local backend; the review itself belongs to the admin app |
 | **W5. Organizations and equipment** | Create organization, members, invitations, verification request, equipment register, photos, service history | — |
 | **W6. Jobs (requester side)** | Post, list, detail, edit, cancel, photos, responses, thread, selection (organization and individual requests) | A hospital can post a job and pick a responder |
 | **W7. Work (professional side)** | Feed, job detail, respond, my responses, threads, assignments, connects | A full job flow works end to end locally |

@@ -6,9 +6,9 @@ Last updated: 2026-12-25
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W3 — Account and contexts: built** on `feat/w3-account` (2026-12-25), not merged yet |
-| Next slice | W4 (design §14) |
-| Done before | **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+| Current slice | **W4 — Professional profile and verification: built** on `feat/w4-professional` (2026-12-25), not merged yet |
+| Next slice | W5 — Organizations and equipment (design §14) |
+| Done before | **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
 ## Before launch (owner, 2026-12-25: these can wait until just before launch)
 
@@ -21,6 +21,40 @@ password-reset forms say that they are not available), `NEXT_PUBLIC_FILES_ORIGIN
 without it profile photos do not show), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
 server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
+
+## W4 — Professional profile and verification (2026-12-25)
+
+**Built:** `/app/professional` (create, see and edit the profile; add or remove a kind of work) and
+`/app/professional/verification` (identity and each kind of work: status, documents, note, send, take back, the reason of a
+refusal, correct and send again, renewal in the last 30 days, earlier decisions). The home page offers the profile to people
+without one and shows its state under `?as=professional`. No new dependency.
+
+**Decided while building:** the pages hang under the home page, so the navigation keeps its four entries on phones; a
+document is uploaded as soon as it is chosen; the website waits 3 minutes for an upload instead of 30 seconds, for slow connections (the
+backend itself ends a request after 30 seconds, `REQUEST_TIMEOUT_SECONDS`, so this helps only where the proxy in front of it
+collects the upload first: to be checked with a slow connection on staging); forms
+import Zod from `src/lib/forms/zod.ts` (ESLint checks it), because a form without the setting there broke our CSP rule.
+
+**Needs data:** the lists in the forms come from the backend: `npm run db:seed-catalog` and
+`npm run db:seed-document-types` once per database. No brands are seeded; staff add them, and the question is hidden until then.
+
+**Decided by the owner (2026-12-25):** the end date of a document is optional, for certificates that never expire (backend
+ADR-083, branch `fix/optional-document-expiry`; merge the backend first). The form says so, refuses a half-typed date, and
+the list shows "no end date given".
+
+**Recorded run (2026-12-25, Windows 11, Node 24.21.0):**
+
+| Check | Result |
+|---|---|
+| `prettier`, `eslint src tests scripts`, `tsc --noEmit` | clean |
+| `npm test` | 8 files, **83 passed** |
+| `npm run build` | succeeded, 29 pages with CSP |
+| `npx playwright test` (phone and desktop together, then iPhone) | **425 passed** (284 + 141), 9 skipped by design, 1 failed: all its checks passed, but the browser did not close in time; that test then passed 10 times in a row |
+| `npm run test:live` (Chromium and iPhone WebKit, real backend) | **22 passed** |
+| `npm run lhci` (4 public pages × 3) | every assertion passed |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| After the optional end date: `npx playwright test professional` (three browsers) and the live professional journey | **30 passed**, **2 passed**; the other suites were not repeated, as only these screens changed |
+| Not done | manual screen-reader pass; a decision by staff in the live tests (the screens of a decision use prepared answers) |
 
 ## W3 — Account and contexts (2026-12-25)
 

@@ -18,6 +18,11 @@ const config = [
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/forms/zod.ts'],
+    rules: { 'no-restricted-imports': ['error', { name: 'zod', message: 'Import z from @/lib/forms/zod.' }] },
+  },
+  {
     files: ['src/config.ts', 'scripts/**/*.ts', '*.config.ts', '*.config.mjs', 'tests/**/*.ts'],
     rules: { 'no-restricted-properties': 'off' },
   },
