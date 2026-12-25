@@ -4,10 +4,7 @@
  *
  * The forms on pre-built pages set no `defaultValues`: they would erase what someone typed before the page was ready.
  */
-import { z } from 'zod';
-
-// Without this, Zod tries `eval` to run faster, which our Content-Security-Policy blocks and reports.
-z.config({ jitless: true });
+import { z } from './zod';
 
 export const PASSWORD_MIN_LENGTH = 10;
 

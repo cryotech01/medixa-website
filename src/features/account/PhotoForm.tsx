@@ -1,9 +1,9 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
-import { buttonClass } from '@/components/ui/Button';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
+import { FilePicker } from '@/components/ui/FilePicker';
 import { Notice } from '@/components/ui/Notice';
 import { call } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
@@ -15,7 +15,6 @@ const MAX_MB = 5;
 
 /** The profile photo. Type and size are checked here for a quick answer only; the API decides. */
 export function PhotoForm({ user }: { user: User }) {
-  const id = useId();
   const [pending, setPending] = useState<'upload' | 'remove'>();
   const [problem, setProblem] = useState<string>();
 
@@ -47,27 +46,9 @@ export function PhotoForm({ user }: { user: User }) {
           Only you and our team see it. A hospital sees an engineer’s photo after we have introduced them.
         </p>
         <div className="flex flex-wrap items-start gap-3">
-          <div>
-            <input
-              id={id}
-              type="file"
-              accept="image/jpeg,image/png"
-              className="peer sr-only"
-              disabled={pending !== undefined}
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                // So that choosing the same file again counts as a change.
-                event.target.value = '';
-                if (file) upload(file);
-              }}
-            />
-            <label
-              htmlFor={id}
-              className={`${buttonClass('secondary')} cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus peer-disabled:cursor-progress`}
-            >
-              {pending === 'upload' ? 'Uploading…' : user.photo ? 'Change the photo' : 'Add a photo'}
-            </label>
-          </div>
+          <FilePicker accept="image/jpeg,image/png" disabled={pending !== undefined} onPick={upload}>
+            {pending === 'upload' ? 'Uploading…' : user.photo ? 'Change the photo' : 'Add a photo'}
+          </FilePicker>
           {user.photo ? (
             <ConfirmButton
               question="Remove your photo?"

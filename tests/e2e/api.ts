@@ -69,6 +69,7 @@ export const signedIn = {
   'GET /me': { data: user },
   'GET /me/contexts': { data: [] },
   'GET /me/invitations': { data: [] },
+  'GET /professional/profile': { status: 404, error: 'NOT_FOUND' },
   'GET /me/notifications/unread-count': {
     data: { total: 0, byContext: { ACCOUNT: 0, PROFESSIONAL: 0, ORGANIZATION: 0, STAFF: 0 } },
   },

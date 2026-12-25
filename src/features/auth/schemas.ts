@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/forms/zod';
 
 import { email, fullName, newPassword, phone, presentedPassword, recoveryCode, totpCode } from '@/lib/forms/fields';
 

@@ -2363,7 +2363,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a document
-         * @description multipart/form-data: the file in `file` (at most `UPLOAD_MAX_MB`, 5 MB by default), `documentType` (a type `key`) and `expiresOn` where the type has an expiry. A draft holds at most 10 documents. The file is scanned: a threat answers 422 `MALWARE_DETECTED` and nothing is stored. Limited to 20 uploads an hour and 30 verification uploads a day.
+         * @description multipart/form-data: the file in `file` (at most `UPLOAD_MAX_MB`, 5 MB by default), `documentType` (a type `key`) and optionally `expiresOn` where the type has an expiry. A draft holds at most 10 documents. The file is scanned: a threat answers 422 `MALWARE_DETECTED` and nothing is stored. Limited to 20 uploads an hour and 30 verification uploads a day.
          *
          *     **Professional context:** for people with a professional profile; anyone else gets 404. Needs `pro.verification.submit` (profile, capabilities and verification, identity doc §6.3): a suspended profile gets 403 `PROFESSIONAL_SUSPENDED`, a missing verification 403 `PROFESSIONAL_NOT_VERIFIED`, anything else 403 `FORBIDDEN`.
          */
@@ -29676,7 +29676,7 @@ export interface operations {
                             capabilityType: ("SERVICE_ENGINEER" | "SERVICE_TECHNICIAN") | null;
                             /** @enum {string} */
                             requirement: "REQUIRED" | "OPTIONAL";
-                            /** @description Send `expiresOn` with the upload */
+                            /** @description Send `expiresOn` with the upload if the document has an expiry date */
                             hasExpiry: boolean;
                             acceptedFormats: ("PDF" | "JPEG" | "PNG")[];
                         }[];

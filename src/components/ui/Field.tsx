@@ -3,6 +3,16 @@
 import clsx from 'clsx';
 import { useId, useState, type ComponentProps } from 'react';
 
+/** The look of a text box, shared with TextArea. */
+export function textBoxClass(hasError: boolean) {
+  return clsx(
+    'block w-full rounded-md border bg-surface px-3.5 text-base text-ink',
+    'transition-[border-color,box-shadow] duration-(--duration-fast)',
+    'focus-visible:rounded-md focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1',
+    hasError ? 'border-danger' : 'border-control-border hover:border-ink',
+  );
+}
+
 type InputProps = Omit<ComponentProps<'input'>, 'id' | 'className'>;
 
 /** A labelled input. Its hint and its error are tied to it, so screen readers read them with the field (design §10). */
@@ -41,12 +51,10 @@ export function Field({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
           className={clsx(
-            'block min-h-12 w-full rounded-md border bg-surface px-3.5 text-base text-ink',
-            'transition-[border-color,box-shadow] duration-(--duration-fast)',
-            'focus-visible:rounded-md focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1',
+            textBoxClass(Boolean(error)),
+            'min-h-12',
             code && 'text-center text-2xl font-semibold tracking-[0.3em]',
             isPassword && 'pr-20',
-            error ? 'border-danger' : 'border-control-border hover:border-ink',
           )}
           {...input}
         />

@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { QRCodeSVG } from 'qrcode.react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { z } from '@/lib/forms/zod';
 
 import { Panel } from '@/components/app/Panel';
 import { Button } from '@/components/ui/Button';
