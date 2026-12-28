@@ -6,9 +6,9 @@ Last updated: 2026-12-28
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W5 — Organizations and equipment**: both parts **built** on `feat/w5-organizations` (2026-12-28), not merged yet |
-| Next slice | W6 — Jobs, requester side (design §14) |
-| Done before | **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+| Current slice | **W6 — Jobs, requester side**: **built** on `feat/w6-jobs` (2026-12-28), not merged yet |
+| Next slice | W7 — Work, professional side (design §14) |
+| Done before | **W5 — Organizations and equipment**: merged into `main` 2026-12-28 (pull request 5). **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
 ## Before launch (owner, 2026-12-25: these can wait until just before launch)
 
@@ -21,6 +21,30 @@ password-reset forms say that they are not available), `NEXT_PUBLIC_FILES_ORIGIN
 without it profile photos do not show), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
 server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
+
+## W6 — Jobs, requester side (2026-12-28)
+
+**Built:** `/app/jobs` (list, by status and by who posted), `/app/jobs/new`, `/app/jobs/view?id=` (progress, responses, who was
+chosen, details, photos, history, edit, cancel, take the choice back) and `/app/jobs/response?id=&response=` (charge, profile,
+written questions, choose). The same screens serve an organization (`?org=`, menu item "Jobs") and a verified engineer's own
+requests (`?as=professional`, menu item "Requests"). A machine has "Post a job for this machine", its service history links to
+the jobs, notices about jobs open them, and the organization's overview starts with "Post a job". No new dependency.
+
+**Decided while building:** responses are asked for every minute and messages every 20 seconds (the API has no push); an
+engineer's name shows only once the API sends it, after the introduction (ADR-058); the photo panel is shared with equipment.
+
+**Waits for W8:** closing a job with its outcome, "not taken", feedback. Until then a job after the introduction can only be
+cancelled here. **Waits for the owner:** the DOTMEDIXA phone number (Q4); the page says that our coordinator introduces both
+sides by phone and shows the job reference, without a number.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `tsc --noEmit`, `format:check`, `npm test` | clean, **85 passed** |
+| `npx playwright test`, Android and desktop | 402 passed, 5 skipped by design, 5 failed: one outdated menu count (two screens, corrected) and three account tests that ran out of time. All passed when repeated; one other start-up timeout (`/app/security`, Android) passed 5 of 5 repeats |
+| `npx playwright test`, iPhone | **202 passed**, 4 skipped by design |
+| `npm run test:live` with `LIVE_API_PORT=4010` | **32 passed**, before the last fix to the typed brand, which has its own browser test |
+| `npm run lhci`; `npm audit --omit=dev --audit-level=high` | every assertion passed; 0 vulnerabilities |
+| Not done | manual screen-reader pass; the introduction itself, which needs the coordinator's admin app |
 
 ## W5, part 2 — Equipment (2026-12-28)
 

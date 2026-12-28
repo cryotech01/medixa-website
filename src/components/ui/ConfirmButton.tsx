@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from './Button';
 
-/** For actions that are hard to undo: the first press asks, in place, and the second one does it. */
+/** For actions that matter: the first press asks, in place, and the second one does it. */
 export function ConfirmButton({
   children,
   question,
   confirmLabel,
+  confirmVariant = 'danger',
   pending = false,
   pendingLabel,
   onConfirm,
@@ -16,6 +17,8 @@ export function ConfirmButton({
   children: string;
   question: string;
   confirmLabel: string;
+  /** `primary` for a step forward, which takes nothing away. */
+  confirmVariant?: 'danger' | 'primary';
   pending?: boolean;
   pendingLabel: string;
   onConfirm: () => void;
@@ -33,7 +36,11 @@ export function ConfirmButton({
 
   if (!asking) {
     return (
-      <Button ref={ask} variant="secondary" onClick={() => setAsking(true)}>
+      <Button
+        ref={ask}
+        variant={confirmVariant === 'primary' ? 'primary' : 'secondary'}
+        onClick={() => setAsking(true)}
+      >
         {children}
       </Button>
     );
@@ -42,7 +49,13 @@ export function ConfirmButton({
     <div role="group" aria-label={question} className="message-in space-y-3">
       <p className="font-medium">{question}</p>
       <div className="flex flex-wrap gap-3">
-        <Button ref={confirm} variant="danger" pending={pending} pendingLabel={pendingLabel} onClick={onConfirm}>
+        <Button
+          ref={confirm}
+          variant={confirmVariant}
+          pending={pending}
+          pendingLabel={pendingLabel}
+          onClick={onConfirm}
+        >
           {confirmLabel}
         </Button>
         <Button

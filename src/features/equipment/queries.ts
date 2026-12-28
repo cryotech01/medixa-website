@@ -53,6 +53,28 @@ export function useRegister(orgId: string, status: MachineRow['status'], categor
   });
 }
 
+/** Every machine in use, for a form that offers them. */
+export function useMachinesInUse(orgId: string, enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: [...register(orgId), 'in use'],
+    queryFn: async () => {
+      const machines: MachineRow[] = [];
+      let cursor: string | null = null;
+      do {
+        const page: Body<'/api/v1/organizations/{orgId}/equipment'> = await call(
+          api.GET('/api/v1/organizations/{orgId}/equipment', {
+            params: { path: { orgId }, query: { status: 'ACTIVE', limit: 50, ...(cursor ? { cursor } : {}) } },
+          }),
+        );
+        machines.push(...page.data);
+        cursor = page.meta.nextCursor;
+      } while (cursor);
+      return machines;
+    },
+  });
+}
+
 export function useMachine(orgId: string, equipmentId: string) {
   return useQuery({
     queryKey: machineKey(orgId, equipmentId),

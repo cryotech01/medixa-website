@@ -1,13 +1,15 @@
 'use client';
 
-import { Buildings, CheckCircle, Circle, Heartbeat, UsersThree } from '@phosphor-icons/react/dist/ssr';
+import { Buildings, CheckCircle, Circle, Handshake, Heartbeat, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { LinkCard } from '@/components/app/LinkCard';
 import { OrganizationLayout } from '@/components/app/OrganizationLayout';
 import { Panel } from '@/components/app/Panel';
+import { buttonClass } from '@/components/ui/Button';
 import type { Membership } from '@/features/account/useContexts';
 import { useRegister } from '@/features/equipment/queries';
+import { jobsPath, ownerQuery, useJobs } from '@/features/jobs/queries';
 
 import { OrganizationStatus } from './OrganizationStatus';
 import { useMembers, useSentInvitations } from './queries';
@@ -24,6 +26,7 @@ export function OrganizationOverview() {
 function Overview({ membership }: { membership: Membership }) {
   const { id: orgId, verificationStatus } = membership.organization;
   const may = (permission: Membership['permissions'][number]) => membership.permissions.includes(permission);
+  const openJobs = useJobs(orgId, { status: 'OPEN' }, may('jobs.view')).data?.pages[0];
   const members = useMembers(orgId).data;
   const invitations = useSentInvitations(orgId, may('org.members.manage')).data;
   const register = useRegister(orgId, 'ACTIVE', '', may('equipment.view')).data?.pages[0];
@@ -56,6 +59,11 @@ function Overview({ membership }: { membership: Membership }) {
 
   return (
     <>
+      {may('jobs.create') ? (
+        <Link href={`/app/jobs/new?${ownerQuery(orgId)}`} className={buttonClass()}>
+          Post a job
+        </Link>
+      ) : null}
       {done < steps.length ? (
         <Panel title="Set up your organization" lead={`${done} of ${steps.length} done`}>
           <ol className="divide-y divide-divider">
@@ -86,7 +94,15 @@ function Overview({ membership }: { membership: Membership }) {
           </ol>
         </Panel>
       ) : null}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <LinkCard
+          href={jobsPath(orgId)}
+          icon={Handshake}
+          title="Jobs"
+          text="Faults you posted, the responses, and who you chose."
+        >
+          {openJobs ? counted(openJobs.data.length, 'open job', openJobs.meta.nextCursor !== null) : null}
+        </LinkCard>
         <LinkCard
           href={`/app/equipment?org=${orgId}`}
           icon={Heartbeat}

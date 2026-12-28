@@ -19,8 +19,9 @@ export type Role = Member['role'];
 const key = (orgId: string, ...part: string[]) => ['organization', orgId, ...part];
 const at = (orgId: string) => ({ params: { path: { orgId } } });
 
-export function useOrganization(orgId: string) {
+export function useOrganization(orgId: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: key(orgId, 'details'),
     queryFn: () => call(api.GET('/api/v1/organizations/{orgId}', at(orgId))).then((answer) => answer.data),
   });

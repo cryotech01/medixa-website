@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardText, SealCheck } from '@phosphor-icons/react/dist/ssr';
+import { ClipboardText, Handshake, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { Facts } from '@/components/app/Facts';
@@ -8,6 +8,7 @@ import { LinkCard } from '@/components/app/LinkCard';
 import { Panel } from '@/components/app/Panel';
 import { buttonClass } from '@/components/ui/Button';
 import { cityName } from '@/features/account/useContexts';
+import { jobsPath } from '@/features/jobs/queries';
 
 import { ProfessionalLayout } from './ProfessionalLayout';
 import { ProfessionalOffer } from './ProfessionalOffer';
@@ -67,7 +68,13 @@ function Overview({ profile }: { profile: Profile }) {
           />
         </Panel>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <LinkCard
+          href={jobsPath(null)}
+          icon={Handshake}
+          title="Requests"
+          text="Find a helper or a specialist for your own work."
+        />
         <LinkCard
           href="/app/professional"
           icon={ClipboardText}

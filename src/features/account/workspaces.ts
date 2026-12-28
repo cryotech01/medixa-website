@@ -2,6 +2,7 @@ import type { Icon } from '@phosphor-icons/react';
 import {
   Buildings,
   ClipboardText,
+  Handshake,
   Heartbeat,
   House,
   SealCheck,
@@ -73,6 +74,7 @@ function workspaceOf(context: WorkContext): Workspace {
       query: `?org=${id}`,
       navigation: [
         { path: '/app', label: 'Overview', icon: SquaresFour },
+        { path: '/app/jobs', label: 'Jobs', icon: Handshake },
         { path: '/app/equipment', label: 'Equipment', icon: Heartbeat },
         { path: '/app/organization/team', label: 'Team', icon: UsersThree },
         { path: '/app/organization', label: 'Organization', icon: Buildings },
@@ -90,6 +92,7 @@ function workspaceOf(context: WorkContext): Workspace {
     query: '?as=professional',
     navigation: [
       { path: '/app', label: 'Overview', icon: SquaresFour },
+      { path: '/app/jobs', label: 'Requests', icon: Handshake },
       { path: '/app/professional', label: 'Profile', icon: ClipboardText, hasOwnPath: true },
       { path: '/app/professional/verification', label: 'Verification', icon: SealCheck, hasOwnPath: true },
     ],

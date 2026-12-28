@@ -260,7 +260,7 @@ separate screens. Brand, colours and cards stay as they are.
 
 | Part | Detail |
 |---|---|
-| Workspaces | Personal account: Home, Account, Security. Engineer or technician: Overview, Profile, Verification. Organization: Overview, Equipment, Team, Organization (details and verification as tabs). A menu never mixes two of them |
+| Workspaces | Personal account: Home, Account, Security. Engineer or technician: Overview, Requests (W6), Profile, Verification. Organization: Overview, Jobs (W6), Equipment, Team, Organization (details and verification as tabs). A menu never mixes two of them |
 | Menu | From 1024 px beside the page, below that one row under the header. A red line marks the current part |
 | Switcher | On top of the menu, only for people with more than one workspace. Opens in place; Escape closes it |
 | Bell | In the header everywhere, with the unread count. Opening it does not leave the workspace |

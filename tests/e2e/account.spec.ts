@@ -129,13 +129,13 @@ test.describe('home', () => {
     });
     await page.goto(`/app?org=${ORGANIZATION}`);
     const menu = page.getByRole('navigation', { name: 'Sahyadri Imaging Centre' }).getByRole('link');
-    await expect(menu).toHaveText(['Overview', 'Equipment', 'Team', 'Organization']);
+    await expect(menu).toHaveText(['Overview', 'Jobs', 'Equipment', 'Team', 'Organization']);
     await expect(menu.first()).toHaveAttribute('aria-current', 'page');
 
     // The bell does not leave the workspace.
     await page.getByRole('link', { name: 'Notifications' }).click();
     await expect(page).toHaveURL(`/app/notifications?org=${ORGANIZATION}`);
-    await expect(menu).toHaveCount(4);
+    await expect(menu).toHaveCount(5);
 
     const switcher = page.getByRole('button', { name: /Change workspace, now Sahyadri/ });
     const list = page.getByRole('list', { name: 'Workspaces' });

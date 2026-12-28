@@ -369,7 +369,12 @@ test('home shows the state of the profile to someone who works with it', async (
   await expect(panel.getByText('Not sent yet').first()).toBeVisible();
   await expectNoAccessibilityViolations(page);
   await expectNoHorizontalOverflow(page);
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Overview', 'Profile', 'Verification']);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText([
+    'Overview',
+    'Requests',
+    'Profile',
+    'Verification',
+  ]);
   await panel.getByRole('link', { name: 'Continue the verification' }).click();
   await expect(page).toHaveURL('/app/professional/verification');
 });
