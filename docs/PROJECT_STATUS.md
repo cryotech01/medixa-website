@@ -72,6 +72,17 @@ the unread count; notices for the invited person and for the admin when it is an
 | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 | Not done | manual screen-reader pass; delivery of a real invitation email |
 
+### W5 — An invitation valid until a chosen date (2026-12-28)
+
+Owner request. "Valid for" has a last choice, "Choose a date…", which opens a date box: from tomorrow up to 30 days ahead (the
+limit of the API, ADR-084), counted by the calendar in India.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `tsc --noEmit`, `npm test` | clean, **85 passed** |
+| `npx playwright test organization` (three screens) | 73 passed, 2 desktop page checks ran out of time; repeated three times each: all passed |
+| `npm run test:live -- organization` (port 4010) | **2 passed**; the other suites were not repeated, as only this form changed |
+
 ### W5 — Clearer invitations (2026-12-28)
 
 An invitation with a typing mistake in the address looked as if it had been sent to the right person. The message after sending
