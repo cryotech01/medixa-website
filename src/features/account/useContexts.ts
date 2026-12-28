@@ -18,3 +18,4 @@ export function useContexts() {
 
 export const roleName = { ORG_ADMIN: 'Admin', ORG_STAFF: 'Staff member' } as const;
 export const organizationKind = { HOSPITAL: 'Hospital', DIAGNOSTIC_CENTRE: 'Diagnostic centre' } as const;
+export const cityName = { PUNE: 'Pune', MUMBAI: 'Mumbai' } as const;

@@ -1,12 +1,10 @@
 'use client';
 
-import clsx from 'clsx';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { ListState } from '@/components/app/ListState';
 import { PageBand } from '@/components/app/PageBand';
+import { Tabs } from '@/components/app/Tabs';
 import { Notice } from '@/components/ui/Notice';
 
 import { useProfile, type Profile } from './queries';
@@ -28,28 +26,11 @@ export function ProfessionalLayout({
   children: (profile: Profile | null) => ReactNode;
 }) {
   const profile = useProfile();
-  const pathname = usePathname();
   return (
     <>
       <PageBand eyebrow="Professional profile" title={title} lead={lead} />
       <div className="container-page space-y-6 py-8 sm:py-12">
-        {profile.data ? (
-          <nav aria-label="Professional profile" className="flex gap-6 border-b border-divider">
-            {tabs.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={pathname === href ? 'page' : undefined}
-                className={clsx(
-                  '-mb-px inline-flex min-h-11 items-center border-b-2 font-semibold',
-                  pathname === href ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-primary',
-                )}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
+        {profile.data ? <Tabs label="Professional profile" tabs={tabs} /> : null}
         {profile.data?.status === 'SUSPENDED' ? (
           <Notice kind="info">
             <p className="font-semibold">Your professional profile is suspended.</p>

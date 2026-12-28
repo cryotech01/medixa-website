@@ -1,14 +1,14 @@
 # medixa-website — Project Status
 
-Last updated: 2026-12-25
+Last updated: 2026-12-28
 
 | | |
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W4 — Professional profile and verification: built** on `feat/w4-professional` (2026-12-25), not merged yet |
-| Next slice | W5 — Organizations and equipment (design §14) |
-| Done before | **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+| Current slice | **W5 — Organizations and equipment**: part 1 (organizations) **built** on `feat/w5-organizations` (2026-12-28), not merged yet; part 2 (equipment) not started |
+| Next slice | W6 — Jobs, requester side (design §14) |
+| Done before | **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
 ## Before launch (owner, 2026-12-25: these can wait until just before launch)
 
@@ -21,6 +21,32 @@ password-reset forms say that they are not available), `NEXT_PUBLIC_FILES_ORIGIN
 without it profile photos do not show), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
 server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
+
+## W5, part 1 — Organizations (2026-12-28)
+
+**Built:** `/app/organization/new` (create, with a warning about a possible double), and with `?org=` in the address
+`/app/organization` (details, logo), `/app/organization/team` (members, roles, designations, suspend, let in again, remove,
+invitations, leave) and `/app/organization/verification` (ask, note, status, reasons, earlier decisions). The home page shows
+the chosen organization, or offers to add one. No new dependency.
+
+**Decided while building:** the pages hang under the home page, as in W4; what a member is offered follows the
+`permissions` of `GET /me/contexts`, and the API checks every request again; `Tabs` and `StatusLabel` are now shared with the
+professional pages.
+
+**Not here yet:** the equipment register, photos and service history (part 2).
+
+**Recorded run (2026-12-28, Windows 11):**
+
+| Check | Result |
+|---|---|
+| `format:check`, `eslint src tests scripts`, `npm run typecheck` | clean |
+| `npm test` | 8 files, **83 passed** |
+| `npm run build` | succeeded, 33 pages with CSP |
+| `npx playwright test`, all files on three screens, run in parts | **483 passed**, 9 skipped by design. 4 of these failed at first, all on the iPhone screen with several browsers running: 2 organization pages (then the whole file passed alone, 19 of 19), the two-factor set-up and the home page's accessibility check (then 5 of 5 each) |
+| `npm run test:live` (Chromium and iPhone WebKit, real backend), in two parts | **24 passed** (2 new) |
+| `npm run lhci` (4 public pages × 3) | every assertion passed; performance 0.99–1.00, LCP 0.91–2.13 s, TBT 39–83 ms, CLS 0 |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass; a decision by staff in the live tests (those screens use prepared answers) |
 
 ## W4 — Professional profile and verification (2026-12-25)
 

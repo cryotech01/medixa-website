@@ -1,4 +1,4 @@
-import { organizationKind, roleName } from '@/features/account/useContexts';
+import { cityName, organizationKind, roleName } from '@/features/account/useContexts';
 import { call } from '@/lib/api/client';
 import type { paths } from '@/lib/api/schema';
 import { formatDate } from '@/lib/format/dates';
@@ -11,8 +11,6 @@ export const listInvitations = () => call(api.GET('/api/v1/me/invitations')).the
 
 export const declineInvitation = (invitationId: string) =>
   call(api.POST('/api/v1/me/invitations/{invitationId}/decline', { params: { path: { invitationId } } }));
-
-const cityName = { PUNE: 'Pune', MUMBAI: 'Mumbai' } as const;
 
 /** The facts of an invitation, in words. */
 export function invitationFacts({ organization, role, designation, invitedBy, expiresAt }: Invitation) {
