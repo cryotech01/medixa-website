@@ -4,17 +4,11 @@ import type { ReactNode } from 'react';
 
 import { ListState } from '@/components/app/ListState';
 import { PageBand } from '@/components/app/PageBand';
-import { Tabs } from '@/components/app/Tabs';
 import { Notice } from '@/components/ui/Notice';
 
 import { useProfile, type Profile } from './queries';
 
-const tabs = [
-  { href: '/app/professional', label: 'Profile' },
-  { href: '/app/professional/verification', label: 'Verification' },
-];
-
-/** The frame of both professional pages: heading, the two parts, and a suspension with its reason. */
+/** The frame of the professional pages: heading, and a suspension with its reason. */
 export function ProfessionalLayout({
   title,
   lead,
@@ -28,9 +22,8 @@ export function ProfessionalLayout({
   const profile = useProfile();
   return (
     <>
-      <PageBand eyebrow="Professional profile" title={title} lead={lead} />
-      <div className="container-page space-y-6 py-8 sm:py-12">
-        {profile.data ? <Tabs label="Professional profile" tabs={tabs} /> : null}
+      <PageBand eyebrow="Service engineer or technician" title={title} lead={lead} />
+      <div className="container-page space-y-6 py-8 sm:py-10">
         {profile.data?.status === 'SUSPENDED' ? (
           <Notice kind="info">
             <p className="font-semibold">Your professional profile is suspended.</p>

@@ -33,7 +33,7 @@ const invitation = {
 
 const notice = (id: string, title: string, readAt: string | null) => ({
   id: id.repeat(24),
-  type: 'ORG_MEMBER_JOINED',
+  type: 'ORG_INVITATION',
   context: { type: 'ACCOUNT', organizationId: null },
   title,
   body: 'You are now a member.',
@@ -77,9 +77,9 @@ for (const { path, heading, editable } of [
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    await expect(page.getByRole('link', { name: heading })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: heading, exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByText('Loading…')).toHaveCount(0);
-    const closed = page.locator('button[aria-expanded="false"]');
+    const closed = page.getByRole('main').locator('button[aria-expanded="false"]');
     await expect(closed).toHaveCount(editable);
     for (let left = editable; left > 0; left -= 1) await closed.first().click();
     await expect(page.locator('form')).toHaveCount(editable);
@@ -89,27 +89,98 @@ for (const { path, heading, editable } of [
 }
 
 test.describe('home', () => {
-  test('switches to an organization, in the address and at the API, and leaves team work out', async ({ page }) => {
+  test('opens the workspace of an organization, remembers it at the API, and leaves team work out', async ({
+    page,
+  }) => {
     const requests = await prepareApi(page, {
       ...signedIn,
       'GET /me/contexts': { data: contexts },
       'POST /me/active-context': {},
+      [`GET /organizations/${ORGANIZATION}/members`]: { data: [] },
+      'GET /me/notifications/unread-count': {
+        data: { total: 2, byContext: [{ type: 'ORGANIZATION', organizationId: ORGANIZATION, unread: 2 }] },
+      },
     });
     await page.goto('/app');
-    const choices = page.getByRole('region', { name: 'Where you work' }).getByRole('link');
-    await expect(choices).toHaveCount(2);
-    await expect(choices.filter({ hasText: 'Personal account' })).toHaveAttribute('aria-current', 'true');
-    await choices.filter({ hasText: 'Sahyadri' }).click();
+    const cards = page.getByRole('region', { name: 'Where you work' }).getByRole('link');
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText('2 new');
+    await expectNoAccessibilityViolations(page);
+    await cards.click();
     await expect(page).toHaveURL(`/app?org=${ORGANIZATION}`);
-    await expect(choices.filter({ hasText: 'Sahyadri' })).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sahyadri Imaging Centre');
     await expect
-      .poll(() => requests.at(-1)?.postDataJSON())
+      .poll(() => requests.find((request) => request.url().endsWith('/active-context'))?.postDataJSON())
       .toEqual({
         type: 'ORGANIZATION',
         organizationId: ORGANIZATION,
       });
     await expectNoAccessibilityViolations(page);
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('each workspace has its own menu, and the switcher works by keyboard', async ({ page }) => {
+    await prepareApi(page, {
+      ...signedIn,
+      'GET /me/contexts': { data: contexts },
+      'POST /me/active-context': {},
+      [`GET /organizations/${ORGANIZATION}/members`]: { data: [] },
+      'GET /me/notifications': { data: [], meta: { nextCursor: null } },
+    });
+    await page.goto(`/app?org=${ORGANIZATION}`);
+    const menu = page.getByRole('navigation', { name: 'Sahyadri Imaging Centre' }).getByRole('link');
+    await expect(menu).toHaveText(['Overview', 'Equipment', 'Team', 'Organization']);
+    await expect(menu.first()).toHaveAttribute('aria-current', 'page');
+
+    // The bell does not leave the workspace.
+    await page.getByRole('link', { name: 'Notifications' }).click();
+    await expect(page).toHaveURL(`/app/notifications?org=${ORGANIZATION}`);
+    await expect(menu).toHaveCount(4);
+
+    const switcher = page.getByRole('button', { name: /Change workspace, now Sahyadri/ });
+    const list = page.getByRole('list', { name: 'Workspaces' });
+    await switcher.press('Enter');
+    await expect(list.getByRole('link', { name: /Sahyadri/ })).toHaveAttribute('aria-current', 'true');
+    await expectNoAccessibilityViolations(page);
+    await expectNoHorizontalOverflow(page);
+    await switcher.press('Escape');
+    await expect(list).toHaveCount(0);
+    await expect(switcher).toBeFocused();
+    await switcher.click();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(list).toHaveCount(0);
+    await switcher.click();
+    await list.getByRole('link', { name: /Personal account/ }).click();
+    await expect(page).toHaveURL('/app');
+    await expect(page.getByRole('navigation', { name: 'Personal account' }).getByRole('link')).toHaveText([
+      'Home',
+      'Account',
+      'Security',
+    ]);
+  });
+
+  test('a waiting invitation is accepted on the page, without the emailed link', async ({ page }) => {
+    const requests = await prepareApi(page, {
+      ...signedIn,
+      'GET /me/contexts': [{ data: [] }, { data: contexts }],
+      'GET /me/invitations': [{ data: [invitation] }, { data: [invitation] }, { data: [] }],
+      [`GET /organizations/${ORGANIZATION}/members`]: { data: [] },
+      [`POST /me/invitations/${INVITATION}/accept`]: [
+        { status: 409, error: 'INVALID_STATE_TRANSITION' },
+        { data: { organizationId: ORGANIZATION, name: 'Sahyadri Imaging Centre', role: 'ORG_STAFF' } },
+      ],
+    });
+    await page.goto('/app');
+    const panel = page.getByRole('region', { name: 'You are invited' });
+    await expectNoAccessibilityViolations(page);
+    await expectNoHorizontalOverflow(page);
+    await panel.getByRole('button', { name: 'Accept and join' }).click();
+    await expect(panel.getByRole('alert')).toContainText('suspended or full');
+    await panel.getByRole('button', { name: 'Accept and join' }).click();
+    await expect(page).toHaveURL(`/app?org=${ORGANIZATION}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sahyadri Imaging Centre');
+    const accepted = requests.filter((request) => request.url().endsWith('/accept'));
+    expect(accepted.at(-1)?.postDataJSON()).toEqual({});
   });
 
   test('shows a waiting invitation, which can be declined after a question', async ({ page }) => {
@@ -298,13 +369,29 @@ test('notifications: the count, older ones, and marking all as read', async ({ p
   await expect(page.getByRole('button', { name: /Mark/ })).toHaveCount(0);
 });
 
+test('notifications lead to the invitation, and count as read then', async ({ page }) => {
+  const requests = await prepareApi(page, {
+    ...signedIn,
+    'GET /me/notifications': {
+      data: [notice('1', 'You are invited to join an organization', null)],
+      meta: { nextCursor: null },
+    },
+    [`POST /me/notifications/${'1'.repeat(24)}/read`]: { data: {} },
+    'GET /me/invitations': { data: [invitation] },
+  });
+  await page.goto('/app/notifications');
+  await page.getByRole('link', { name: 'See the invitation' }).click();
+  await expect(page.getByRole('region', { name: 'You are invited' })).toBeVisible();
+  await expect.poll(() => requests.some((request) => request.url().endsWith('/read'))).toBe(true);
+});
+
 test.describe('emailed links', () => {
   const invitationLink = `/invitations?id=${INVITATION}&token=${TOKEN}`;
 
   test('an invitation asks a signed-out person to sign in, and keeps its token to itself', async ({ page }) => {
     await prepareApi(page, { 'POST /auth/refresh': { status: 401, error: 'REFRESH_INVALID' } });
     await page.goto(invitationLink);
-    await expect(page.getByText(/open the link in the email again/)).toBeVisible();
+    await expect(page.getByText(/You then find it on your home page/)).toBeVisible();
     await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content', 'no-referrer');
     await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     await expectNoAccessibilityViolations(page);

@@ -31,8 +31,14 @@ function Team({ membership }: { membership: Membership }) {
   const mayManage = membership.permissions.includes('org.members.manage');
   return (
     <>
-      <MembersPanel orgId={orgId} mayManage={mayManage} />
-      {mayManage ? <InvitationsPanel orgId={orgId} /> : null}
+      {mayManage ? (
+        <div className="grid items-start gap-6 xl:grid-cols-[3fr_2fr]">
+          <MembersPanel orgId={orgId} mayManage />
+          <InvitationsPanel orgId={orgId} />
+        </div>
+      ) : (
+        <MembersPanel orgId={orgId} mayManage={false} />
+      )}
       <LeavePanel orgId={orgId} name={name} />
     </>
   );

@@ -106,7 +106,10 @@ for (const { route, heading } of [
     await page.goto(`${route}?org=${ORG}&id=${MACHINE}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    await expect(page.getByRole('navigation', { name: 'Organization' })).toBeVisible();
+    await expect(page.getByRole('navigation').getByRole('link', { name: 'Equipment' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expect(page.getByRole('main').getByText('Loading…')).toHaveCount(0);
     await expectNoAccessibilityViolations(page);
     await expectNoHorizontalOverflow(page);

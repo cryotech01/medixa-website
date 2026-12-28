@@ -12,15 +12,23 @@ import { site } from '@/content/site';
 export function PlainHeader({
   homeHref,
   className,
+  isWide = false,
   children,
 }: {
   homeHref: string;
   className?: string;
+  /** Reaches the edges on wide screens, in line with the menu of the app. */
+  isWide?: boolean;
   children?: ReactNode;
 }) {
   return (
     <header className={clsx('border-b-4 border-primary bg-surface pt-[env(safe-area-inset-top)]', className)}>
-      <div className="container-page flex h-16 items-center justify-between gap-4 sm:h-20">
+      <div
+        className={clsx(
+          'container-page flex h-16 items-center justify-between gap-4 sm:h-20',
+          isWide && 'lg:max-w-none lg:px-6',
+        )}
+      >
         <DocumentLink href={homeHref} aria-label={`${site.name} home`} className="inline-flex shrink-0">
           <Image
             src="/brand/logo-horizontal.svg"

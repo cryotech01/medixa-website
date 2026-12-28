@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
-import { API, bearer, createConfirmedAccount, emailedLink, signIn } from './journeys';
+import { API, bearer, createConfirmedAccount, signIn } from './journeys';
 
 /** Organizations, team and verification request (slice W5) against the real backend. The review is the admin app's. */
 test('an admin creates a centre, asks for verification, and works with a colleague in the team', async ({
@@ -50,6 +50,7 @@ test('an admin creates a centre, asks for verification, and works with a colleag
 
   await page.getByRole('link', { name: 'Team' }).click();
   // The own address is refused on the page, and by the API for anyone who gets around the page.
+  await page.getByRole('button', { name: 'Invite a colleague' }).click();
   await page.getByLabel('Email address').fill(admin.email);
   await page.getByRole('button', { name: 'Send the invitation' }).click();
   await expect(page.getByLabel('Email address')).toHaveAccessibleDescription(/your own email address/);
@@ -60,8 +61,10 @@ test('an admin creates a centre, asks for verification, and works with a colleag
   });
   expect(own.status()).toBe(409);
   await page.getByLabel('Email address').fill(colleague.email);
+  await page.getByLabel('Valid for').selectOption('14');
   await page.getByRole('button', { name: 'Send the invitation' }).click();
   await expect(page.getByText(`on its way to ${colleague.email}`)).toBeVisible();
+  await page.getByRole('button', { name: 'Invite a colleague' }).click();
   await page.getByLabel('Email address').fill(colleague.email);
   await page.getByRole('button', { name: 'Send the invitation' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'already has an invitation' })).toBeVisible();
@@ -70,14 +73,19 @@ test('an admin creates a centre, asks for verification, and works with a colleag
   await theirs.goto('/login');
   await signIn(theirs, colleague.email);
   await expect(theirs).toHaveURL('/app');
-  await theirs.goto(await emailedLink(name, '/invitations'));
+  // Without the emailed link: from the notification to the invitation, and in.
+  await theirs.getByRole('link', { name: 'Notifications (1 unread)' }).click();
+  await theirs.getByRole('link', { name: 'See the invitation' }).click();
   await theirs.getByRole('button', { name: 'Accept and join' }).click();
-  await theirs.getByRole('link', { name: 'Continue' }).click();
-  await theirs.getByRole('link', { name: 'Open the organization' }).click();
+  await expect(theirs.getByRole('heading', { level: 1 })).toHaveText(name);
+  await theirs.getByRole('navigation').getByRole('link', { name: 'Organization' }).click();
   await expect(theirs.getByText('12, Karve Road')).toBeVisible();
   await expect(theirs.getByRole('button', { name: 'Edit the details' })).toHaveCount(0);
 
   await page.reload();
+  await page.getByRole('link', { name: 'Notifications (1 unread)' }).click();
+  await expect(page.getByRole('heading', { name: `${colleague.fullName} joined your team` })).toBeVisible();
+  await page.getByRole('link', { name: 'Open the team' }).click();
   const item = page.getByRole('listitem').filter({ hasText: colleague.fullName });
   await item.getByRole('button', { name: /^Suspend/ }).click();
   await item.getByLabel('Reason').fill('On leave until March');

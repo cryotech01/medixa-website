@@ -1,25 +1,36 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
+
 import { PageBand } from '@/components/app/PageBand';
 import { DocumentLink } from '@/components/ui/DocumentLink';
 import { Notice } from '@/components/ui/Notice';
 import { InvitationPanel } from '@/features/invitations/InvitationPanel';
-import { OrganizationPanel } from '@/features/organizations/OrganizationPanel';
-import { ProfessionalPanel } from '@/features/professional/ProfessionalPanel';
+import { OrganizationOffer } from '@/features/organizations/OrganizationOffer';
+import { OrganizationOverview } from '@/features/organizations/OrganizationOverview';
+import { ProfessionalOffer } from '@/features/professional/ProfessionalOffer';
+import { ProfessionalOverview } from '@/features/professional/ProfessionalOverview';
 import { useSession } from '@/lib/session/useSession';
 
 import { AccountStatus } from './AccountStatus';
-import { ContextSwitcher } from './ContextSwitcher';
+import { WorkspaceCards } from './WorkspaceCards';
 
-/** Home of the app. It shows only what the API returns. */
+/** The first page of each workspace. The address says which one (design §2, C12). */
 export function AccountHome() {
+  const address = useSearchParams();
+  if (address.has('org')) return <OrganizationOverview />;
+  if (address.get('as') === 'professional') return <ProfessionalOverview />;
+  return <PersonalHome />;
+}
+
+function PersonalHome() {
   const session = useSession();
   if (session.status !== 'signedIn') return null;
   const { user } = session;
   return (
     <>
-      <PageBand eyebrow="Your account" title={`Hello, ${user.fullName}`} />
-      <div className="container-page space-y-6 py-8 sm:py-12">
+      <PageBand eyebrow="Personal account" title={`Hello, ${user.fullName}`} />
+      <div className="container-page space-y-8 py-8 sm:py-10">
         {user.emailVerified ? null : (
           <Notice kind="info">
             <p>
@@ -32,11 +43,14 @@ export function AccountHome() {
           </Notice>
         )}
         <InvitationPanel />
-        <OrganizationPanel />
-        <ProfessionalPanel />
-        <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
-          <ContextSwitcher />
-          <AccountStatus user={user} />
+        <WorkspaceCards />
+        <div className="grid items-start gap-6 md:grid-cols-2">
+          <OrganizationOffer />
+          <ProfessionalOffer />
+          {/* Beside a single offer, or a row of its own below two. */}
+          <div className="md:last:odd:col-span-2">
+            <AccountStatus user={user} />
+          </div>
         </div>
       </div>
     </>

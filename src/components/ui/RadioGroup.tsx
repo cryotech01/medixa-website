@@ -14,9 +14,9 @@ export function RadioGroup({
 }) {
   const id = useId();
   return (
-    <fieldset aria-describedby={error ? `${id}-error` : undefined}>
+    <fieldset className="@container" aria-describedby={error ? `${id}-error` : undefined}>
       <legend className="font-semibold">{legend}</legend>
-      <div className="mt-2 grid gap-x-6 sm:grid-cols-2">
+      <div className="mt-2 grid gap-x-6 @md:grid-cols-2">
         {options.map(({ value, label, hint, checked }) => (
           <div key={value} className="py-1.5">
             <label className="flex min-h-11 items-center gap-3">

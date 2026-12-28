@@ -2,6 +2,8 @@ import path from 'node:path';
 
 import type { Page } from '@playwright/test';
 
+import { formatDate } from '../../src/lib/format/dates';
+
 import { prepareApi, signedIn, user, type Answer } from './api';
 import { expect, expectNoAccessibilityViolations, expectNoHorizontalOverflow, test } from './fixtures';
 
@@ -115,6 +117,7 @@ const prepare = (page: Page, answers: Record<string, Answer | Answer[]> = {}) =>
     ...answers,
   });
 
+const inDays = (days: number) => formatDate(new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString());
 const open = (page: Page, part = '') => page.goto(`/app/organization${part}?org=${ORG}`);
 const item = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name });
 
@@ -134,6 +137,41 @@ for (const { part, heading } of [
     await expectNoHorizontalOverflow(page);
   });
 }
+
+test.describe('overview', () => {
+  const withEquipment = [...adminPermissions, 'equipment.view', 'equipment.manage'];
+  const machines = (data: object[]) => ({ data, meta: { limit: 20, nextCursor: null } });
+
+  test('an admin sees what is left to set up', async ({ page }) => {
+    await prepare(page, {
+      'GET /me/contexts': { data: [context({ permissions: withEquipment })] },
+      [`GET ${at}/equipment`]: machines([]),
+    });
+    await page.goto(`/app?org=${ORG}`);
+    const setUp = page.getByRole('region', { name: 'Set up your organization' });
+    await expect(setUp.getByText('1 of 3 done')).toBeVisible();
+    await expect(setUp.getByText('Invite a colleague (done)')).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: /^Team/ })).toContainText(
+      '2 members, 1 invitation waiting',
+    );
+    await expectNoAccessibilityViolations(page);
+    await expectNoHorizontalOverflow(page);
+    await setUp.getByRole('link', { name: 'Ask to be verified' }).click();
+    await expect(page).toHaveURL(`/app/organization/verification?org=${ORG}`);
+  });
+
+  test('a staff member sees the parts, but nothing to set up', async ({ page }) => {
+    const requests = await prepare(page, {
+      'GET /me/contexts': { data: [context({ ...asStaff, permissions: [...asStaff.permissions, 'equipment.view'] })] },
+      [`GET ${at}/equipment`]: machines([{}]),
+    });
+    await page.goto(`/app?org=${ORG}`);
+    await expect(page.getByText('Diagnostic centre · Staff member').first()).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: /^Equipment/ })).toContainText('1 machine');
+    await expect(page.getByText('Set up your organization')).toHaveCount(0);
+    expect(requests.some((request) => request.url().endsWith(`${ORG}/invitations`))).toBe(false);
+  });
+});
 
 test.describe('create', () => {
   test('from the home page, with a warning about a possible double, and on to verification', async ({ page }) => {
@@ -367,7 +405,7 @@ test.describe('team', () => {
     });
     await open(page, '/team');
     await expect(item(page, 'Ravi')).toBeVisible();
-    await expect(page.getByRole('button', { name: /^(Change|Suspend|Remove)/ })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('button', { name: /^(Change|Suspend|Remove)/ })).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'Invitations' })).toHaveCount(0);
     expect(requests.some((request) => request.url().endsWith('/invitations') && request.url().includes(ORG))).toBe(
       false,
@@ -382,6 +420,8 @@ test.describe('team', () => {
     const requests = await prepare(page);
     await open(page, '/team');
     const panel = page.getByRole('region', { name: 'Invitations' });
+    await panel.getByRole('button', { name: 'Invite a colleague' }).click();
+    await expect(panel.getByLabel('Email address')).toBeFocused();
     await panel.getByLabel('Email address').fill('Asha@Example.com');
     await panel.getByRole('button', { name: 'Send the invitation' }).click();
     await expect(panel.getByLabel('Email address')).toHaveAccessibleDescription(/your own email address/);
@@ -403,11 +443,15 @@ test.describe('team', () => {
     await open(page, '/team');
     const panel = page.getByRole('region', { name: 'Invitations' });
     await expect(panel.getByText('No invitation is waiting.')).toBeVisible();
+    await panel.getByRole('button', { name: 'Invite a colleague' }).click();
     await panel.getByRole('button', { name: 'Send the invitation' }).click();
     await expect(panel.getByLabel('Email address')).toHaveAccessibleDescription(/Enter your email address/);
+    await expect(panel.getByLabel('Valid for')).toHaveValue('7');
+    await panel.getByLabel('Valid for').selectOption({ label: `14 days, until ${inDays(14)}` });
+    await expectNoAccessibilityViolations(page);
     await panel.getByLabel('Email address').fill('meera@example.com');
     await panel.getByRole('button', { name: 'Send the invitation' }).click();
-    await expect(panel.getByText('on its way to meera@example.com')).toBeVisible();
+    await expect(page.locator(':focus')).toContainText('on its way to meera@example.com');
     await expect(panel.getByText('m***@example.com')).toBeVisible();
     expect(
       requests
@@ -416,7 +460,9 @@ test.describe('team', () => {
     ).toEqual({
       email: 'meera@example.com',
       role: 'ORG_STAFF',
+      validForDays: 14,
     });
+    await panel.getByRole('button', { name: 'Invite a colleague' }).click();
     await panel.getByLabel('Email address').fill('meera@example.com');
     await panel.getByRole('button', { name: 'Send the invitation' }).click();
     await expect(panel.getByRole('alert')).toContainText('already has an invitation');

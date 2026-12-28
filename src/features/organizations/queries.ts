@@ -33,8 +33,9 @@ export function useMembers(orgId: string) {
   });
 }
 
-export function useSentInvitations(orgId: string) {
+export function useSentInvitations(orgId: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: key(orgId, 'invitations'),
     queryFn: () => call(api.GET('/api/v1/organizations/{orgId}/invitations', at(orgId))).then((answer) => answer.data),
   });

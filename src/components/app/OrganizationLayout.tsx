@@ -1,26 +1,33 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { Notice } from '@/components/ui/Notice';
-import { useContexts, type Membership } from '@/features/account/useContexts';
+import { organizationKind, roleName, useContexts, type Membership } from '@/features/account/useContexts';
 
 import { ListState } from './ListState';
 import { PageBand } from './PageBand';
 import { Tabs } from './Tabs';
 
-/** The frame of an organization's pages, its equipment included. The organization comes from the address (`?org=`; design §2, C12). */
+/** The other parts of an organization are in the menu. */
+const tabs = [
+  { href: '/app/organization', label: 'Details' },
+  { href: '/app/organization/verification', label: 'Verification' },
+];
+
+/** The frame of an organization's pages, its equipment included. Without a title it carries the organization's name. The organization comes from the address (`?org=`; design §2, C12). */
 export function OrganizationLayout({
   title,
   lead,
   children,
 }: {
-  title: string;
-  lead: string;
+  title?: string;
+  lead?: string;
   children: (membership: Membership) => ReactNode;
 }) {
+  const pathname = usePathname();
   const orgId = useSearchParams().get('org');
   const contexts = useContexts();
   const membership = contexts.data?.find(
@@ -46,17 +53,12 @@ export function OrganizationLayout({
       </Notice>
     );
   } else {
-    const tabs = [
-      { href: '/app/organization', label: 'Details' },
-      { href: '/app/organization/team', label: 'Team' },
-      { href: '/app/equipment', label: 'Equipment' },
-      ...(membership.permissions.includes('org.verification.submit')
-        ? [{ href: '/app/organization/verification', label: 'Verification' }]
-        : []),
-    ];
+    const hasTabs = tabs.some(({ href }) => href === pathname);
     body = (
       <>
-        <Tabs label="Organization" tabs={tabs} query={`?org=${membership.organization.id}`} />
+        {hasTabs && membership.permissions.includes('org.verification.submit') ? (
+          <Tabs label="Parts of the organization" tabs={tabs} query={`?org=${membership.organization.id}`} />
+        ) : null}
         {membership.organization.status === 'SUSPENDED' ? (
           <Notice kind="info">
             <p className="font-semibold">This organization is suspended.</p>
@@ -69,8 +71,19 @@ export function OrganizationLayout({
   }
   return (
     <>
-      <PageBand eyebrow={membership?.organization.name ?? 'Organization'} title={title} lead={lead} />
-      <div className="container-page space-y-6 py-8 sm:py-12">{body}</div>
+      {title || !membership ? (
+        <PageBand
+          eyebrow={membership?.organization.name ?? 'Organization'}
+          title={title ?? 'Overview'}
+          {...(lead ? { lead } : {})}
+        />
+      ) : (
+        <PageBand
+          eyebrow={`${organizationKind[membership.organization.type]} · ${roleName[membership.role]}`}
+          title={membership.organization.name}
+        />
+      )}
+      <div className="container-page space-y-6 py-8 sm:py-10">{body}</div>
     </>
   );
 }

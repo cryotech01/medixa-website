@@ -125,9 +125,9 @@ Each screen calls only the endpoints listed in `docs/api/02-endpoint-inventory.m
 |---|---|---|
 | **Auth** (`/login`, `/register`, …) | Register (Turnstile), sign in, two-factor step, verify email, resend, forgot and reset password, confirm email change (W3). Account set-up is a page of the admin app | `/auth/**` |
 | **Terms gate** | Shown whenever the API asks for it (C10) | `GET /terms`, `POST /me/terms-acceptance` |
-| **Home** (`/app`) | Context switcher (each organization, professional), unread count, next steps | `GET /me`, `GET /me/contexts`, `POST /me/active-context` |
+| **Home** (`/app`) | One workspace per role, each with its own menu and first page (owner, 2026-12-28; UI brief §10): personal account (`/app`), engineer or technician (`?as=professional`), each organization (`?org=`). A switcher in the menu, a bell with the unread count in the header | `GET /me`, `GET /me/contexts`, `POST /me/active-context` |
 | **Account** | Profile and photo, email and phone change, password, two-factor (set up, recovery codes, turn off), signed-in devices, sign out everywhere, deletion request | `/me/**`, `/auth/**` (the deletion request waits for the backend, which does not have it yet) |
-| **Notifications, invitations** | List, mark read; accept or decline an invitation | `/me/notifications/**`, `/me/invitations/**` |
+| **Notifications, invitations** | List, mark read, open what it is about; accept or decline an invitation on the home page or from the emailed link | `/me/notifications/**`, `/me/invitations/**` |
 | **Organization** (`?org=`) | Create organization; profile and logo; members and roles; invitations; request verification and see the decision | `/organizations/**` |
 | **Equipment** | Register list, add and edit, photos, decommission, service history | `/organizations/:orgId/equipment/**` |
 | **Jobs (requester)** | Post, list, detail with photos and history, edit, cancel; responses and the written thread; select and withdraw; assignment, not-taken, close with outcome, private feedback. The same screens serve an engineer's own helper or specialist requests | `/organizations/:orgId/jobs/**`, `/professional/requests/**` |

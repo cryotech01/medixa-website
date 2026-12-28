@@ -27,7 +27,7 @@ test('one person is an engineer and the admin of two organizations, and switches
     [centre, 'Diagnostic centre'],
     [hospital, 'Hospital'],
   ] as const) {
-    await page.getByRole('link', { name: 'Home', exact: true }).click();
+    await page.getByRole('link', { name: 'DOTMEDIXA home' }).click();
     await page.getByRole('link', { name: 'Add a hospital or centre' }).click();
     await page.getByRole('radio', { name: kind }).check();
     await page.getByLabel('Name', { exact: true }).fill(name);
@@ -39,18 +39,23 @@ test('one person is an engineer and the admin of two organizations, and switches
     await expect(page.getByText(`${name} is created`)).toBeVisible();
   }
 
-  await page.getByRole('link', { name: 'Home', exact: true }).click();
-  const choices = page.getByRole('region', { name: 'Where you work' }).getByRole('link');
-  await expect(choices).toHaveCount(4);
-  await choices.filter({ hasText: centre }).click();
-  await expect(page.getByRole('region', { name: centre })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Your professional profile' })).toHaveCount(0);
-  await choices.filter({ hasText: 'Service engineer' }).click();
-  await expect(page.getByRole('region', { name: 'Your professional profile' })).toBeVisible();
-  await expect(page.getByRole('region', { name: centre })).toHaveCount(0);
-  await choices.filter({ hasText: hospital }).click();
-  await page.getByRole('link', { name: 'Open the organization' }).click();
-  await expect(page.getByRole('main').getByText(hospital).first()).toBeVisible();
+  await page.getByRole('link', { name: 'DOTMEDIXA home' }).click();
+  const cards = page.getByRole('region', { name: 'Where you work' }).getByRole('link');
+  await expect(cards).toHaveCount(3);
+  await cards.filter({ hasText: centre }).click();
+  const heading = page.getByRole('heading', { level: 1 });
+  const menu = page.getByRole('navigation').getByRole('link');
+  await expect(heading).toHaveText(centre);
+  await expect(menu).toHaveText(['Overview', 'Equipment', 'Team', 'Organization']);
+  const switchTo = async (name: string | RegExp) => {
+    await page.getByRole('button', { name: /Change workspace/ }).click();
+    await page.getByRole('list', { name: 'Workspaces' }).getByRole('link', { name }).click();
+  };
+  await switchTo(/Service engineer/);
+  await expect(page.getByRole('region', { name: 'Your verification' })).toBeVisible();
+  await expect(menu).toHaveText(['Overview', 'Profile', 'Verification']);
+  await switchTo(new RegExp(hospital));
+  await expect(heading).toHaveText(hospital);
 
   // Ten organizations are the limit; the eleventh is refused with a sentence that says so.
   const headers = await bearer(request, account.email);

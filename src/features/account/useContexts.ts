@@ -11,8 +11,9 @@ export type WorkContext = Exclude<AnyContext, { type: 'STAFF' }>;
 /** The person's place in one organization. Its permissions only decide what we offer; the API checks every request. */
 export type Membership = Extract<WorkContext, { type: 'ORGANIZATION' }>;
 
-export function useContexts() {
+export function useContexts(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['contexts'],
     queryFn: () => call(api.GET('/api/v1/me/contexts')).then((answer) => answer.data),
     select: (contexts) => contexts.filter((context): context is WorkContext => context.type !== 'STAFF'),

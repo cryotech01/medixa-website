@@ -252,3 +252,19 @@ The panel has its own picture, `loginPicture` in `src/content/media.ts`: a CT ro
 `public/images/login-ct-room-*` in two widths and two formats. A new one must be 4:3, at least 1448 px wide, with the machine
 in the middle and nothing important at the top (logo) or the bottom (heading). The rules of §8 apply: no people, no maker's
 logo, no readable screen.
+
+## 10. Addendum (2026-12-28): a workspace for each role
+
+Owner request: the app "looks only like form filling", everything is mixed, and engineers, hospitals and their staff need
+separate screens. Brand, colours and cards stay as they are.
+
+| Part | Detail |
+|---|---|
+| Workspaces | Personal account: Home, Account, Security. Engineer or technician: Overview, Profile, Verification. Organization: Overview, Equipment, Team, Organization (details and verification as tabs). A menu never mixes two of them |
+| Menu | From 1024 px beside the page, below that one row under the header. A red line marks the current part |
+| Switcher | On top of the menu, only for people with more than one workspace. Opens in place; Escape closes it |
+| Bell | In the header everywhere, with the unread count. Opening it does not leave the workspace |
+| Overview | Starts with what is left to do, then cards to the parts with their real state. Admins see the set-up steps; staff members do not |
+| Forms | Open when asked for ("Invite a colleague"), not on arrival |
+
+This replaces "App navigation (W3)" and "App home" of §9.2.

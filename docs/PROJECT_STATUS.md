@@ -53,6 +53,25 @@ refuses one that staff took out of the catalogue since; jobs in the history get 
 | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 | Not done | manual screen-reader pass; a filled service history against the real backend (needs jobs, W6); a catalogue brand against the real backend (none are seeded) |
 
+### W5 — Workspaces, and invitations answered in the app (2026-12-28)
+
+Owner request. **Needs the backend branch `feat/in-app-invitations` (ADR-084), which must be merged and deployed first.**
+
+**Built:** a workspace with its own menu and overview for the personal account, the engineer or technician, and each
+organization (UI brief §10); "Accept and join" on the home page; "Valid for" (1, 3, 7, 14 or 30 days) when inviting; a bell with
+the unread count; notices for the invited person and for the admin when it is answered, which lead to the right page.
+
+**Found and fixed while testing:** the switcher was outside the page's landmarks and, open on a phone, covered the menu.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `tsc --noEmit`, `format:check`, `npm test` | clean, **83 passed** |
+| `npx playwright test`, all files on three screens, run in parts | **540 passed**, 9 skipped by design; first run of the changed areas: 9 failed (the two faults above, and outdated tests), then all passed |
+| `npm run test:live` with `LIVE_API_PORT=4010` | 26 passed, 2 failed (the engineer journey: an extra `?as=professional` in the address). After the fix it was run again with the roles journey: 4 passed; the other journeys were not repeated |
+| `npm run lhci` | every assertion passed; performance at least 0.96, LCP at most 2.2 s, CLS 0 |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass; delivery of a real invitation email |
+
 ### W5 — Clearer invitations (2026-12-28)
 
 An invitation with a typing mistake in the address looked as if it had been sent to the right person. The message after sending

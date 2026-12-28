@@ -30,8 +30,9 @@ export const machinePath = (orgId: string, equipmentId: string) =>
 export const machineName = ({ brand, brandOther, model }: MachineRow) =>
   [brand?.name ?? brandOther, model].filter(Boolean).join(' ');
 
-export function useRegister(orgId: string, status: MachineRow['status'], categoryId: string) {
+export function useRegister(orgId: string, status: MachineRow['status'], categoryId: string, enabled = true) {
   return useInfiniteQuery({
+    enabled,
     queryKey: [...register(orgId), status, categoryId],
     queryFn: ({ pageParam }) =>
       call(

@@ -1,8 +1,9 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { UserPlus } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { ListState } from '@/components/app/ListState';
@@ -12,6 +13,7 @@ import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup } from '@/components/ui/RadioGroup';
+import { Select } from '@/components/ui/Select';
 import { roleName } from '@/features/account/useContexts';
 import { call } from '@/lib/api/client';
 import { ApiError, errorMessage } from '@/lib/api/errors';
@@ -29,7 +31,12 @@ const schema = z.object({
   email,
   role: z.enum(['ORG_ADMIN', 'ORG_STAFF']),
   designation: z.string().trim().max(80, 'Use at most 80 characters'),
+  validForDays: z.coerce.number<string>(),
 });
+
+const DAY = 24 * 60 * 60 * 1000;
+/** The API allows 1 to 30 days. */
+const validity = [1, 3, 7, 14, 30];
 
 /** What the two refusals mean here; their general sentences would send people the wrong way. */
 const refusals: Record<string, string> = {
@@ -39,27 +46,77 @@ const refusals: Record<string, string> = {
 };
 
 export function InvitationsPanel({ orgId }: { orgId: string }) {
+  const [isInviting, setIsInviting] = useState(false);
+  const [sentTo, setSentTo] = useState<string>();
+  // The form that was used is gone: the focus moves to the message.
+  const message = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (sentTo) message.current?.focus();
+  }, [sentTo]);
   return (
-    <Panel title="Invitations" lead="We email a link. Only the person with that email address can use it.">
-      <InviteForm orgId={orgId} />
+    <Panel title="Invitations" lead="Only the person with the invited email address can accept.">
+      {isInviting ? (
+        <InviteForm
+          orgId={orgId}
+          onCancel={() => setIsInviting(false)}
+          onSent={(address) => {
+            setIsInviting(false);
+            setSentTo(address);
+          }}
+        />
+      ) : (
+        <div className="space-y-5 px-5 py-5 sm:px-6">
+          {sentTo ? (
+            <div ref={message} tabIndex={-1} className="outline-none">
+              <Notice kind="success">
+                <p>
+                  The invitation is on its way to <strong className="break-all">{sentTo}</strong>.
+                </p>
+                <p>
+                  Is the address right? If not, cancel the invitation below and send a new one. If the email does not
+                  arrive in a few minutes, look in the spam folder too. With an account, they also find it on their home
+                  page.
+                </p>
+              </Notice>
+            </div>
+          ) : null}
+          <Button
+            onClick={() => {
+              setSentTo(undefined);
+              setIsInviting(true);
+            }}
+          >
+            <UserPlus aria-hidden="true" size={20} weight="bold" />
+            Invite a colleague
+          </Button>
+        </div>
+      )}
       <SentList orgId={orgId} />
     </Panel>
   );
 }
 
-function InviteForm({ orgId }: { orgId: string }) {
+function InviteForm({
+  orgId,
+  onSent,
+  onCancel,
+}: {
+  orgId: string;
+  onSent: (address: string) => void;
+  onCancel: () => void;
+}) {
   const show = useShowChanges(orgId);
   const session = useSession();
   const [problem, setProblem] = useState<string>();
-  const [sentTo, setSentTo] = useState<string>();
-  const { register, handleSubmit, setError, reset, formState } = useForm({
+  const [openedAt] = useState(() => Date.now());
+  const { register, handleSubmit, setError, setFocus, formState } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', role: 'ORG_STAFF' as const, designation: '' },
+    defaultValues: { email: '', role: 'ORG_STAFF' as const, designation: '', validForDays: '7' },
   });
+  useEffect(() => setFocus('email'), [setFocus]);
   const { errors } = formState;
   const submit = handleSubmit(async ({ designation, ...values }) => {
     setProblem(undefined);
-    setSentTo(undefined);
     // The API refuses it too, but cannot say that it is their own.
     if (session.status === 'signedIn' && values.email.toLowerCase() === session.user.email) {
       const message = 'This is your own email address. You are already a member of this organization.';
@@ -72,13 +129,18 @@ function InviteForm({ orgId }: { orgId: string }) {
           body: { ...values, ...(designation ? { designation } : {}) },
         }),
       );
-      reset();
-      setSentTo(values.email);
       void show.team();
+      onSent(values.email);
     } catch (error) {
       const refusal = error instanceof ApiError ? refusals[error.code] : undefined;
       setProblem(
-        refusal ?? showApiErrors(error, setError, { email: 'email', role: 'role', designation: 'designation' }),
+        refusal ??
+          showApiErrors(error, setError, {
+            email: 'email',
+            role: 'role',
+            designation: 'designation',
+            validForDays: 'validForDays',
+          }),
       );
     }
   });
@@ -100,21 +162,24 @@ function InviteForm({ orgId }: { orgId: string }) {
         error={errors.designation?.message}
         {...register('designation')}
       />
+      <Select
+        label="Valid for"
+        options={validity.map((days) => ({
+          value: String(days),
+          label: `${days} ${days === 1 ? 'day' : 'days'}, until ${formatDate(new Date(openedAt + days * DAY).toISOString())}`,
+        }))}
+        error={errors.validForDays?.message}
+        {...register('validForDays')}
+      />
       {problem ? <Notice kind="error">{problem}</Notice> : null}
-      {sentTo ? (
-        <Notice kind="success">
-          <p>
-            The invitation is on its way to <strong className="break-all">{sentTo}</strong>.
-          </p>
-          <p>
-            Is the address right? If not, cancel the invitation below and send a new one. If the email does not arrive
-            in a few minutes, look in the spam folder too.
-          </p>
-        </Notice>
-      ) : null}
-      <Button type="submit" pending={formState.isSubmitting} pendingLabel="Sending…">
-        Send the invitation
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" pending={formState.isSubmitting} pendingLabel="Sending…">
+          Send the invitation
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
+          Close
+        </Button>
+      </div>
     </form>
   );
 }
