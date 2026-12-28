@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
-import { createConfirmedAccount, emailedLink, signIn } from './journeys';
+import { API, bearer, createConfirmedAccount, emailedLink, signIn } from './journeys';
 
 /** Organizations, team and verification request (slice W5) against the real backend. The review is the admin app's. */
 test('an admin creates a centre, asks for verification, and works with a colleague in the team', async ({
@@ -49,6 +49,16 @@ test('an admin creates a centre, asks for verification, and works with a colleag
   await expect(page.getByText('PMC-1234')).toBeVisible();
 
   await page.getByRole('link', { name: 'Team' }).click();
+  // The own address is refused on the page, and by the API for anyone who gets around the page.
+  await page.getByLabel('Email address').fill(admin.email);
+  await page.getByRole('button', { name: 'Send the invitation' }).click();
+  await expect(page.getByLabel('Email address')).toHaveAccessibleDescription(/your own email address/);
+  const orgId = new URL(page.url()).searchParams.get('org');
+  const own = await request.post(`${API}/organizations/${orgId}/invitations`, {
+    headers: await bearer(request, admin.email),
+    data: { email: admin.email.toUpperCase(), role: 'ORG_STAFF' },
+  });
+  expect(own.status()).toBe(409);
   await page.getByLabel('Email address').fill(colleague.email);
   await page.getByRole('button', { name: 'Send the invitation' }).click();
   await expect(page.getByText(`on its way to ${colleague.email}`)).toBeVisible();

@@ -378,6 +378,19 @@ test.describe('team', () => {
     await expect(page.getByText('You do not belong to a hospital or centre')).toBeVisible();
   });
 
+  test('the own address is not invited, however it is typed', async ({ page }) => {
+    const requests = await prepare(page);
+    await open(page, '/team');
+    const panel = page.getByRole('region', { name: 'Invitations' });
+    await panel.getByLabel('Email address').fill('Asha@Example.com');
+    await panel.getByRole('button', { name: 'Send the invitation' }).click();
+    await expect(panel.getByLabel('Email address')).toHaveAccessibleDescription(/your own email address/);
+    await expect(panel.getByText('on its way')).toHaveCount(0);
+    expect(
+      requests.some((request) => request.method() === 'POST' && request.url().endsWith(`${ORG}/invitations`)),
+    ).toBe(false);
+  });
+
   test('an invitation is sent, refused when there already is one, and cancelled', async ({ page }) => {
     const requests = await prepare(page, {
       [`GET ${at}/invitations`]: [{ data: [] }, { data: [sent] }, { data: [] }],

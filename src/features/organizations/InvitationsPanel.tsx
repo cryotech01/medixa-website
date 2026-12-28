@@ -20,6 +20,7 @@ import { showApiErrors } from '@/lib/forms/api-errors';
 import { email } from '@/lib/forms/fields';
 import { z } from '@/lib/forms/zod';
 import { api } from '@/lib/session/session';
+import { useSession } from '@/lib/session/useSession';
 
 import { useSentInvitations, useShowChanges } from './queries';
 import { roleOptions } from './roles';
@@ -48,6 +49,7 @@ export function InvitationsPanel({ orgId }: { orgId: string }) {
 
 function InviteForm({ orgId }: { orgId: string }) {
   const show = useShowChanges(orgId);
+  const session = useSession();
   const [problem, setProblem] = useState<string>();
   const [sentTo, setSentTo] = useState<string>();
   const { register, handleSubmit, setError, reset, formState } = useForm({
@@ -58,6 +60,11 @@ function InviteForm({ orgId }: { orgId: string }) {
   const submit = handleSubmit(async ({ designation, ...values }) => {
     setProblem(undefined);
     setSentTo(undefined);
+    // The API refuses it too, but cannot say that it is their own.
+    if (session.status === 'signedIn' && values.email.toLowerCase() === session.user.email) {
+      const message = 'This is your own email address. You are already a member of this organization.';
+      return setError('email', { message }, { shouldFocus: true });
+    }
     try {
       await call(
         api.POST('/api/v1/organizations/{orgId}/invitations', {
@@ -94,7 +101,17 @@ function InviteForm({ orgId }: { orgId: string }) {
         {...register('designation')}
       />
       {problem ? <Notice kind="error">{problem}</Notice> : null}
-      {sentTo ? <Notice kind="success">The invitation is on its way to {sentTo}.</Notice> : null}
+      {sentTo ? (
+        <Notice kind="success">
+          <p>
+            The invitation is on its way to <strong className="break-all">{sentTo}</strong>.
+          </p>
+          <p>
+            Is the address right? If not, cancel the invitation below and send a new one. If the email does not arrive
+            in a few minutes, look in the spam folder too.
+          </p>
+        </Notice>
+      ) : null}
       <Button type="submit" pending={formState.isSubmitting} pendingLabel="Sending…">
         Send the invitation
       </Button>

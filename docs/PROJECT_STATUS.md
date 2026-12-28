@@ -53,6 +53,18 @@ refuses one that staff took out of the catalogue since; jobs in the history get 
 | `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 | Not done | manual screen-reader pass; a filled service history against the real backend (needs jobs, W6); a catalogue brand against the real backend (none are seeded) |
 
+### W5 — Clearer invitations (2026-12-28)
+
+An invitation with a typing mistake in the address looked as if it had been sent to the right person. The message after sending
+now shows the address in bold, asks whether it is right and says what to do. The own address is refused on the page with its
+reason; the API already refused it.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `tsc --noEmit`, `npm test` | clean, **83 passed** |
+| `npx playwright test organization` (three screens) | **66 passed** |
+| `npm run test:live -- organization` (port 4010) | **2 passed**; the other suites were not repeated, as only this form changed |
+
 ## W5, part 1 — Organizations (2026-12-28)
 
 **Built:** `/app/organization/new` (create, with a warning about a possible double), and with `?org=` in the address
