@@ -4,15 +4,14 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { ListState } from '@/components/app/ListState';
-import { PageBand } from '@/components/app/PageBand';
-import { Tabs } from '@/components/app/Tabs';
 import { Notice } from '@/components/ui/Notice';
-import { useContexts } from '@/features/account/useContexts';
+import { useContexts, type Membership } from '@/features/account/useContexts';
 
-import type { Membership } from './queries';
+import { ListState } from './ListState';
+import { PageBand } from './PageBand';
+import { Tabs } from './Tabs';
 
-/** The frame of an organization's pages. The organization comes from the address (`?org=`; design §2, C12). */
+/** The frame of an organization's pages, its equipment included. The organization comes from the address (`?org=`; design §2, C12). */
 export function OrganizationLayout({
   title,
   lead,
@@ -50,6 +49,7 @@ export function OrganizationLayout({
     const tabs = [
       { href: '/app/organization', label: 'Details' },
       { href: '/app/organization/team', label: 'Team' },
+      { href: '/app/equipment', label: 'Equipment' },
       ...(membership.permissions.includes('org.verification.submit')
         ? [{ href: '/app/organization/verification', label: 'Verification' }]
         : []),

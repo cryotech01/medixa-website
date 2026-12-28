@@ -10,6 +10,7 @@ import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { organizationKind } from '@/features/account/useContexts';
+import { ApiError } from '@/lib/api/errors';
 import { showApiErrors } from '@/lib/forms/api-errors';
 import { z } from '@/lib/forms/zod';
 
@@ -68,11 +69,14 @@ const kinds = Object.entries(organizationKind).map(([value, label]) => ({ value,
 export function OrganizationForm({
   organization,
   saveLabel,
+  refusals = {},
   onSave,
   onCancel,
 }: {
   organization?: Organization;
   saveLabel: string;
+  /** Sentences for error codes whose general sentence would not help here. */
+  refusals?: Record<string, string>;
   onSave: (details: OrganizationDetails) => Promise<void>;
   onCancel?: () => void;
 }) {
@@ -103,7 +107,8 @@ export function OrganizationForm({
     try {
       await onSave(toDetails(values));
     } catch (error) {
-      setProblem(showApiErrors(error, setError, fieldNames));
+      const refusal = error instanceof ApiError ? refusals[error.code] : undefined;
+      setProblem(refusal ?? showApiErrors(error, setError, fieldNames));
     }
   });
 

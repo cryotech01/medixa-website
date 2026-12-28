@@ -45,6 +45,11 @@ export function NewOrganization() {
           >
             <OrganizationForm
               saveLabel="Create the organization"
+              // The only thing the API refuses this way when creating one (ORGANIZATION_RULES.maxMembershipsPerUser).
+              refusals={{
+                INVALID_STATE_TRANSITION:
+                  'You can belong to at most 10 organizations. Leave one before you add another.',
+              }}
               onSave={async (body) => {
                 const { data } = await call(api.POST('/api/v1/organizations', { body }));
                 void client.invalidateQueries({ queryKey: ['contexts'] });

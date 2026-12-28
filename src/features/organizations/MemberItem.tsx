@@ -3,11 +3,11 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
+import { ReasonForm } from '@/components/app/ReasonForm';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { RadioGroup } from '@/components/ui/RadioGroup';
-import { TextArea } from '@/components/ui/TextArea';
 import { roleName } from '@/features/account/useContexts';
 import { call } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
@@ -19,8 +19,6 @@ import { roleOptions } from './roles';
 
 type Action = 'edit' | 'suspend' | 'remove';
 type Change = Partial<{ role: Role; designation: string; status: 'ACTIVE' | 'SUSPENDED'; reason: string }>;
-
-const REASON_MIN_LENGTH = 5;
 
 /** One member, with what an admin can do. People change only their own designation: the API refuses the rest. */
 export function MemberItem({
@@ -36,6 +34,8 @@ export function MemberItem({
 }) {
   const show = useShowChanges(orgId);
   const [open, setOpen] = useState<Action>();
+  // As it was when the form opened: the API refuses the change when someone else made one since.
+  const [version, setVersion] = useState(member.version);
   const path = { orgId, memberId: member.id };
 
   const finish = async (message: string) => {
@@ -49,7 +49,7 @@ export function MemberItem({
       call(
         api.PATCH('/api/v1/organizations/{orgId}/members/{memberId}', {
           params: { path },
-          body: { ...change, version: member.version },
+          body: { ...change, version: open ? version : member.version },
         }),
       ),
     onSuccess: (_, { message }) => finish(message),
@@ -69,6 +69,7 @@ export function MemberItem({
       onClick={() => {
         update.reset();
         remove.reset();
+        setVersion(member.version);
         setOpen(open === action ? undefined : action);
       }}
       className="text-link min-h-11"
@@ -179,50 +180,6 @@ function EditForm({ member, pending, onSave }: { member: Member; pending: boolea
       />
       <Button type="submit" pending={pending} pendingLabel="Saving…">
         Save
-      </Button>
-    </form>
-  );
-}
-
-/** The API asks for a reason, and keeps it. */
-function ReasonForm({
-  explanation,
-  label,
-  pending,
-  onSend,
-}: {
-  explanation: string;
-  label: string;
-  pending: boolean;
-  onSend: (reason: string) => void;
-}) {
-  const [reason, setReason] = useState('');
-  const [problem, setProblem] = useState<string>();
-  return (
-    <form
-      method="post"
-      className="space-y-5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (pending) return;
-        const text = reason.trim();
-        if (text.length < REASON_MIN_LENGTH) return setProblem('Write a short reason');
-        setProblem(undefined);
-        onSend(text);
-      }}
-    >
-      <p>{explanation}</p>
-      <TextArea
-        label="Reason"
-        hint="Kept for our records."
-        rows={2}
-        maxLength={500}
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        error={problem}
-      />
-      <Button type="submit" variant="danger" pending={pending} pendingLabel="One moment…">
-        {label}
       </Button>
     </form>
   );

@@ -6,7 +6,7 @@ Last updated: 2026-12-28
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W5 — Organizations and equipment**: part 1 (organizations) **built** on `feat/w5-organizations` (2026-12-28), not merged yet; part 2 (equipment) not started |
+| Current slice | **W5 — Organizations and equipment**: both parts **built** on `feat/w5-organizations` (2026-12-28), not merged yet |
 | Next slice | W6 — Jobs, requester side (design §14) |
 | Done before | **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
@@ -22,6 +22,37 @@ without it profile photos do not show), and `CAPTCHA_PROVIDER=turnstile` with th
 server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
 
+## W5, part 2 — Equipment (2026-12-28)
+
+**Built:** with `?org=` in the address, `/app/equipment` (the register, by state and kind of machine), `/app/equipment/new` and
+`/app/equipment/machine?id=` (details, edit, up to five photos, take out of use with a reason, service history). A tab beside
+the organization's other pages. No new dependency.
+
+**Also:** a person who already belongs to 10 organizations is told so when they add another one; a live test covers one person
+who is an engineer and the admin of several organizations.
+
+**Found and fixed (part 1, and the professional profile of W4):** coming back to the browser tab reads the data again, and an
+open form then sent the new `version`, so its save overwrote a change made by someone else meanwhile. Forms now keep the
+version they were opened with, and the API refuses such a save. An organization test forces the case.
+
+**Decided while building:** a changed machine is sent without its kind and brand when these did not change, because the API
+refuses one that staff took out of the catalogue since; jobs in the history get links with W6.
+
+**Needs data:** the kinds of machine come from `npm run db:seed-catalog` in the backend. Until staff add brands, the brand is a text box.
+
+**Recorded run (2026-12-28, Windows 11):**
+
+| Check | Result |
+|---|---|
+| `format:check`, `eslint src tests`, `tsc --noEmit` | clean |
+| `npm test` | 8 files, **83 passed** |
+| `npm run build` | succeeded, 36 pages with CSP |
+| `npx playwright test`, all files on three screens, run in parts | **522 passed**, 9 skipped by design, 0 failed |
+| `npm run test:live` with `LIVE_API_PORT=4010` and a build for that port (4000 was in use) | 27 passed, 1 failed: the new equipment test used the list on the page before. After the test was corrected it passed 3 times in each browser |
+| `npm run lhci` (4 public pages × 3) | every assertion passed; performance 0.99–1.00, LCP 0.91–2.12 s, TBT 35–68 ms, CLS 0 |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass; a filled service history against the real backend (needs jobs, W6); a catalogue brand against the real backend (none are seeded) |
+
 ## W5, part 1 — Organizations (2026-12-28)
 
 **Built:** `/app/organization/new` (create, with a warning about a possible double), and with `?org=` in the address
@@ -32,8 +63,6 @@ the chosen organization, or offers to add one. No new dependency.
 **Decided while building:** the pages hang under the home page, as in W4; what a member is offered follows the
 `permissions` of `GET /me/contexts`, and the API checks every request again; `Tabs` and `StatusLabel` are now shared with the
 professional pages.
-
-**Not here yet:** the equipment register, photos and service history (part 2).
 
 **Recorded run (2026-12-28, Windows 11):**
 

@@ -2,19 +2,20 @@
 
 import { useState } from 'react';
 
+import { Facts } from '@/components/app/Facts';
 import { ListState } from '@/components/app/ListState';
+import { OrganizationLayout } from '@/components/app/OrganizationLayout';
 import { Panel } from '@/components/app/Panel';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
-import { cityName, organizationKind } from '@/features/account/useContexts';
+import { cityName, organizationKind, type Membership } from '@/features/account/useContexts';
 import { call } from '@/lib/api/client';
 import { api } from '@/lib/session/session';
 
 import { LogoForm } from './LogoForm';
 import { OrganizationForm } from './OrganizationForm';
-import { OrganizationLayout } from './OrganizationLayout';
 import { OrganizationStatus } from './OrganizationStatus';
-import { useOrganization, useShowChanges, type Membership, type Organization } from './queries';
+import { useOrganization, useShowChanges, type Organization } from './queries';
 
 export function OrganizationPage() {
   return (
@@ -27,7 +28,8 @@ export function OrganizationPage() {
 function Loaded({ membership }: { membership: Membership }) {
   const { data: organization, error, refetch } = useOrganization(membership.organization.id);
   const show = useShowChanges(membership.organization.id);
-  const [editing, setEditing] = useState(false);
+  // As it was when editing began: its version makes the API refuse the save when someone else changed it since.
+  const [editing, setEditing] = useState<Organization>();
   const [saved, setSaved] = useState(false);
   const mayEdit = membership.permissions.includes('org.update');
   if (!organization) {
@@ -45,18 +47,18 @@ function Loaded({ membership }: { membership: Membership }) {
         ) : null}
         <Panel title="Edit the details">
           <OrganizationForm
-            organization={organization}
+            organization={editing}
             saveLabel="Save"
-            onCancel={() => setEditing(false)}
+            onCancel={() => setEditing(undefined)}
             onSave={async (details) => {
               const { data } = await call(
                 api.PATCH('/api/v1/organizations/{orgId}', {
                   params: { path: { orgId: organization.id } },
-                  body: { ...details, version: organization.version },
+                  body: { ...details, version: editing.version },
                 }),
               );
               show.organization(data);
-              setEditing(false);
+              setEditing(undefined);
               setSaved(true);
             }}
           />
@@ -76,7 +78,7 @@ function Loaded({ membership }: { membership: Membership }) {
                 variant="secondary"
                 onClick={() => {
                   setSaved(false);
-                  setEditing(true);
+                  setEditing(organization);
                 }}
               >
                 Edit the details
@@ -107,21 +109,13 @@ function Details({ organization }: { organization: Organization }) {
     ['Registration number', registrationDetails.registrationNumber],
   ] as const;
   return (
-    <dl className="divide-y divide-divider">
-      {facts.map(([name, value]) => (
-        <div key={name} className="px-5 py-3 sm:px-6">
-          <dt className="text-sm text-muted">{name}</dt>
-          <dd className={value ? 'whitespace-pre-line break-words font-medium' : 'text-muted'}>
-            {value || 'Not filled in'}
-          </dd>
-        </div>
-      ))}
+    <Facts facts={facts}>
       <div className="px-5 py-3 sm:px-6">
         <dt className="text-sm text-muted">Verification</dt>
         <dd>
           <OrganizationStatus status={organization.verificationStatus} />
         </dd>
       </div>
-    </dl>
+    </Facts>
   );
 }

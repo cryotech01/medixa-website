@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { ListState } from '@/components/app/ListState';
+import { OrganizationLayout } from '@/components/app/OrganizationLayout';
 import { Panel } from '@/components/app/Panel';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
@@ -14,7 +15,6 @@ import { errorMessage } from '@/lib/api/errors';
 import { formatDate } from '@/lib/format/dates';
 import { api } from '@/lib/session/session';
 
-import { OrganizationLayout } from './OrganizationLayout';
 import { OrganizationStatus } from './OrganizationStatus';
 import { useOrganization, useShowChanges, useVerification, type Verification } from './queries';
 

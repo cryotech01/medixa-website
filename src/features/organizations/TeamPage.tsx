@@ -5,17 +5,18 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { ListState } from '@/components/app/ListState';
+import { OrganizationLayout } from '@/components/app/OrganizationLayout';
 import { Panel } from '@/components/app/Panel';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { Notice } from '@/components/ui/Notice';
+import type { Membership } from '@/features/account/useContexts';
 import { call } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
 import { api } from '@/lib/session/session';
 
 import { InvitationsPanel } from './InvitationsPanel';
 import { MemberItem } from './MemberItem';
-import { OrganizationLayout } from './OrganizationLayout';
-import { useMembers, type Membership } from './queries';
+import { useMembers } from './queries';
 
 export function TeamPage() {
   return (

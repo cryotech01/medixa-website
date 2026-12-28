@@ -184,6 +184,19 @@ test.describe('create', () => {
     await expect(page.getByRole('button', { name: 'Ask to be verified' })).toBeVisible();
   });
 
+  test('an eleventh organization is refused with the limit', async ({ page }) => {
+    await prepare(page, { 'POST /organizations': { status: 409, error: 'INVALID_STATE_TRANSITION' } });
+    await page.goto('/app/organization/new');
+    await page.getByRole('radio', { name: 'Hospital' }).check();
+    await page.getByLabel('Name', { exact: true }).fill('Eleventh Hospital');
+    await page.getByLabel('Building and street').fill('1, Station Road');
+    await page.getByLabel('Area').fill('Shivajinagar');
+    await page.getByRole('radio', { name: 'Pune' }).check();
+    await page.getByLabel('PIN code').fill('411005');
+    await page.getByRole('button', { name: 'Create the organization' }).click();
+    await expect(page.getByRole('main').getByRole('alert')).toContainText('at most 10 organizations');
+  });
+
   test('needs a confirmed email address', async ({ page }) => {
     await prepare(page, { 'GET /me': { data: { ...user, emailVerified: false } } });
     await page.goto('/app/organization/new');
@@ -222,6 +235,27 @@ test.describe('details', () => {
     await page.getByRole('button', { name: 'Edit the details' }).click();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('main').getByRole('alert')).toContainText('Something changed in the meantime');
+  });
+
+  test('a change that arrives while the form is open does not make the save overwrite it', async ({ page }) => {
+    await page.clock.install();
+    const requests = await prepare(page, {
+      [`GET ${at}`]: [
+        { data: organization },
+        { data: { ...organization, name: 'Changed by a colleague', version: 5 } },
+      ],
+      [`PATCH ${at}`]: { status: 409, error: 'CONFLICT' },
+    });
+    await open(page);
+    await page.getByRole('button', { name: 'Edit the details' }).click();
+    // Coming back to the tab later reads the organization again, now with a new version.
+    await page.clock.fastForward(40_000);
+    await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+    const reads = () => requests.filter((request) => request.method() === 'GET' && request.url().endsWith(ORG)).length;
+    await expect.poll(reads).toBe(2);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('main').getByRole('alert')).toContainText('Something changed in the meantime');
+    expect(requests.find((request) => request.method() === 'PATCH')?.postDataJSON()).toMatchObject({ version: 4 });
   });
 
   test('the logo: a wrong file is refused here, a picture is uploaded', async ({ page }) => {

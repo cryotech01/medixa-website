@@ -5,10 +5,9 @@ import { useSearchParams } from 'next/navigation';
 
 import { Panel } from '@/components/app/Panel';
 import { buttonClass } from '@/components/ui/Button';
-import { useContexts } from '@/features/account/useContexts';
+import { useContexts, type Membership } from '@/features/account/useContexts';
 
 import { OrganizationStatus } from './OrganizationStatus';
-import type { Membership } from './queries';
 
 /** On the home page: the chosen organization (`?org=`), or, under the personal account, the offer to add one. */
 export function OrganizationPanel() {
@@ -34,6 +33,9 @@ export function OrganizationPanel() {
             </Link>
             <Link href={`/app/organization/team?org=${id}`} className={buttonClass('secondary')}>
               Team
+            </Link>
+            <Link href={`/app/equipment?org=${id}`} className={buttonClass('secondary')}>
+              Equipment
             </Link>
           </div>
         </div>

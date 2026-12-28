@@ -8,6 +8,9 @@ type AnyContext = paths['/api/v1/me/contexts']['get']['responses'][200]['content
 /** Where a person can work on the website. Team contexts belong to the admin app. */
 export type WorkContext = Exclude<AnyContext, { type: 'STAFF' }>;
 
+/** The person's place in one organization. Its permissions only decide what we offer; the API checks every request. */
+export type Membership = Extract<WorkContext, { type: 'ORGANIZATION' }>;
+
 export function useContexts() {
   return useQuery({
     queryKey: ['contexts'],

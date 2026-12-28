@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { WorkContext } from '@/features/account/useContexts';
 import { call } from '@/lib/api/client';
 import type { paths } from '@/lib/api/schema';
 import { api } from '@/lib/session/session';
@@ -11,8 +10,6 @@ type Data<P extends keyof paths> = paths[P] extends {
   ? D
   : never;
 
-/** The person's place in one organization. Its permissions only decide what we offer; the API checks every request. */
-export type Membership = Extract<WorkContext, { type: 'ORGANIZATION' }>;
 export type Organization = Data<'/api/v1/organizations/{orgId}'>;
 export type Member = Data<'/api/v1/organizations/{orgId}/members'>[number];
 export type SentInvitation = Data<'/api/v1/organizations/{orgId}/invitations'>[number];

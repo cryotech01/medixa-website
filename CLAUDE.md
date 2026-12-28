@@ -10,8 +10,8 @@ Slice **W0 (foundation)** done and merged into `main` 2026-12-22. Slice **W1 (pu
 `feat/w1-public-site`: copy waits for the owner's review (Q8), photos are placeholders (Q3). Design:
 `docs/01-frontend-design.md`. Slice **W2 (sign-in)** merged 2026-12-25. Slice **W3 (account
 and contexts)** merged 2026-12-25. Slice **W4 (professional profile and verification)** merged.
-Slice **W5 (organizations and equipment)**: part 1, organizations, built on `feat/w5-organizations` 2026-12-28; part 2,
-equipment, is next. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
+Slice **W5 (organizations and equipment)**: both parts built on `feat/w5-organizations`
+2026-12-28. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
 test runs: `docs/PROJECT_STATUS.md`.
 
 ## Non-negotiable rules
