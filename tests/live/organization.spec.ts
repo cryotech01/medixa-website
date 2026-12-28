@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
+import { dayAfter, formatDate } from '../../src/lib/format/dates';
+
 import { API, bearer, createConfirmedAccount, signIn } from './journeys';
 
 /** Organizations, team and verification request (slice W5) against the real backend. The review is the admin app's. */
@@ -61,9 +63,12 @@ test('an admin creates a centre, asks for verification, and works with a colleag
   });
   expect(own.status()).toBe(409);
   await page.getByLabel('Email address').fill(colleague.email);
-  await page.getByLabel('Valid for').selectOption('14');
+  await page.getByLabel('Valid for').selectOption('Choose a date…');
+  const until = dayAfter(Date.now(), 10);
+  await page.getByLabel('Valid until').fill(until);
   await page.getByRole('button', { name: 'Send the invitation' }).click();
   await expect(page.getByText(`on its way to ${colleague.email}`)).toBeVisible();
+  await expect(page.getByText(`valid until ${formatDate(until)}`)).toBeVisible();
   await page.getByRole('button', { name: 'Invite a colleague' }).click();
   await page.getByLabel('Email address').fill(colleague.email);
   await page.getByRole('button', { name: 'Send the invitation' }).click();

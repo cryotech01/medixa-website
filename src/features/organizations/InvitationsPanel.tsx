@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { UserPlus } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { ListState } from '@/components/app/ListState';
 import { Panel } from '@/components/app/Panel';
@@ -17,7 +17,7 @@ import { Select } from '@/components/ui/Select';
 import { roleName } from '@/features/account/useContexts';
 import { call } from '@/lib/api/client';
 import { ApiError, errorMessage } from '@/lib/api/errors';
-import { formatDate } from '@/lib/format/dates';
+import { dayAfter, daysUntil, formatDate } from '@/lib/format/dates';
 import { showApiErrors } from '@/lib/forms/api-errors';
 import { email } from '@/lib/forms/fields';
 import { z } from '@/lib/forms/zod';
@@ -27,16 +27,30 @@ import { useSession } from '@/lib/session/useSession';
 import { useSentInvitations, useShowChanges } from './queries';
 import { roleOptions } from './roles';
 
-const schema = z.object({
-  email,
-  role: z.enum(['ORG_ADMIN', 'ORG_STAFF']),
-  designation: z.string().trim().max(80, 'Use at most 80 characters'),
-  validForDays: z.coerce.number<string>(),
-});
-
-const DAY = 24 * 60 * 60 * 1000;
 /** The API allows 1 to 30 days. */
-const validity = [1, 3, 7, 14, 30];
+const MAX_DAYS = 30;
+const validity = [1, 3, 7, 14, MAX_DAYS];
+const OWN_DATE = 'date';
+
+const schema = z
+  .object({
+    email,
+    role: z.enum(['ORG_ADMIN', 'ORG_STAFF']),
+    designation: z.string().trim().max(80, 'Use at most 80 characters'),
+    /** A number of days, or OWN_DATE. */
+    validForDays: z.string(),
+    validUntil: z.string(),
+  })
+  .transform(({ validForDays, validUntil, ...values }, context) => {
+    const isOwnDate = validForDays === OWN_DATE;
+    const now = Date.now();
+    const days = isOwnDate ? daysUntil(validUntil, now) : Number(validForDays);
+    if (!(days >= 1 && days <= MAX_DAYS)) {
+      const [first, last] = [dayAfter(now, 1), dayAfter(now, MAX_DAYS)].map(formatDate);
+      context.addIssue({ code: 'custom', path: ['validUntil'], message: `Choose a date from ${first} to ${last}` });
+    }
+    return { ...values, validForDays: days };
+  });
 
 /** What the two refusals mean here; their general sentences would send people the wrong way. */
 const refusals: Record<string, string> = {
@@ -109,10 +123,11 @@ function InviteForm({
   const session = useSession();
   const [problem, setProblem] = useState<string>();
   const [openedAt] = useState(() => Date.now());
-  const { register, handleSubmit, setError, setFocus, formState } = useForm({
+  const { register, handleSubmit, setError, setFocus, control, formState } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', role: 'ORG_STAFF' as const, designation: '', validForDays: '7' },
+    defaultValues: { email: '', role: 'ORG_STAFF' as const, designation: '', validForDays: '7', validUntil: '' },
   });
+  const isOwnDate = useWatch({ control, name: 'validForDays' }) === OWN_DATE;
   useEffect(() => setFocus('email'), [setFocus]);
   const { errors } = formState;
   const submit = handleSubmit(async ({ designation, ...values }) => {
@@ -139,7 +154,7 @@ function InviteForm({
             email: 'email',
             role: 'role',
             designation: 'designation',
-            validForDays: 'validForDays',
+            validForDays: isOwnDate ? 'validUntil' : 'validForDays',
           }),
       );
     }
@@ -164,13 +179,27 @@ function InviteForm({
       />
       <Select
         label="Valid for"
-        options={validity.map((days) => ({
-          value: String(days),
-          label: `${days} ${days === 1 ? 'day' : 'days'}, until ${formatDate(new Date(openedAt + days * DAY).toISOString())}`,
-        }))}
+        options={[
+          ...validity.map((days) => ({
+            value: String(days),
+            label: `${days} ${days === 1 ? 'day' : 'days'}, until ${formatDate(dayAfter(openedAt, days))}`,
+          })),
+          { value: OWN_DATE, label: 'Choose a date…' },
+        ]}
         error={errors.validForDays?.message}
         {...register('validForDays')}
       />
+      {isOwnDate ? (
+        <Field
+          label="Valid until"
+          hint={`Any day up to ${formatDate(dayAfter(openedAt, MAX_DAYS))}.`}
+          type="date"
+          min={dayAfter(openedAt, 1)}
+          max={dayAfter(openedAt, MAX_DAYS)}
+          error={errors.validUntil?.message}
+          {...register('validUntil')}
+        />
+      ) : null}
       {problem ? <Notice kind="error">{problem}</Notice> : null}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" pending={formState.isSubmitting} pendingLabel="Sending…">

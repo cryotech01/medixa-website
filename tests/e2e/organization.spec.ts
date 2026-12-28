@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import type { Page } from '@playwright/test';
 
-import { formatDate } from '../../src/lib/format/dates';
+import { dayAfter, formatDate } from '../../src/lib/format/dates';
 
 import { prepareApi, signedIn, user, type Answer } from './api';
 import { expect, expectNoAccessibilityViolations, expectNoHorizontalOverflow, test } from './fixtures';
@@ -429,6 +429,32 @@ test.describe('team', () => {
     expect(
       requests.some((request) => request.method() === 'POST' && request.url().endsWith(`${ORG}/invitations`)),
     ).toBe(false);
+  });
+
+  test('an invitation can be valid until a chosen date, up to 30 days ahead', async ({ page }) => {
+    const requests = await prepare(page, { [`POST ${at}/invitations`]: { status: 201, data: sent } });
+    await open(page, '/team');
+    const panel = page.getByRole('region', { name: 'Invitations' });
+    await panel.getByRole('button', { name: 'Invite a colleague' }).click();
+    await expect(panel.getByLabel('Valid until')).toHaveCount(0);
+    await panel.getByLabel('Email address').fill('meera@example.com');
+    await panel.getByLabel('Valid for').selectOption('Choose a date…');
+    const date = panel.getByLabel('Valid until');
+    const send = panel.getByRole('button', { name: 'Send the invitation' });
+    for (const wrong of ['', dayAfter(Date.now(), 0), dayAfter(Date.now(), 31)]) {
+      await date.fill(wrong);
+      await send.click();
+      await expect(date).toHaveAccessibleDescription(new RegExp(`Choose a date from ${inDays(1)} to ${inDays(30)}`));
+    }
+    await expectNoAccessibilityViolations(page);
+    await expectNoHorizontalOverflow(page);
+    const posts = () =>
+      requests.filter((request) => request.method() === 'POST' && request.url().endsWith('/invitations'));
+    expect(posts()).toHaveLength(0);
+    await date.fill(dayAfter(Date.now(), 10));
+    await send.click();
+    await expect(panel.getByText('on its way to meera@example.com')).toBeVisible();
+    expect(posts()[0]?.postDataJSON()).toEqual({ email: 'meera@example.com', role: 'ORG_STAFF', validForDays: 10 });
   });
 
   test('an invitation is sent, refused when there already is one, and cancelled', async ({ page }) => {
