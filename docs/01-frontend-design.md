@@ -125,9 +125,9 @@ Each screen calls only the endpoints listed in `docs/api/02-endpoint-inventory.m
 |---|---|---|
 | **Auth** (`/login`, `/register`, …) | Register (Turnstile), sign in, two-factor step, verify email, resend, forgot and reset password, confirm email change (W3). Account set-up is a page of the admin app | `/auth/**` |
 | **Terms gate** | Shown whenever the API asks for it (C10) | `GET /terms`, `POST /me/terms-acceptance` |
-| **Home** (`/app`) | Context switcher (each organization, professional), unread count, next steps | `GET /me`, `GET /me/contexts`, `POST /me/active-context` |
+| **Home** (`/app`) | One workspace per role, each with its own menu and first page (owner, 2026-12-28; UI brief §10): personal account (`/app`), engineer or technician (`?as=professional`), each organization (`?org=`). A switcher in the menu, a bell with the unread count in the header | `GET /me`, `GET /me/contexts`, `POST /me/active-context` |
 | **Account** | Profile and photo, email and phone change, password, two-factor (set up, recovery codes, turn off), signed-in devices, sign out everywhere, deletion request | `/me/**`, `/auth/**` (the deletion request waits for the backend, which does not have it yet) |
-| **Notifications, invitations** | List, mark read; accept or decline an invitation | `/me/notifications/**`, `/me/invitations/**` |
+| **Notifications, invitations** | List, mark read, open what it is about; accept or decline an invitation on the home page or from the emailed link | `/me/notifications/**`, `/me/invitations/**` |
 | **Organization** (`?org=`) | Create organization; profile and logo; members and roles; invitations; request verification and see the decision | `/organizations/**` |
 | **Equipment** | Register list, add and edit, photos, decommission, service history | `/organizations/:orgId/equipment/**` |
 | **Jobs (requester)** | Post, list, detail with photos and history, edit, cancel; responses and the written thread; select and withdraw; assignment, not-taken, close with outcome, private feedback. The same screens serve an engineer's own helper or specialist requests | `/organizations/:orgId/jobs/**`, `/professional/requests/**` |
@@ -370,7 +370,7 @@ Each slice is one branch with its tests and docs, merged only when the owner ask
 | **W2. Sign-in** | Register (Turnstile), login, two-factor, email verification, password reset, session refresh, terms gate, sign-out. Not here: account set-up, because the backend sends that link to the admin app (`ADMIN_URL`); confirming an email change, which comes with the change itself in W3 | Journeys pass against the local backend; Trusted Types decided |
 | **W3. Account and contexts** | App shell, context switcher, account settings, two-factor management, devices, notifications, invitations, confirming an email change | Journeys pass against the local backend |
 | **W4. Professional profile and verification** | Profile, capabilities, verification records and uploads | Journey passes against the local backend; the review itself belongs to the admin app |
-| **W5. Organizations and equipment** | Create organization, members, invitations, verification request, equipment register, photos, service history | — |
+| **W5. Organizations and equipment** | Create organization, members, invitations, verification request, equipment register, photos, service history. Built in two parts: organizations, then equipment | A hospital can create its organization, invite a colleague, request verification and register a machine, all against the local backend |
 | **W6. Jobs (requester side)** | Post, list, detail, edit, cancel, photos, responses, thread, selection (organization and individual requests) | A hospital can post a job and pick a responder |
 | **W7. Work (professional side)** | Feed, job detail, respond, my responses, threads, assignments, connects | A full job flow works end to end locally |
 | **W8. Close-out** | Not-taken, completion report, close with outcome, feedback | — |

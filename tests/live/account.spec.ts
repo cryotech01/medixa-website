@@ -143,9 +143,9 @@ test('an invited person accepts, and works for the organization from then on', a
   await page.getByRole('button', { name: 'Accept and join' }).click();
   await page.getByRole('link', { name: 'Continue' }).click();
   await expect(page).toHaveURL(`/app?org=${organizationId}`);
-  const choices = page.getByRole('region', { name: 'Where you work' }).getByRole('link');
-  await expect(choices.filter({ hasText: name })).toHaveAttribute('aria-current', 'true');
-  await choices.filter({ hasText: 'Personal account' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+  await page.getByRole('button', { name: /Change workspace/ }).click();
+  await page.getByRole('link', { name: /Personal account/ }).click();
   await expect(page).toHaveURL('/app');
 
   await page.goto(link);

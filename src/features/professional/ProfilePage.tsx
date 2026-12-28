@@ -4,12 +4,14 @@ import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { Facts } from '@/components/app/Facts';
 import { ListState } from '@/components/app/ListState';
 import { Panel } from '@/components/app/Panel';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { DocumentLink } from '@/components/ui/DocumentLink';
 import { Notice } from '@/components/ui/Notice';
+import { useCatalog } from '@/lib/api/catalog';
 import { call } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
 import { api } from '@/lib/session/session';
@@ -17,7 +19,7 @@ import { useSession } from '@/lib/session/useSession';
 
 import { ProfessionalLayout } from './ProfessionalLayout';
 import { ProfileForm } from './ProfileForm';
-import { capabilityName, useCatalog, useShowChanges, type CapabilityType, type Profile } from './queries';
+import { capabilityName, useShowChanges, type CapabilityType, type Profile } from './queries';
 import { StatusText } from './StatusText';
 
 /** The person's work as a service engineer or technician: create it, see it, change it. */
@@ -118,18 +120,7 @@ function Details({ profile }: { profile: Profile }) {
     ['Cities', names(catalog.data.cities, profile.serviceCities)],
     ['Alerts about new jobs', profile.isAcceptingJobs ? 'On' : 'Paused'],
   ] as const;
-  return (
-    <dl className="divide-y divide-divider">
-      {facts.map(([name, value]) => (
-        <div key={name} className="px-5 py-3 sm:px-6">
-          <dt className="text-sm text-muted">{name}</dt>
-          <dd className={value ? 'whitespace-pre-line break-words font-medium' : 'text-muted'}>
-            {value || 'Not filled in'}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <Facts facts={facts} />;
 }
 
 function Capabilities({ profile, mayEdit }: { profile: Profile; mayEdit: boolean }) {

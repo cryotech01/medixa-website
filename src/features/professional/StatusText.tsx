@@ -1,25 +1,19 @@
-import { CheckCircle, Clock, MinusCircle, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { StatusLabel, type StatusLook } from '@/components/ui/StatusLabel';
 
 import type { Profile } from './queries';
 
 type Status = Profile['identityVerification']['status'];
 
-const words: Record<Status, { text: string; icon: typeof Clock; colour: string }> = {
-  NOT_SUBMITTED: { text: 'Not sent yet', icon: MinusCircle, colour: 'text-muted' },
-  PENDING: { text: 'Being checked', icon: Clock, colour: 'text-primary' },
-  VERIFIED: { text: 'Verified', icon: CheckCircle, colour: 'text-success' },
-  REJECTED: { text: 'Not accepted', icon: WarningCircle, colour: 'text-danger' },
-  REVOKED: { text: 'Withdrawn by our team', icon: WarningCircle, colour: 'text-danger' },
-  EXPIRED: { text: 'Expired', icon: WarningCircle, colour: 'text-danger' },
+const words: Record<Status, { text: string; look: StatusLook }> = {
+  NOT_SUBMITTED: { text: 'Not sent yet', look: 'none' },
+  PENDING: { text: 'Being checked', look: 'waiting' },
+  VERIFIED: { text: 'Verified', look: 'good' },
+  REJECTED: { text: 'Not accepted', look: 'problem' },
+  REVOKED: { text: 'Withdrawn by our team', look: 'problem' },
+  EXPIRED: { text: 'Expired', look: 'problem' },
 };
 
-/** A verification status: icon, words and colour together. */
+/** A verification status of the person or of one kind of work. */
 export function StatusText({ status }: { status: Status }) {
-  const { text, icon: StatusIcon, colour } = words[status];
-  return (
-    <span className={`inline-flex items-center gap-2 font-semibold ${colour}`}>
-      <StatusIcon aria-hidden="true" size={20} weight="bold" />
-      {text}
-    </span>
-  );
+  return <StatusLabel look={words[status].look}>{words[status].text}</StatusLabel>;
 }

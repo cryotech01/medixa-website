@@ -639,7 +639,7 @@ export interface paths {
         put?: never;
         /**
          * Accept an invitation
-         * @description Needs the `token` from the emailed link and a confirmed email equal to the invited address; otherwise 404. A former member is re-activated with the invited role. Medixa staff cannot join (409 `STAFF_ROLE_CONFLICT`); already a member: 409 `CONFLICT`; organization suspended or full, or 10 organizations reached: 409 `INVALID_STATE_TRANSITION`. Audited.
+         * @description Needs a confirmed email equal to the invited address; otherwise 404. The `token` from the emailed link is optional; a wrong one is 404. The admin who invited is notified. A former member is re-activated with the invited role. Medixa staff cannot join (409 `STAFF_ROLE_CONFLICT`); already a member: 409 `CONFLICT`; organization suspended or full, or 10 organizations reached: 409 `INVALID_STATE_TRANSITION`. Audited.
          */
         post: operations["acceptInvitation"];
         delete?: never;
@@ -659,7 +659,7 @@ export interface paths {
         put?: never;
         /**
          * Decline an invitation
-         * @description For an invitation to my confirmed email address; otherwise 404. Audited.
+         * @description For an invitation to my confirmed email address; otherwise 404. The admin who invited is notified. Audited.
          */
         post: operations["declineInvitation"];
         delete?: never;
@@ -1011,7 +1011,7 @@ export interface paths {
         put?: never;
         /**
          * Invite someone by email
-         * @description Emails a single-use link valid for 7 days; only a signed-in user whose confirmed email is the invited one can accept it. One pending invitation per address (409 `CONFLICT`, also for an existing member); at most 20 pending (409 `INVALID_STATE_TRANSITION`). Rate-limited per inviting user. Audited.
+         * @description Emails an invitation that stays open for `validForDays` days (1 to 30; without it `INVITATION_TTL_DAYS`). Someone who already has an account also gets a notification. Only a signed-in user whose confirmed email is the invited one can accept it. One pending invitation per address (409 `CONFLICT`, also for an existing member); at most 20 pending (409 `INVALID_STATE_TRANSITION`). Rate-limited per inviting user. Audited.
          *
          *     **Organization context:** for active members of `:orgId` only; anyone else gets 404, whether or not the organization exists. Needs `org.members.manage` (role and organization state, identity doc §6.2); without it: 403 `FORBIDDEN`.
          */
@@ -8158,8 +8158,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description The `token` from the emailed invitation link */
-                    token: string;
+                    /** @description The `token` from the emailed link. Leave it out when accepting from the list of invitations */
+                    token?: string;
                 };
             };
         };
@@ -8579,7 +8579,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            type: "JOB_POSTED" | "RESPONSE_RECEIVED" | "THREAD_MESSAGE" | "JOB_EXPIRED" | "VERIFICATION_DECIDED" | "JOB_ON_HOLD" | "JOB_RESUMED" | "JOB_HIDDEN" | "JOB_UNHIDDEN" | "RESPONSE_SELECTED" | "SELECTION_WITHDRAWN" | "SELECTION_DECLINED" | "INTRODUCTION_COMPLETED" | "INTRODUCTION_CANCELLED" | "ASSIGNMENT_NOT_TAKEN" | "INTRODUCTION_SLA_BREACH" | "JOB_CLOSED" | "FEEDBACK_REQUESTED" | "CLOSE_REMINDER" | "ORGANIZATION_STATUS_CHANGED" | "PROFILE_PHOTO_REMOVED" | "ORGANIZATION_LOGO_REMOVED";
+                            type: "JOB_POSTED" | "RESPONSE_RECEIVED" | "THREAD_MESSAGE" | "JOB_EXPIRED" | "VERIFICATION_DECIDED" | "JOB_ON_HOLD" | "JOB_RESUMED" | "JOB_HIDDEN" | "JOB_UNHIDDEN" | "RESPONSE_SELECTED" | "SELECTION_WITHDRAWN" | "SELECTION_DECLINED" | "INTRODUCTION_COMPLETED" | "INTRODUCTION_CANCELLED" | "ASSIGNMENT_NOT_TAKEN" | "INTRODUCTION_SLA_BREACH" | "JOB_CLOSED" | "FEEDBACK_REQUESTED" | "CLOSE_REMINDER" | "ORGANIZATION_STATUS_CHANGED" | "PROFILE_PHOTO_REMOVED" | "ORGANIZATION_LOGO_REMOVED" | "ORG_INVITATION" | "ORG_INVITATION_ANSWERED";
                             /** @description Where it belongs: switch to this context to act on it */
                             context: {
                                 /** @enum {string} */
@@ -9046,7 +9046,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            type: "JOB_POSTED" | "RESPONSE_RECEIVED" | "THREAD_MESSAGE" | "JOB_EXPIRED" | "VERIFICATION_DECIDED" | "JOB_ON_HOLD" | "JOB_RESUMED" | "JOB_HIDDEN" | "JOB_UNHIDDEN" | "RESPONSE_SELECTED" | "SELECTION_WITHDRAWN" | "SELECTION_DECLINED" | "INTRODUCTION_COMPLETED" | "INTRODUCTION_CANCELLED" | "ASSIGNMENT_NOT_TAKEN" | "INTRODUCTION_SLA_BREACH" | "JOB_CLOSED" | "FEEDBACK_REQUESTED" | "CLOSE_REMINDER" | "ORGANIZATION_STATUS_CHANGED" | "PROFILE_PHOTO_REMOVED" | "ORGANIZATION_LOGO_REMOVED";
+                            type: "JOB_POSTED" | "RESPONSE_RECEIVED" | "THREAD_MESSAGE" | "JOB_EXPIRED" | "VERIFICATION_DECIDED" | "JOB_ON_HOLD" | "JOB_RESUMED" | "JOB_HIDDEN" | "JOB_UNHIDDEN" | "RESPONSE_SELECTED" | "SELECTION_WITHDRAWN" | "SELECTION_DECLINED" | "INTRODUCTION_COMPLETED" | "INTRODUCTION_CANCELLED" | "ASSIGNMENT_NOT_TAKEN" | "INTRODUCTION_SLA_BREACH" | "JOB_CLOSED" | "FEEDBACK_REQUESTED" | "CLOSE_REMINDER" | "ORGANIZATION_STATUS_CHANGED" | "PROFILE_PHOTO_REMOVED" | "ORGANIZATION_LOGO_REMOVED" | "ORG_INVITATION" | "ORG_INVITATION_ANSWERED";
                             /** @description Where it belongs: switch to this context to act on it */
                             context: {
                                 /** @enum {string} */
@@ -12086,6 +12086,8 @@ export interface operations {
                     role: "ORG_ADMIN" | "ORG_STAFF";
                     /** @description Shown next to the name only; never grants anything */
                     designation?: string;
+                    /** @description How many days it can be answered; without it `INVITATION_TTL_DAYS` */
+                    validForDays?: number;
                 };
             };
         };

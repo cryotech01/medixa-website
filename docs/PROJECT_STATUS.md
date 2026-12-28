@@ -1,14 +1,14 @@
 # medixa-website — Project Status
 
-Last updated: 2026-12-25
+Last updated: 2026-12-28
 
 | | |
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W4 — Professional profile and verification: built** on `feat/w4-professional` (2026-12-25), not merged yet |
-| Next slice | W5 — Organizations and equipment (design §14) |
-| Done before | **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+| Current slice | **W5 — Organizations and equipment**: both parts **built** on `feat/w5-organizations` (2026-12-28), not merged yet |
+| Next slice | W6 — Jobs, requester side (design §14) |
+| Done before | **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
 ## Before launch (owner, 2026-12-25: these can wait until just before launch)
 
@@ -21,6 +21,103 @@ password-reset forms say that they are not available), `NEXT_PUBLIC_FILES_ORIGIN
 without it profile photos do not show), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
 server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
+
+## W5, part 2 — Equipment (2026-12-28)
+
+**Built:** with `?org=` in the address, `/app/equipment` (the register, by state and kind of machine), `/app/equipment/new` and
+`/app/equipment/machine?id=` (details, edit, up to five photos, take out of use with a reason, service history). A tab beside
+the organization's other pages. No new dependency.
+
+**Also:** a person who already belongs to 10 organizations is told so when they add another one; a live test covers one person
+who is an engineer and the admin of several organizations.
+
+**Found and fixed (part 1, and the professional profile of W4):** coming back to the browser tab reads the data again, and an
+open form then sent the new `version`, so its save overwrote a change made by someone else meanwhile. Forms now keep the
+version they were opened with, and the API refuses such a save. An organization test forces the case.
+
+**Decided while building:** a changed machine is sent without its kind and brand when these did not change, because the API
+refuses one that staff took out of the catalogue since; jobs in the history get links with W6.
+
+**Needs data:** the kinds of machine come from `npm run db:seed-catalog` in the backend. Until staff add brands, the brand is a text box.
+
+**Recorded run (2026-12-28, Windows 11):**
+
+| Check | Result |
+|---|---|
+| `format:check`, `eslint src tests`, `tsc --noEmit` | clean |
+| `npm test` | 8 files, **83 passed** |
+| `npm run build` | succeeded, 36 pages with CSP |
+| `npx playwright test`, all files on three screens, run in parts | **522 passed**, 9 skipped by design, 0 failed |
+| `npm run test:live` with `LIVE_API_PORT=4010` and a build for that port (4000 was in use) | 27 passed, 1 failed: the new equipment test used the list on the page before. After the test was corrected it passed 3 times in each browser |
+| `npm run lhci` (4 public pages × 3) | every assertion passed; performance 0.99–1.00, LCP 0.91–2.12 s, TBT 35–68 ms, CLS 0 |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass; a filled service history against the real backend (needs jobs, W6); a catalogue brand against the real backend (none are seeded) |
+
+### W5 — Workspaces, and invitations answered in the app (2026-12-28)
+
+Owner request. **Needs the backend branch `feat/in-app-invitations` (ADR-084), which must be merged and deployed first.**
+
+**Built:** a workspace with its own menu and overview for the personal account, the engineer or technician, and each
+organization (UI brief §10); "Accept and join" on the home page; "Valid for" (1, 3, 7, 14 or 30 days) when inviting; a bell with
+the unread count; notices for the invited person and for the admin when it is answered, which lead to the right page.
+
+**Found and fixed while testing:** the switcher was outside the page's landmarks and, open on a phone, covered the menu.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `tsc --noEmit`, `format:check`, `npm test` | clean, **83 passed** |
+| `npx playwright test`, all files on three screens, run in parts | **540 passed**, 9 skipped by design; first run of the changed areas: 9 failed (the two faults above, and outdated tests), then all passed |
+| `npm run test:live` with `LIVE_API_PORT=4010` | 26 passed, 2 failed (the engineer journey: an extra `?as=professional` in the address). After the fix it was run again with the roles journey: 4 passed; the other journeys were not repeated |
+| `npm run lhci` | every assertion passed; performance at least 0.96, LCP at most 2.2 s, CLS 0 |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass; delivery of a real invitation email |
+
+### W5 — An invitation valid until a chosen date (2026-12-28)
+
+Owner request. "Valid for" has a last choice, "Choose a date…", which opens a date box: from tomorrow up to 30 days ahead (the
+limit of the API, ADR-084), counted by the calendar in India.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `tsc --noEmit`, `npm test` | clean, **85 passed** |
+| `npx playwright test organization` (three screens) | 73 passed, 2 desktop page checks ran out of time; repeated three times each: all passed |
+| `npm run test:live -- organization` (port 4010) | **2 passed**; the other suites were not repeated, as only this form changed |
+
+### W5 — Clearer invitations (2026-12-28)
+
+An invitation with a typing mistake in the address looked as if it had been sent to the right person. The message after sending
+now shows the address in bold, asks whether it is right and says what to do. The own address is refused on the page with its
+reason; the API already refused it.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `tsc --noEmit`, `npm test` | clean, **83 passed** |
+| `npx playwright test organization` (three screens) | **66 passed** |
+| `npm run test:live -- organization` (port 4010) | **2 passed**; the other suites were not repeated, as only this form changed |
+
+## W5, part 1 — Organizations (2026-12-28)
+
+**Built:** `/app/organization/new` (create, with a warning about a possible double), and with `?org=` in the address
+`/app/organization` (details, logo), `/app/organization/team` (members, roles, designations, suspend, let in again, remove,
+invitations, leave) and `/app/organization/verification` (ask, note, status, reasons, earlier decisions). The home page shows
+the chosen organization, or offers to add one. No new dependency.
+
+**Decided while building:** the pages hang under the home page, as in W4; what a member is offered follows the
+`permissions` of `GET /me/contexts`, and the API checks every request again; `Tabs` and `StatusLabel` are now shared with the
+professional pages.
+
+**Recorded run (2026-12-28, Windows 11):**
+
+| Check | Result |
+|---|---|
+| `format:check`, `eslint src tests scripts`, `npm run typecheck` | clean |
+| `npm test` | 8 files, **83 passed** |
+| `npm run build` | succeeded, 33 pages with CSP |
+| `npx playwright test`, all files on three screens, run in parts | **483 passed**, 9 skipped by design. 4 of these failed at first, all on the iPhone screen with several browsers running: 2 organization pages (then the whole file passed alone, 19 of 19), the two-factor set-up and the home page's accessibility check (then 5 of 5 each) |
+| `npm run test:live` (Chromium and iPhone WebKit, real backend), in two parts | **24 passed** (2 new) |
+| `npm run lhci` (4 public pages × 3) | every assertion passed; performance 0.99–1.00, LCP 0.91–2.13 s, TBT 39–83 ms, CLS 0 |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass; a decision by staff in the live tests (those screens use prepared answers) |
 
 ## W4 — Professional profile and verification (2026-12-25)
 

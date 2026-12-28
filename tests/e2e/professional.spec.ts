@@ -121,6 +121,16 @@ const prepare = (page: Page, answers: Record<string, Answer | Answer[]> = {}) =>
   prepareApi(page, {
     ...signedIn,
     ...catalog,
+    'GET /me/contexts': {
+      data: [
+        {
+          type: 'PROFESSIONAL',
+          profileStatus: 'ACTIVE',
+          capabilities: [{ type: 'SERVICE_ENGINEER', verificationStatus: 'PENDING', effectivelyVerified: false }],
+          permissions: [],
+        },
+      ],
+    },
     'GET /professional/profile': { data: profile },
     'GET /professional/verification-document-types': { data: documentTypes },
     'GET /professional/verification-records': { data: [] },
@@ -351,24 +361,15 @@ test.describe('verification', () => {
 
 test('home shows the state of the profile to someone who works with it', async ({ page }) => {
   await prepare(page, {
-    'GET /me/contexts': {
-      data: [
-        {
-          type: 'PROFESSIONAL',
-          profileStatus: 'ACTIVE',
-          capabilities: [{ type: 'SERVICE_ENGINEER', verificationStatus: 'PENDING', effectivelyVerified: false }],
-          permissions: [],
-        },
-      ],
-    },
     'POST /me/active-context': {},
   });
   await page.goto('/app');
   await page.getByRole('link', { name: /Service engineer or technician/ }).click();
-  const panel = page.getByRole('region', { name: 'Your professional profile' });
+  const panel = page.getByRole('region', { name: 'Your verification' });
   await expect(panel.getByText('Not sent yet').first()).toBeVisible();
   await expectNoAccessibilityViolations(page);
   await expectNoHorizontalOverflow(page);
-  await panel.getByRole('link', { name: 'Verification' }).click();
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Overview', 'Profile', 'Verification']);
+  await panel.getByRole('link', { name: 'Continue the verification' }).click();
   await expect(page).toHaveURL('/app/professional/verification');
 });

@@ -8,12 +8,17 @@ import { DocumentLink } from '@/components/ui/DocumentLink';
 import { Notice } from '@/components/ui/Notice';
 import { Step } from '@/components/ui/Step';
 import { LinkGate } from '@/features/auth/LinkGate';
-import { call } from '@/lib/api/client';
 import { ApiError, errorMessage } from '@/lib/api/errors';
-import { api } from '@/lib/session/session';
 import { useLinkParameter } from '@/lib/useLinkParameter';
 
-import { declineInvitation, invitationFacts, listInvitations, type Invitation } from './invitation';
+import {
+  acceptInvitation,
+  declineInvitation,
+  invitationFacts,
+  joinProblem,
+  listInvitations,
+  type Invitation,
+} from './invitation';
 
 /** The emailed invitation to join an organization. It works only for the invited, confirmed email address. */
 export function AcceptInvitation() {
@@ -23,7 +28,7 @@ export function AcceptInvitation() {
     <LinkGate
       title="You are invited"
       mayRegister
-      signedOut="Sign in, or create an account, with the email address that got the invitation. Then open the link in the email again."
+      signedOut="Sign in, or create an account, with the email address that got the invitation. You then find it on your home page."
     >
       {(user) => <Answer key={user.id} id={id} token={token} email={user.email} />}
     </LinkGate>
@@ -57,7 +62,7 @@ function Answer({
       listInvitations().then(
         (invitations) => {
           const invitation = invitations.find((item) => item.id === id);
-          setState(invitation && token ? { name: 'found', invitation } : { name: 'unknown' });
+          setState(invitation ? { name: 'found', invitation } : { name: 'unknown' });
         },
         (error: unknown) =>
           setState(
@@ -66,7 +71,7 @@ function Answer({
               : { name: 'failed', message: errorMessage(error) },
           ),
       ),
-    [id, token],
+    [id],
   );
   useEffect(() => void load(), [load]);
 
@@ -161,20 +166,15 @@ function Answer({
       setState(await send());
     } catch (error) {
       if (error instanceof ApiError && error.code === 'NOT_FOUND') setState({ name: 'unknown' });
-      else setProblem(errorMessage(error));
+      else setProblem(joinProblem(error));
     } finally {
       setPending(undefined);
     }
   };
   const accept = () =>
     answer('accept', async () => {
-      const { data } = await call(
-        api.POST('/api/v1/me/invitations/{invitationId}/accept', {
-          params: { path: { invitationId: invitation.id } },
-          body: { token: token ?? '' },
-        }),
-      );
-      return { name: 'joined', organizationId: data.organizationId, organization: data.name };
+      const joined = await acceptInvitation(invitation.id, token ?? undefined);
+      return { name: 'joined', organizationId: joined.organizationId, organization: joined.name };
     });
   const decline = () =>
     answer('decline', async () => {

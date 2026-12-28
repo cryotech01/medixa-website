@@ -1,64 +1,58 @@
 'use client';
 
-import { Bell, House, ShieldCheck, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { useUnreadCount } from '@/features/notifications/useUnreadCount';
+import { currentItem, useWorkspaces } from '@/features/account/workspaces';
+import { WorkspaceSwitcher } from '@/features/account/WorkspaceSwitcher';
 import { useSession } from '@/lib/session/useSession';
 
-const items = [
-  { href: '/app', label: 'Home', icon: House },
-  { href: '/app/notifications', label: 'Notifications', icon: Bell },
-  { href: '/app/account', label: 'Account', icon: UserCircle },
-  { href: '/app/security', label: 'Security', icon: ShieldCheck },
-];
+const columns: Record<number, string> = { 3: 'grid-cols-3', 4: 'grid-cols-4' };
 
-/** The four parts of the app, in one row that fits a 360 px screen. */
+/**
+ * The menu of the current workspace: beside the page on wide screens, one row above it on phones and tablets. An
+ * engineer, a hospital and a personal account each see only their own parts.
+ */
 export function AppNavigation() {
   const session = useSession();
-  const ready = session.status === 'signedIn' && !session.user.termsAcceptanceRequired;
+  const isReady = session.status === 'signedIn' && !session.user.termsAcceptanceRequired;
+  const { all, current } = useWorkspaces(isReady);
   const pathname = usePathname();
-  const unread = useUnreadCount(ready);
-  if (!ready) return null;
+  if (!isReady) return null;
+  const here = currentItem(current.navigation, pathname);
   return (
-    <nav aria-label="App" className="border-b border-divider bg-surface">
-      <ul className="container-page grid grid-cols-4 sm:flex sm:gap-8">
-        {items.map(({ href, label, icon: ItemIcon }) => {
-          const current = pathname === href;
-          const count = href === '/app/notifications' ? unread : 0;
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={current ? 'page' : undefined}
-                className={clsx(
-                  'flex min-h-14 flex-col items-center justify-center gap-1 border-b-2 text-xs font-semibold sm:flex-row sm:gap-2 sm:text-base',
-                  'transition-colors duration-(--duration-fast)',
-                  current ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-primary',
-                )}
-              >
-                <span className="relative">
-                  <ItemIcon aria-hidden="true" size={22} weight={current ? 'fill' : 'regular'} />
-                  {count > 0 ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -right-3 -top-2 min-w-5 rounded-full bg-accent px-1 text-center text-xs font-bold leading-5 text-white"
-                    >
-                      {count > 99 ? '99+' : count}
-                    </span>
-                  ) : null}
-                </span>
-                <span className={clsx(count > 0 && 'sm:ml-1.5')}>
-                  {label}
-                  {count > 0 ? <span className="sr-only"> ({count} unread)</span> : null}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <div className="border-b border-divider bg-surface lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r">
+      <div className="container-page pt-3 lg:sticky lg:top-0 lg:px-4 lg:py-6">
+        <nav aria-label={current.name}>
+          {all.length > 1 ? <WorkspaceSwitcher key={current.key} all={all} current={current} /> : null}
+          <ul className={clsx('mt-1 grid lg:mt-5 lg:grid-cols-1 lg:gap-1', columns[current.navigation.length])}>
+            {current.navigation.map((item) => {
+              const { path, label, icon: ItemIcon, hasOwnPath } = item;
+              const isHere = item === here;
+              return (
+                <li key={path}>
+                  <Link
+                    href={hasOwnPath ? path : `${path}${current.query}`}
+                    aria-current={isHere ? 'page' : undefined}
+                    className={clsx(
+                      'flex min-h-14 flex-col items-center justify-center gap-1 border-b-2 text-xs font-semibold sm:text-sm',
+                      'transition-colors duration-(--duration-fast)',
+                      'lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-r-md lg:border-b-0 lg:border-l-4 lg:px-4 lg:text-base',
+                      isHere
+                        ? 'border-accent text-ink lg:bg-primary-soft lg:text-primary'
+                        : 'border-transparent text-muted hover:text-primary lg:hover:bg-surface-alt',
+                    )}
+                  >
+                    <ItemIcon aria-hidden="true" size={22} weight={isHere ? 'fill' : 'regular'} />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </div>
   );
 }

@@ -12,11 +12,12 @@ import { CheckGroup } from '@/components/ui/CheckGroup';
 import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { TextArea } from '@/components/ui/TextArea';
+import { useCatalog } from '@/lib/api/catalog';
 import { call } from '@/lib/api/client';
 import { showApiErrors } from '@/lib/forms/api-errors';
 import { api } from '@/lib/session/session';
 
-import { capabilityName, useCatalog, useShowChanges, type CapabilityType, type Profile } from './queries';
+import { capabilityName, useShowChanges, type CapabilityType, type Profile } from './queries';
 
 const MAX_SKILLS = 20;
 const splitSkills = (text: string) => [
@@ -82,6 +83,8 @@ function LoadedForm({
   const router = useRouter();
   const show = useShowChanges();
   const [problem, setProblem] = useState<string>();
+  // As it was when editing began: the API refuses the save when the profile was changed elsewhere since.
+  const [version] = useState(profile?.version ?? 0);
   /** An entry that was taken out of the list cannot be sent again, so it is not kept. */
   const stillOffered = (options: { value: string }[], ids: readonly string[] = []) =>
     ids.filter((id) => options.some(({ value }) => value === id));
@@ -116,7 +119,7 @@ function LoadedForm({
       if (profile) {
         const { data } = await call(
           api.PATCH('/api/v1/professional/profile', {
-            body: { ...common, headline: headline || null, bio: bio || null, version: profile.version },
+            body: { ...common, headline: headline || null, bio: bio || null, version },
           }),
         );
         show.profile(data);

@@ -2,19 +2,38 @@
 
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { ListState } from '@/components/app/ListState';
 import { PageBand } from '@/components/app/PageBand';
 import { Button } from '@/components/ui/Button';
-import { Notice } from '@/components/ui/Notice';
+import { Notice as Message } from '@/components/ui/Notice';
 import { useContexts } from '@/features/account/useContexts';
 import { call } from '@/lib/api/client';
+import type { paths } from '@/lib/api/schema';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDateTime } from '@/lib/format/dates';
 import { api } from '@/lib/session/session';
 
-/** All notices of the person, newest first. They link to their job or organization once those screens exist (W4, W5). */
+type Notice = paths['/api/v1/me/notifications']['get']['responses'][200]['content']['application/json']['data'][number];
+
+/** Where a notice leads. Those about jobs get their link with the job screens (W6). */
+function targetOf({ type, context: { organizationId } }: Notice): { href: string; label: string } | undefined {
+  if (type === 'ORG_INVITATION') return { href: '/app', label: 'See the invitation' };
+  if (type === 'ORG_INVITATION_ANSWERED' && organizationId) {
+    return { href: `/app/organization/team?org=${organizationId}`, label: 'Open the team' };
+  }
+  if (type === 'VERIFICATION_DECIDED') {
+    const href = organizationId
+      ? `/app/organization/verification?org=${organizationId}`
+      : '/app/professional/verification';
+    return { href, label: 'Open the verification' };
+  }
+  return undefined;
+}
+
+/** All notices of the person, newest first. */
 export function NotificationList() {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const client = useQueryClient();
@@ -89,7 +108,7 @@ export function NotificationList() {
             </Button>
           ) : null}
         </div>
-        {problem ? <Notice kind="error">{errorMessage(problem)}</Notice> : null}
+        {problem ? <Message kind="error">{errorMessage(problem)}</Message> : null}
 
         <div className="rounded-lg border border-divider">
           {!list.data ? (
@@ -100,43 +119,57 @@ export function NotificationList() {
               <p className="mt-2 text-muted">
                 {unreadOnly
                   ? 'You have read everything.'
-                  : 'When something needs your attention, you will see it here and get an email.'}
+                  : 'When something needs your attention, you will see it here.'}
               </p>
             </div>
           ) : (
             <ul className="divide-y divide-divider">
-              {notices.map((notice) => (
-                <li
-                  key={notice.id}
-                  className={clsx(
-                    'border-l-4 px-5 py-4 first:rounded-t-lg last:rounded-b-lg sm:flex sm:items-start sm:justify-between sm:gap-6 sm:px-6',
-                    notice.readAt ? 'border-l-transparent' : 'border-l-primary bg-primary-soft/40',
-                  )}
-                >
-                  <div className="min-w-0">
-                    <h2 className={clsx('break-words text-base', notice.readAt ? 'font-medium' : 'font-bold')}>
-                      {notice.title}
-                      {notice.readAt ? null : <span className="sr-only"> (unread)</span>}
-                    </h2>
-                    <p className="mt-1 break-words text-muted">{notice.body}</p>
-                    <p className="mt-2 text-sm text-muted">
-                      <time dateTime={notice.createdAt}>{formatDateTime(notice.createdAt)}</time>
-                      {organizationName(notice.context.organizationId)
-                        ? ` · ${organizationName(notice.context.organizationId)}`
-                        : null}
-                    </p>
-                  </div>
-                  {notice.readAt ? null : (
-                    <button
-                      type="button"
-                      onClick={() => readOne.mutate(notice.id)}
-                      className="text-link mt-1 min-h-11 shrink-0 sm:mt-0"
-                    >
-                      Mark as read<span className="sr-only"> {notice.title}</span>
-                    </button>
-                  )}
-                </li>
-              ))}
+              {notices.map((notice) => {
+                const target = targetOf(notice);
+                return (
+                  <li
+                    key={notice.id}
+                    className={clsx(
+                      'border-l-4 px-5 py-4 first:rounded-t-lg last:rounded-b-lg sm:flex sm:items-start sm:justify-between sm:gap-6 sm:px-6',
+                      notice.readAt ? 'border-l-transparent' : 'border-l-primary bg-primary-soft/40',
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <h2 className={clsx('break-words text-base', notice.readAt ? 'font-medium' : 'font-bold')}>
+                        {notice.title}
+                        {notice.readAt ? null : <span className="sr-only"> (unread)</span>}
+                      </h2>
+                      <p className="mt-1 break-words text-muted">{notice.body}</p>
+                      <p className="mt-2 text-sm text-muted">
+                        <time dateTime={notice.createdAt}>{formatDateTime(notice.createdAt)}</time>
+                        {organizationName(notice.context.organizationId)
+                          ? ` · ${organizationName(notice.context.organizationId)}`
+                          : null}
+                      </p>
+                      {target ? (
+                        <Link
+                          href={target.href}
+                          onClick={() => {
+                            if (!notice.readAt) readOne.mutate(notice.id);
+                          }}
+                          className="text-link inline-flex min-h-11 items-center"
+                        >
+                          {target.label}
+                        </Link>
+                      ) : null}
+                    </div>
+                    {notice.readAt ? null : (
+                      <button
+                        type="button"
+                        onClick={() => readOne.mutate(notice.id)}
+                        className="text-link mt-1 min-h-11 shrink-0 sm:mt-0"
+                      >
+                        Mark as read<span className="sr-only"> {notice.title}</span>
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
