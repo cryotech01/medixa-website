@@ -1,28 +1,17 @@
 'use client';
 
+import Link from 'next/link';
+
 import { ListState } from '@/components/app/ListState';
 import { Panel } from '@/components/app/Panel';
 import { Button } from '@/components/ui/Button';
+import { outcomeName, statusName } from '@/features/jobs/names';
+import { jobPath } from '@/features/jobs/queries';
 import { formatDate } from '@/lib/format/dates';
 
-import { useServiceHistory, type HistoryItem } from './queries';
+import { useServiceHistory } from './queries';
 
-const statusText: Record<string, string> = {
-  OPEN: 'Open',
-  PROFESSIONAL_SELECTED: 'Engineer selected',
-  IN_PROGRESS: 'In progress',
-  CLOSED: 'Closed',
-  CANCELLED: 'Cancelled',
-  EXPIRED: 'Expired',
-};
-const outcomeText: Record<NonNullable<HistoryItem['outcome']>, string> = {
-  YES: 'Resolved',
-  PARTIALLY: 'Partly resolved',
-  NO: 'Not resolved',
-  UNCONFIRMED: 'Closed without an answer',
-};
-
-/** The jobs on this machine, newest first. They get links once the job screens exist (W6). */
+/** The jobs on this machine, newest first. */
 export function ServiceHistory({ orgId, equipmentId }: { orgId: string; equipmentId: string }) {
   const list = useServiceHistory(orgId, equipmentId);
   const jobs = list.data?.pages.flatMap((page) => page.data) ?? [];
@@ -36,7 +25,9 @@ export function ServiceHistory({ orgId, equipmentId }: { orgId: string; equipmen
         <ul className="divide-y divide-divider">
           {jobs.map(({ jobId, jobRef, title, jobType, status, postedAt, closedAt, outcome }) => (
             <li key={jobId} className="px-5 py-4 sm:px-6">
-              <p className="break-words font-semibold">{title}</p>
+              <Link href={jobPath(orgId, jobId)} className="text-link inline-flex min-h-11 items-center">
+                <span className="min-w-0 break-words">{title}</span>
+              </Link>
               <p className="break-words text-sm text-muted">
                 {[
                   jobType.name,
@@ -48,7 +39,7 @@ export function ServiceHistory({ orgId, equipmentId }: { orgId: string; equipmen
                   .join(' · ')}
               </p>
               <p className="mt-1 text-sm font-medium">
-                {outcome ? outcomeText[outcome] : (statusText[status] ?? status)}
+                {outcome ? outcomeName[outcome] : (statusName[status as keyof typeof statusName] ?? status)}
               </p>
             </li>
           ))}

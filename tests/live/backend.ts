@@ -6,11 +6,11 @@
 import { spawn } from 'node:child_process';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { createWriteStream, mkdirSync, rmSync } from 'node:fs';
+import { createWriteStream, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-import { API_PORT, BACKEND_LOG, CAPTCHA_TOKEN, SITE_ORIGIN } from './settings';
+import { API_PORT, BACKEND_LOG, CAPTCHA_TOKEN, DATABASE_FILE, DATABASE_NAME, SITE_ORIGIN } from './settings';
 
 const backend = path.resolve(process.env.MEDIXA_BACKEND_DIR ?? '../medixa-backend');
 const { MongoMemoryReplSet } = createRequire(path.join(backend, 'package.json'))('mongodb-memory-server') as {
@@ -33,6 +33,9 @@ const mongo = await MongoMemoryReplSet.create({
   instanceOpts: [{ dbPath, launchTimeout: 60_000 }],
 });
 
+// For the one thing no screen of this website does: our team verifying an engineer (journeys.ts).
+writeFileSync(DATABASE_FILE, mongo.getUri());
+
 const env: NodeJS.ProcessEnv = {
   ...process.env,
   APP_ENV: 'development',
@@ -47,7 +50,7 @@ const env: NodeJS.ProcessEnv = {
   LOG_LEVEL: 'info',
   LOG_FORMAT: 'pretty',
   MONGODB_URI: mongo.getUri(),
-  MONGODB_DB_NAME: 'medixa_website_live',
+  MONGODB_DB_NAME: DATABASE_NAME,
   JWT_KEYS: base64Json([{ kid: 'live', ...privateKey.export({ format: 'jwk' }) }]),
   JWT_ACTIVE_KID: 'live',
   COOKIE_SECURE: 'false',

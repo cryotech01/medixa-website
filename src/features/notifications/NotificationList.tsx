@@ -10,6 +10,7 @@ import { PageBand } from '@/components/app/PageBand';
 import { Button } from '@/components/ui/Button';
 import { Notice as Message } from '@/components/ui/Notice';
 import { useContexts } from '@/features/account/useContexts';
+import { jobPath } from '@/features/jobs/queries';
 import { call } from '@/lib/api/client';
 import type { paths } from '@/lib/api/schema';
 import { errorMessage } from '@/lib/api/errors';
@@ -18,8 +19,12 @@ import { api } from '@/lib/session/session';
 
 type Notice = paths['/api/v1/me/notifications']['get']['responses'][200]['content']['application/json']['data'][number];
 
-/** Where a notice leads. Those about jobs get their link with the job screens (W6). */
-function targetOf({ type, context: { organizationId } }: Notice): { href: string; label: string } | undefined {
+/** Where a notice leads. Those about an engineer's responses get their link with the work screens (W7). */
+function targetOf({ type, link, context: { organizationId } }: Notice): { href: string; label: string } | undefined {
+  if (link?.kind === 'ORGANIZATION_JOB' && organizationId) {
+    return { href: jobPath(organizationId, link.id), label: 'Open the job' };
+  }
+  if (link?.kind === 'REQUEST') return { href: jobPath(null, link.id), label: 'Open the request' };
   if (type === 'ORG_INVITATION') return { href: '/app', label: 'See the invitation' };
   if (type === 'ORG_INVITATION_ANSWERED' && organizationId) {
     return { href: `/app/organization/team?org=${organizationId}`, label: 'Open the team' };

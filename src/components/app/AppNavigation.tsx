@@ -8,8 +8,6 @@ import { currentItem, useWorkspaces } from '@/features/account/workspaces';
 import { WorkspaceSwitcher } from '@/features/account/WorkspaceSwitcher';
 import { useSession } from '@/lib/session/useSession';
 
-const columns: Record<number, string> = { 3: 'grid-cols-3', 4: 'grid-cols-4' };
-
 /**
  * The menu of the current workspace: beside the page on wide screens, one row above it on phones and tablets. An
  * engineer, a hospital and a personal account each see only their own parts.
@@ -26,12 +24,12 @@ export function AppNavigation() {
       <div className="container-page pt-3 lg:sticky lg:top-0 lg:px-4 lg:py-6">
         <nav aria-label={current.name}>
           {all.length > 1 ? <WorkspaceSwitcher key={current.key} all={all} current={current} /> : null}
-          <ul className={clsx('mt-1 grid lg:mt-5 lg:grid-cols-1 lg:gap-1', columns[current.navigation.length])}>
+          <ul className="mt-1 flex lg:mt-5 lg:flex-col lg:gap-1">
             {current.navigation.map((item) => {
               const { path, label, icon: ItemIcon, hasOwnPath } = item;
               const isHere = item === here;
               return (
-                <li key={path}>
+                <li key={path} className="min-w-11 flex-auto">
                   <Link
                     href={hasOwnPath ? path : `${path}${current.query}`}
                     aria-current={isHere ? 'page' : undefined}

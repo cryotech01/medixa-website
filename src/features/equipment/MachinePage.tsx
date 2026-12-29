@@ -10,9 +10,10 @@ import { ListState } from '@/components/app/ListState';
 import { OrganizationLayout } from '@/components/app/OrganizationLayout';
 import { Panel } from '@/components/app/Panel';
 import { ReasonForm } from '@/components/app/ReasonForm';
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import type { Membership } from '@/features/account/useContexts';
+import { ownerQuery } from '@/features/jobs/queries';
 import { call } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDate } from '@/lib/format/dates';
@@ -132,6 +133,11 @@ function Loaded({ id, membership }: { id: string; membership: Membership }) {
         </Panel>
         <MachinePhotos orgId={orgId} machine={machine} mayEdit={mayEdit} />
       </div>
+      {isActive && membership.permissions.includes('jobs.create') ? (
+        <Link href={`/app/jobs/new?${ownerQuery(orgId)}&machine=${id}`} className={buttonClass()}>
+          Post a job for this machine
+        </Link>
+      ) : null}
       <ServiceHistory orgId={orgId} equipmentId={id} />
       {isActive && membership.permissions.includes('equipment.decommission') ? (
         <Decommission

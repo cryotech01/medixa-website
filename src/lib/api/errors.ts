@@ -52,6 +52,13 @@ const messages: Record<string, string> = {
   CONTACT_DETAILS_NOT_ALLOWED: 'Remove phone numbers, email addresses and links.',
   VERIFICATION_ALREADY_OPEN: 'You already have an open request for this. Reload the page to continue it.',
   FORBIDDEN: 'You may not do this. Reload the page to see what you can do now.',
+  OPEN_JOB_LIMIT_REACHED:
+    'Until your organization is verified, it can have only a few open jobs. Ask to be verified, or cancel an open job.',
+  SELECTION_CONFLICT: 'Someone was already chosen for this job. Reload the page to see who.',
+  PROFESSIONAL_NOT_ELIGIBLE: 'This person cannot take the job at the moment. Please choose someone else.',
+  PROFESSIONAL_NOT_VERIFIED: 'You can do this once our team has verified you as a service engineer.',
+  THREAD_CLOSED: 'These messages are closed. You can still read them.',
+  THREAD_LIMIT_REACHED: 'These messages have reached their limit. You can still read them, and make your choice.',
   LAST_ORG_ADMIN: 'An organization needs at least one active admin. Make someone else an admin first.',
   ROLE_SELF_MODIFICATION: 'You cannot change your own role or suspend yourself. Ask another admin.',
   PROFESSIONAL_SUSPENDED: 'Your professional profile is suspended, so it cannot be changed.',

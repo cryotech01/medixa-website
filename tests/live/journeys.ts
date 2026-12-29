@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
-import { API_PORT, BACKEND_LOG, CAPTCHA_TOKEN, SITE_ORIGIN } from './settings';
+import { API_PORT, BACKEND_LOG, CAPTCHA_TOKEN, DATABASE_FILE, DATABASE_NAME, SITE_ORIGIN } from './settings';
 
 export const API = `http://localhost:${API_PORT}/api/v1`;
 export const PASSWORD = 'correct horse battery staple';
@@ -72,4 +72,58 @@ export function authenticator(otpauthUri: string): { generate(options: { timesta
     URI: { parse(uri: string): { generate(options: { timestamp: number }): string } };
   };
   return URI.parse(otpauthUri);
+}
+
+interface Collection {
+  updateOne(filter: object, change: object): Promise<{ matchedCount: number }>;
+}
+interface Connection {
+  asPromise(): Promise<{ collection(name: string): Collection; close(): Promise<void> }>;
+}
+
+/**
+ * A verified service engineer in Pune. The admin app decides on documents, not this website, so the decision is written
+ * to the test database, the way the backend's own tests do it.
+ */
+export async function createVerifiedEngineer(request: APIRequestContext, kindOfMachine = 'CT') {
+  const account = await createConfirmedAccount(request);
+  const headers = await bearer(request, account.email);
+  const kinds = (await (await request.get(`${API}/catalog/equipment-categories`)).json()).data as {
+    id: string;
+    code: string;
+  }[];
+  const profile = await request.post(`${API}/professional/profile`, {
+    headers,
+    data: {
+      capabilities: ['SERVICE_ENGINEER'],
+      experienceYears: 12,
+      serviceCities: ['PUNE'],
+      supportedCategoryIds: kinds.filter(({ code }) => code === kindOfMachine).map(({ id }) => id),
+    },
+  });
+  expect(profile.status()).toBe(201);
+  const me = await (await request.get(`${API}/me`, { headers })).json();
+
+  const backend = createRequire(path.resolve(process.env.MEDIXA_BACKEND_DIR ?? '../medixa-backend', 'package.json'));
+  const mongoose = backend('mongoose') as {
+    createConnection(uri: string, options: object): Connection;
+    Types: { ObjectId: new (id: string) => object };
+  };
+  const database = await mongoose
+    .createConnection(readFileSync(DATABASE_FILE, 'utf8'), { dbName: DATABASE_NAME })
+    .asPromise();
+  const verifiedUntil = new Date(Date.now() + 365 * 24 * 3_600_000);
+  const result = await database.collection('professionalProfiles').updateOne(
+    { userId: new mongoose.Types.ObjectId(me.data.id as string) },
+    {
+      $set: {
+        identityVerification: { status: 'VERIFIED', verifiedUntil },
+        'capabilities.0.verificationStatus': 'VERIFIED',
+        'capabilities.0.verifiedUntil': verifiedUntil,
+      },
+    },
+  );
+  await database.close();
+  expect(result.matchedCount).toBe(1);
+  return { ...account, headers };
 }

@@ -46,14 +46,14 @@ test('one person is an engineer and the admin of two organizations, and switches
   const heading = page.getByRole('heading', { level: 1 });
   const menu = page.getByRole('navigation').getByRole('link');
   await expect(heading).toHaveText(centre);
-  await expect(menu).toHaveText(['Overview', 'Equipment', 'Team', 'Organization']);
+  await expect(menu).toHaveText(['Overview', 'Jobs', 'Equipment', 'Team', 'Organization']);
   const switchTo = async (name: string | RegExp) => {
     await page.getByRole('button', { name: /Change workspace/ }).click();
     await page.getByRole('list', { name: 'Workspaces' }).getByRole('link', { name }).click();
   };
   await switchTo(/Service engineer/);
   await expect(page.getByRole('region', { name: 'Your verification' })).toBeVisible();
-  await expect(menu).toHaveText(['Overview', 'Profile', 'Verification']);
+  await expect(menu).toHaveText(['Overview', 'Requests', 'Profile', 'Verification']);
   await switchTo(new RegExp(hospital));
   await expect(heading).toHaveText(hospital);
 
