@@ -1,6 +1,6 @@
 # medixa-website — Project Status
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 | | |
 |---|---|
@@ -44,6 +44,20 @@ sides by phone and shows the job reference, without a number.
 | `npx playwright test`, iPhone | **202 passed**, 4 skipped by design |
 | `npm run test:live` with `LIVE_API_PORT=4010` | **32 passed**, before the last fix to the typed brand, which has its own browser test |
 | `npm run lhci`; `npm audit --omit=dev --audit-level=high` | every assertion passed; 0 vulnerabilities |
+| Not done | manual screen-reader pass; the introduction itself, which needs the coordinator's admin app |
+
+### W6 — Full run before the pull request (2026-12-29)
+
+No code changed. The build and every suite were run again on the finished branch.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `npm run typecheck`, `format:check`, `npm test` | clean, **85 passed** |
+| `npm run build` | succeeded, 40 pages with CSP |
+| `npx playwright test`, the three screens at the same time, two workers each | **607 passed**, 9 skipped by design, 2 failed: the accessibility checks of `/app/account` and `/app/security` on the iPhone ran out of time. Repeated five times each with fewer browsers: 10 of 10 passed |
+| `npm run test:live` with `LIVE_API_PORT=4010` and a build for that port | **32 passed**, now with the last fix to the typed brand |
+| `npm run lhci` (4 public pages × 3) | first run failed: `/faq` performance 0.90–0.93 (budget 0.95), with a speed index of up to 7.7 s and a blocking time of up to 417 ms. Run again on the same build: every assertion passed, `/faq` 0.98–1.00, though one speed index was still 4.4 s. Cause not found |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
 | Not done | manual screen-reader pass; the introduction itself, which needs the coordinator's admin app |
 
 ## W5, part 2 — Equipment (2026-12-28)
