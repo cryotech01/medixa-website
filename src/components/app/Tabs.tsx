@@ -16,7 +16,7 @@ export function Tabs({
 }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-x-6 border-b border-divider">
+    <nav aria-label={label} className="flex flex-wrap gap-x-4 border-b sm:gap-x-6 border-divider">
       {tabs.map((tab) => (
         <Link
           key={tab.href}

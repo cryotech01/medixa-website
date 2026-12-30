@@ -1,5 +1,6 @@
 import type { Icon } from '@phosphor-icons/react';
 import {
+  Briefcase,
   Buildings,
   ClipboardText,
   Handshake,
@@ -92,6 +93,7 @@ function workspaceOf(context: WorkContext): Workspace {
     query: '?as=professional',
     navigation: [
       { path: '/app', label: 'Overview', icon: SquaresFour },
+      { path: '/app/work', label: 'Work', icon: Briefcase },
       { path: '/app/jobs', label: 'Requests', icon: Handshake },
       { path: '/app/professional', label: 'Profile', icon: ClipboardText, hasOwnPath: true },
       { path: '/app/professional/verification', label: 'Verification', icon: SealCheck, hasOwnPath: true },

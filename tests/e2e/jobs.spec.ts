@@ -583,7 +583,7 @@ test.describe('responses', () => {
     await expect(page.getByRole('region', { name: 'The profile' })).toContainText('Verified service engineer');
     const questions = page.getByRole('region', { name: 'Questions and answers' });
     await questions.getByRole('button', { name: 'Send' }).click();
-    await expect(questions.getByLabel('Your message')).toHaveAccessibleDescription(/Write your question first/);
+    await expect(questions.getByLabel('Your message')).toHaveAccessibleDescription(/Write your message first/);
     await questions.getByLabel('Your message').fill('Call 98765 43210');
     await questions.getByRole('button', { name: 'Send' }).click();
     await expect(questions.getByLabel('Your message')).toHaveAccessibleDescription(/Remove phone numbers/);

@@ -25,3 +25,10 @@ export const dayAfter = (moment: number, days: number) => day.format(moment + da
 /** How many days after a moment a day of a date box is, counted by the calendar in India. NaN when it is empty. */
 export const daysUntil = (dateBox: string, moment: number) =>
   (Date.parse(dateBox) - Date.parse(dayAfter(moment, 0))) / DAY;
+
+const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+
+/** A moment as a box for a day and a time holds it, in Indian time: 2027-01-04T18:30. */
+export const momentInBox = (iso: string) => `${day.format(new Date(iso))}T${time.format(new Date(iso))}`;
+/** The moment such a box holds, which is Indian time wherever the device is. */
+export const momentOf = (box: string) => `${box}:00+05:30`;

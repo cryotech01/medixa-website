@@ -12,6 +12,7 @@ describe('errorMessage', () => {
     expect(errorMessage(error('840'))).toBe('Too many attempts. Please try again in 14 minutes.');
     expect(errorMessage(error('3600'))).toBe('Too many attempts. Please try again in an hour.');
     expect(errorMessage(new ApiError('RATE_LIMITED', 429))).toBe('Too many attempts. Please try again later.');
+    expect(errorMessage(new ApiError('QUOTA_EXCEEDED', 429))).toContain('after midnight');
   });
 
   it('gives an unknown error its reference, and never shows a code', () => {

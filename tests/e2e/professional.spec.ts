@@ -371,6 +371,7 @@ test('home shows the state of the profile to someone who works with it', async (
   await expectNoHorizontalOverflow(page);
   await expect(page.getByRole('navigation').getByRole('link')).toHaveText([
     'Overview',
+    'Work',
     'Requests',
     'Profile',
     'Verification',
