@@ -25,6 +25,8 @@ export type FeedJob = Data<'/api/v1/professional/jobs/{jobId}'>;
 export type MyResponse = Data<'/api/v1/professional/responses/{responseId}'>;
 export type Assignment = Data<'/api/v1/professional/assignments/{assignmentId}'>;
 export type NewResponse = Sent<'/api/v1/professional/jobs/{jobId}/responses', 'post'>;
+export type NewReport = Sent<'/api/v1/professional/assignments/{assignmentId}/completion-report', 'post'>;
+type Feedback = Sent<'/api/v1/professional/assignments/{assignmentId}/feedback', 'post'>;
 export type ResponseChanges = Sent<'/api/v1/professional/responses/{responseId}', 'patch'>;
 
 const PAGE_SIZE = 20;
@@ -55,6 +57,7 @@ export const assignmentPath = (id: string) => `/app/work/assignment${WORK_QUERY}
 const FEED = ['work', 'feed'];
 const RESPONSES = ['work', 'responses'];
 const ASSIGNMENTS = ['work', 'assignments'];
+const CONNECTS = ['work', 'connects'];
 const jobKey = (id: string) => ['work', 'job', id];
 const responseKey = (id: string) => [...RESPONSES, 'one', id];
 const messagesKey = (id: string) => [...responseKey(id), 'messages'];
@@ -77,6 +80,17 @@ export const workCalls = {
         body: reason ? { reason } : {},
       }),
     ),
+  notTaken: (id: string, reason: string) =>
+    call(
+      api.POST('/api/v1/professional/assignments/{assignmentId}/not-taken', {
+        ...assignment(id),
+        body: reason ? { reason } : {},
+      }),
+    ),
+  report: (id: string, body: NewReport) =>
+    call(api.POST('/api/v1/professional/assignments/{assignmentId}/completion-report', { ...assignment(id), body })),
+  feedback: (id: string, body: Feedback) =>
+    call(api.POST('/api/v1/professional/assignments/{assignmentId}/feedback', { ...assignment(id), body })),
 };
 
 export function useFeed(filter: FeedFilter) {
@@ -173,7 +187,7 @@ export function useMyAssignment(id: string) {
 
 export function useConnects() {
   return useQuery({
-    queryKey: ['work', 'connects'],
+    queryKey: CONNECTS,
     queryFn: () => call(api.GET('/api/v1/professional/connects')).then((answer) => answer.data),
   });
 }
@@ -188,6 +202,7 @@ export function useWorkChanges() {
       Promise.all([
         client.invalidateQueries({ queryKey: RESPONSES }),
         client.invalidateQueries({ queryKey: ASSIGNMENTS }),
+        client.invalidateQueries({ queryKey: CONNECTS }),
       ]),
     messages: (id: string, thread: Thread) => client.setQueryData(messagesKey(id), thread),
   };

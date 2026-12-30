@@ -32,3 +32,10 @@ const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 
 export const momentInBox = (iso: string) => `${day.format(new Date(iso))}T${time.format(new Date(iso))}`;
 /** The moment such a box holds, which is Indian time wherever the device is. */
 export const momentOf = (box: string) => `${box}:00+05:30`;
+
+/** How long after a job was closed the API takes the engineer's report, and feedback (ADR-063). */
+export const REPORT_DAYS = 7;
+export const FEEDBACK_DAYS = 30;
+export const later = (iso: string, days: number) => new Date(Date.parse(iso) + days * DAY).toISOString();
+/** Whether a time limit has not passed at a moment, such as when the API last answered. */
+export const isUntil = (limit: string, moment: number) => moment <= Date.parse(limit);

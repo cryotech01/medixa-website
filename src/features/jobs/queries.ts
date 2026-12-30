@@ -27,6 +27,8 @@ export type JobType = Data<'/api/v1/catalog/job-types'>[number];
 type NewJob = Sent<'/api/v1/organizations/{orgId}/jobs', 'post'>;
 export type TypedEquipment = NonNullable<NewJob['equipment']>;
 type JobChanges = Sent<'/api/v1/organizations/{orgId}/jobs/{jobId}', 'patch'>;
+type Outcome = Sent<'/api/v1/organizations/{orgId}/jobs/{jobId}/close', 'post'>;
+type Feedback = Sent<'/api/v1/organizations/{orgId}/jobs/{jobId}/assignments/{assignmentId}/feedback', 'post'>;
 
 /** Whose jobs: an organization's, or (null) the requests an engineer posted for their own work. */
 export type Owner = string | null;
@@ -172,6 +174,40 @@ export function jobCalls(orgId: Owner) {
       orgId
         ? call(api.GET('/api/v1/organizations/{orgId}/jobs/{jobId}/assignments', own({ orgId, jobId })))
         : call(api.GET('/api/v1/professional/requests/{jobId}/assignments', own({ jobId }))),
+    notTaken: (jobId: string, assignmentId: string, reason: string) => {
+      const body = reason ? { reason } : {};
+      return orgId
+        ? call(
+            api.POST('/api/v1/organizations/{orgId}/jobs/{jobId}/assignments/{assignmentId}/not-taken', {
+              ...own({ orgId, jobId, assignmentId }),
+              body,
+            }),
+          )
+        : call(
+            api.POST('/api/v1/professional/requests/{jobId}/assignments/{assignmentId}/not-taken', {
+              ...own({ jobId, assignmentId }),
+              body,
+            }),
+          );
+    },
+    close: (jobId: string, body: Outcome) =>
+      orgId
+        ? call(api.POST('/api/v1/organizations/{orgId}/jobs/{jobId}/close', { ...own({ orgId, jobId }), body }))
+        : call(api.POST('/api/v1/professional/requests/{jobId}/close', { ...own({ jobId }), body })),
+    feedback: (jobId: string, assignmentId: string, body: Feedback) =>
+      orgId
+        ? call(
+            api.POST('/api/v1/organizations/{orgId}/jobs/{jobId}/assignments/{assignmentId}/feedback', {
+              ...own({ orgId, jobId, assignmentId }),
+              body,
+            }),
+          )
+        : call(
+            api.POST('/api/v1/professional/requests/{jobId}/assignments/{assignmentId}/feedback', {
+              ...own({ jobId, assignmentId }),
+              body,
+            }),
+          ),
   };
 }
 

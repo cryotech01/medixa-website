@@ -60,6 +60,7 @@ const messages: Record<string, string> = {
   RESPONSE_ALREADY_EXISTS: 'You have already responded to this job. You find it under “Responses”.',
   THREAD_CLOSED: 'These messages are closed. You can still read them.',
   THREAD_LIMIT_REACHED: 'These messages have reached their limit. You can still read them.',
+  NOT_TAKEN_WINDOW_EXPIRED: 'This was possible for 48 hours after the introduction. Reload the page to go on.',
   LAST_ORG_ADMIN: 'An organization needs at least one active admin. Make someone else an admin first.',
   ROLE_SELF_MODIFICATION: 'You cannot change your own role or suspend yourself. Ask another admin.',
   PROFESSIONAL_SUSPENDED: 'Your professional profile is suspended, so it cannot be changed.',

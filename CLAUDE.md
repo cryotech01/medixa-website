@@ -11,7 +11,8 @@ Slice **W0 (foundation)** done and merged into `main` 2026-12-22. Slice **W1 (pu
 `docs/01-frontend-design.md`. Slice **W2 (sign-in)** merged 2026-12-25. Slice **W3 (account
 and contexts)** merged 2026-12-25. Slice **W4 (professional profile and verification)** merged.
 Slice **W5 (organizations and equipment)** merged 2026-12-28. Slice **W6 (jobs, requester side)** merged
-into `main` (pull request 6). Slice **W7 (work, professional side)** built on `feat/w7-work` 2026-12-29. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
+into `main` (pull request 6). Slice **W7 (work, professional side)** merged into
+`main` (pull request 7). Slice **W8 (close-out)** built on `feat/w8-close-out` 2026-12-30. UI brief (look and motion): `docs/03-ui-brief.md`. Content changes (cities, photos, text): `docs/02-content-guide.md`. Status and recorded
 test runs: `docs/PROJECT_STATUS.md`.
 
 ## Non-negotiable rules

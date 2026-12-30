@@ -75,10 +75,60 @@ export function authenticator(otpauthUri: string): { generate(options: { timesta
 }
 
 interface Collection {
+  insertOne(document: object): Promise<unknown>;
   updateOne(filter: object, change: object): Promise<{ matchedCount: number }>;
 }
 interface Connection {
   asPromise(): Promise<{ collection(name: string): Collection; close(): Promise<void> }>;
+}
+
+type ObjectId = new (id: string) => object;
+
+/** For what our team does in the admin app, which this website has no screen for. */
+async function inDatabase<T>(work: (database: { collection(name: string): Collection }, Id: ObjectId) => Promise<T>) {
+  const backend = createRequire(path.resolve(process.env.MEDIXA_BACKEND_DIR ?? '../medixa-backend', 'package.json'));
+  const mongoose = backend('mongoose') as {
+    createConnection(uri: string, options: object): Connection;
+    Types: { ObjectId: ObjectId };
+  };
+  const database = await mongoose
+    .createConnection(readFileSync(DATABASE_FILE, 'utf8'), { dbName: DATABASE_NAME })
+    .asPromise();
+  try {
+    return await work(database, mongoose.Types.ObjectId);
+  } finally {
+    await database.close();
+  }
+}
+
+/** The coordinator's introduction call, as the backend records it (ADR-060), without the connect it uses. */
+export async function introduce(jobId: string) {
+  const now = new Date();
+  const hours = (count: number) => new Date(now.getTime() + count * 3_600_000);
+  await inDatabase(async (database, Id) => {
+    const assignment = await database.collection('jobAssignments').updateOne(
+      { jobId: new Id(jobId), status: 'PENDING_INTRODUCTION' },
+      {
+        $set: { status: 'CONNECTED', connectedAt: now, notTakenDeadline: hours(48), coverageEndsAt: hours(30 * 24) },
+        $inc: { version: 1 },
+      },
+    );
+    expect(assignment.matchedCount).toBe(1);
+    const job = await database
+      .collection('serviceJobs')
+      .updateOne(
+        { _id: new Id(jobId), status: 'PROFESSIONAL_SELECTED' },
+        { $set: { status: 'IN_PROGRESS' }, $inc: { version: 1 } },
+      );
+    expect(job.matchedCount).toBe(1);
+    await database.collection('jobStatusHistory').insertOne({
+      jobId: new Id(jobId),
+      from: 'PROFESSIONAL_SELECTED',
+      to: 'IN_PROGRESS',
+      actor: { role: 'STAFF' },
+      at: now,
+    });
+  });
 }
 
 /**
@@ -104,26 +154,19 @@ export async function createVerifiedEngineer(request: APIRequestContext, kindOfM
   expect(profile.status()).toBe(201);
   const me = await (await request.get(`${API}/me`, { headers })).json();
 
-  const backend = createRequire(path.resolve(process.env.MEDIXA_BACKEND_DIR ?? '../medixa-backend', 'package.json'));
-  const mongoose = backend('mongoose') as {
-    createConnection(uri: string, options: object): Connection;
-    Types: { ObjectId: new (id: string) => object };
-  };
-  const database = await mongoose
-    .createConnection(readFileSync(DATABASE_FILE, 'utf8'), { dbName: DATABASE_NAME })
-    .asPromise();
   const verifiedUntil = new Date(Date.now() + 365 * 24 * 3_600_000);
-  const result = await database.collection('professionalProfiles').updateOne(
-    { userId: new mongoose.Types.ObjectId(me.data.id as string) },
-    {
-      $set: {
-        identityVerification: { status: 'VERIFIED', verifiedUntil },
-        'capabilities.0.verificationStatus': 'VERIFIED',
-        'capabilities.0.verifiedUntil': verifiedUntil,
+  const result = await inDatabase((database, Id) =>
+    database.collection('professionalProfiles').updateOne(
+      { userId: new Id(me.data.id as string) },
+      {
+        $set: {
+          identityVerification: { status: 'VERIFIED', verifiedUntil },
+          'capabilities.0.verificationStatus': 'VERIFIED',
+          'capabilities.0.verifiedUntil': verifiedUntil,
+        },
       },
-    },
+    ),
   );
-  await database.close();
   expect(result.matchedCount).toBe(1);
   return { ...account, headers };
 }

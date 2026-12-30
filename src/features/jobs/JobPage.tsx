@@ -17,6 +17,7 @@ import { machinePath } from '@/features/equipment/queries';
 import { formatDate } from '@/lib/format/dates';
 
 import { AssignmentPanel } from './AssignmentPanel';
+import { CloseJob, JobFeedback, NotTaken } from './CloseOut';
 import { JobForm } from './JobForm';
 import { JobHistory } from './JobHistory';
 import { JobProgress } from './JobProgress';
@@ -118,6 +119,17 @@ function Loaded({ id, requester }: { id: string; requester: Requester }) {
       {job.status === 'PROFESSIONAL_SELECTED' || job.status === 'IN_PROGRESS' || job.status === 'CLOSED' ? (
         <AssignmentPanel owner={owner} jobId={id} />
       ) : null}
+      {mayEnd && job.status === 'IN_PROGRESS' ? (
+        <CloseJob
+          owner={owner}
+          jobId={id}
+          onDone={async () => {
+            await refresh();
+            setDone({ message: 'It is closed. Thank you for telling us how it went.' });
+          }}
+        />
+      ) : null}
+      {mayEnd && job.status === 'CLOSED' ? <JobFeedback owner={owner} jobId={id} /> : null}
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
         <Panel title="Details">
           <Facts
@@ -195,6 +207,16 @@ function Loaded({ id, requester }: { id: string; requester: Requester }) {
           }}
         />
       ) : null}
+      {mayEnd && job.status === 'IN_PROGRESS' ? (
+        <NotTaken
+          owner={owner}
+          jobId={id}
+          onDone={async () => {
+            await refresh();
+            setDone({ message: 'The job is open again. You can choose someone else.' });
+          }}
+        />
+      ) : null}
       {mayEnd && isActive ? (
         <EndAction
           key="cancel"
@@ -238,7 +260,7 @@ function NextStep({ job, requester }: { job: Job; requester: Requester }) {
       text = `Our coordinator introduces both of you by phone. Keep the job reference ${job.jobRef} ready.`;
       break;
     case 'IN_PROGRESS':
-      text = 'You have been introduced. You agree the work and the payment directly with the engineer.';
+      text = `You have been introduced. You agree the work and the payment directly with the engineer.${requester.mayEnd(job) ? ' When the work is finished, tell us how it went.' : ''}`;
       break;
     case 'CLOSED':
       text = job.outcome ? `${outcomeName[job.outcome.resolved]}.` : 'The work is finished.';

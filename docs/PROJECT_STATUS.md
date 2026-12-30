@@ -6,9 +6,9 @@ Last updated: 2026-12-30
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W7 — Work, professional side**: **built** on `feat/w7-work` (2026-12-29), not merged yet |
-| Next slice | W8 — Close-out (design §14) |
-| Done before | **W6 — Jobs, requester side**: merged into `main` (pull request 6). **W5 — Organizations and equipment**: merged into `main` 2026-12-28 (pull request 5). **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+| Current slice | **W8 — Close-out**: **built** on `feat/w8-close-out` (2026-12-30), not merged yet |
+| Next slice | W9 — Release readiness (design §14) |
+| Done before | **W7 — Work, professional side**: merged into `main` (pull request 7). **W6 — Jobs, requester side**: merged into `main` (pull request 6). **W5 — Organizations and equipment**: merged into `main` 2026-12-28 (pull request 5). **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
 ## Before launch (owner, 2026-12-25: these can wait until just before launch)
 
@@ -21,6 +21,31 @@ password-reset forms say that they are not available), `NEXT_PUBLIC_FILES_ORIGIN
 without it profile photos do not show), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
 server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
+
+## W8 — Close-out (2026-12-30)
+
+**Built:** on the job page, for the person who posted it or an admin: close with an answer (yes, partly, no) and notes, say that
+the work does not go ahead (48 hours from the introduction), private feedback (30 days from the close). On the assignment page,
+for the engineer: the report with up to five spare parts (once, until 7 days after the close), "does not go ahead", private
+feedback, and the requester's answer. Both sides read the report. No new page and no new dependency.
+
+**Decided while building:** what is too late is not offered, measured at the moment of the API's last answer; the API decides. The
+API never says whether feedback was given, so the form shows again on a later visit, and a second one is explained as already
+given. The report and the feedback form are shared by both sides (`components/app`).
+
+**Live tests:** the coordinator's call has no screen here, so the test writes it to its own test database (`journeys.ts`), without
+the connect it uses.
+
+| Check | Result |
+|---|---|
+| `format:check`, `eslint src tests`, `npm run typecheck`, `npm test` | clean, **100 passed** |
+| `npm run build` | succeeded, 46 pages with CSP |
+| `npx playwright test jobs work`, six workers with traces | 138 passed, 12 failed, nearly all while closing the browser at the 30 s limit. 10 of the 12 were on Android; those passed when repeated with two workers |
+| `npx playwright test --workers=4 --trace=off`, all files on three screens | **690 passed**, 9 skipped by design, 0 failed (6.5 min) |
+| `npm run test:live -- --trace=off` with `LIVE_API_PORT=4010` and a build for that port | **40 passed** (6 new) |
+| `npm run lhci` (4 public pages × 3) | every assertion passed |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Not done | manual screen-reader pass; the coordinator's call through the admin app, which does not exist yet |
 
 ## W7 — Work, professional side (2026-12-29)
 

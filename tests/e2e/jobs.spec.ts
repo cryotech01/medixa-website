@@ -553,6 +553,168 @@ test.describe('job', () => {
   });
 });
 
+test.describe('close-out', () => {
+  const now = () => new Date().toISOString();
+  const report = {
+    workCompleted: true,
+    sparePartNeeded: true,
+    parts: [
+      { description: 'Flow sensor', quantity: 2, partNumber: 'FS-200' },
+      { description: 'Cable', quantity: 1, partNumber: null },
+    ],
+    notes: 'Works for now.',
+    at: iso,
+  };
+  const introduced = (notTakenDeadline: string) => ({
+    ...assignment,
+    status: 'CONNECTED',
+    connectedAt: iso,
+    professionalName: 'Ravi Deshmukh',
+    notTakenDeadline,
+    completionReport: report,
+  });
+  const running = { ...job, status: 'IN_PROGRESS' };
+  const runningHistory = { data: [posted, { ...posted, from: 'PROFESSIONAL_SELECTED', to: 'IN_PROGRESS' }] };
+  const closed = {
+    ...job,
+    status: 'CLOSED',
+    outcome: { resolved: 'PARTIALLY', notes: 'A sensor is missing.', recordedAt: iso },
+  };
+  const closedHistory = { data: [posted, { ...posted, from: 'IN_PROGRESS', to: 'CLOSED' }] };
+  const completed = (at: string) => ({
+    ...introduced(iso),
+    status: 'COMPLETED',
+    completion: { resolved: 'PARTIALLY', at },
+  });
+
+  for (const { who, base, address, name } of [
+    { who: 'an organization', base: orgBase, address: `org=${ORG}`, name: 'Close the job' },
+    { who: 'an engineer', base: requestBase, address: 'as=professional', name: 'Close the request' },
+  ]) {
+    test(`${who} reads the report, closes with an answer, then gives private feedback`, async ({ page }) => {
+      const feedback = `/${JOB}/assignments/${assignment.id}/feedback`;
+      const requests = await prepare(page, {
+        ...(base === requestBase ? asEngineer() : {}),
+        [`GET ${base}/${JOB}`]: [{ data: running }, { data: closed }],
+        [`GET ${base}/${JOB}/history`]: [runningHistory, closedHistory],
+        [`GET ${base}/${JOB}/assignments`]: [{ data: [introduced(iso)] }, { data: [completed(now())] }],
+        [`POST ${base}/${JOB}/close`]: [
+          { status: 422, error: 'CONTACT_DETAILS_NOT_ALLOWED', details: [{ path: 'notes', message: 'Contains' }] },
+          { data: closed },
+        ],
+        [`POST ${base}${feedback}`]: {
+          status: 201,
+          data: { assignmentId: assignment.id, fromSide: 'REQUESTER', receivedAt: iso },
+        },
+      });
+      await page.goto(`/app/jobs/view?${address}&id=${JOB}`);
+      const read = page.getByRole('region', { name: 'The engineer’s report' });
+      await expect(read).toContainText('2 × Flow sensor (part number FS-200)');
+      await expect(read).toContainText('1 × Cable');
+      await expectNoAccessibilityViolations(page);
+      await expectNoHorizontalOverflow(page);
+
+      const close = page.getByRole('region', { name });
+      await close.getByRole('button', { name }).click();
+      await expect(close.getByRole('group', { name: 'Was the problem resolved?' })).toHaveAccessibleDescription(
+        'Choose an answer',
+      );
+      expect(sent(requests, 'POST', '/close')).toBeUndefined();
+      await close.getByRole('radio', { name: 'Partly' }).check();
+      await close.getByLabel('Notes (optional)').fill('Call 98765 43210');
+      await close.getByRole('button', { name }).click();
+      await expect(close.getByLabel('Notes (optional)')).toHaveAccessibleDescription(/Remove phone numbers/);
+      await close.getByLabel('Notes (optional)').fill('A sensor is missing.');
+      await close.getByRole('button', { name }).click();
+      await expect(page.getByText('It is closed.')).toBeVisible();
+      await expect(page.getByText('Partly resolved.')).toBeVisible();
+      await expect(close).toHaveCount(0);
+      expect(sent(requests, 'POST', '/close')?.postDataJSON()).toEqual({
+        resolved: 'PARTIALLY',
+        notes: 'A sensor is missing.',
+      });
+
+      const form = page.getByRole('region', { name: 'Your feedback' });
+      await form.getByRole('button', { name: 'Send your feedback' }).click();
+      await expect(form.getByRole('group', { name: 'How did the engineer do?' })).toHaveAccessibleDescription(
+        'Choose a number',
+      );
+      await expectNoAccessibilityViolations(page);
+      await expectNoHorizontalOverflow(page);
+      await form.getByRole('radio', { name: '4, good' }).check();
+      await form.getByRole('button', { name: 'Send your feedback' }).click();
+      await expect(form.getByText('Thank you.')).toBeVisible();
+      expect(sent(requests, 'POST', feedback)?.postDataJSON()).toEqual({ score: 4 });
+    });
+  }
+
+  test('for 48 hours the work can be marked as not going ahead', async ({ page }) => {
+    const path = `${orgBase}/${JOB}/assignments/${assignment.id}/not-taken`;
+    const deadline = new Date(Date.now() + 3_600_000).toISOString();
+    const requests = await prepare(page, {
+      [`GET ${orgBase}/${JOB}`]: [{ data: running }, { data: job }],
+      [`GET ${orgBase}/${JOB}/history`]: [
+        runningHistory,
+        { data: [posted, { ...posted, from: 'IN_PROGRESS', to: 'OPEN' }] },
+      ],
+      [`GET ${orgBase}/${JOB}/assignments`]: { data: [introduced(deadline)] },
+      [`POST ${path}`]: { data: { ...introduced(deadline), status: 'NOT_TAKEN' } },
+    });
+    await openJob(page);
+    await page.getByRole('button', { name: 'The work does not go ahead' }).click();
+    await page.getByLabel('Reason (optional)').fill('We did not agree on a date');
+    await expectNoAccessibilityViolations(page);
+    await page.getByRole('button', { name: 'Yes, open the job again' }).click();
+    await expect(page.getByText('The job is open again. You can choose someone else.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Responses' })).toBeVisible();
+    expect(sent(requests, 'POST', '/not-taken')?.postDataJSON()).toEqual({ reason: 'We did not agree on a date' });
+  });
+
+  test('what is too late is not offered; a second feedback is explained', async ({ page }) => {
+    await prepare(page, {
+      [`GET ${orgBase}/${JOB}`]: { data: running },
+      [`GET ${orgBase}/${JOB}/history`]: runningHistory,
+      [`GET ${orgBase}/${JOB}/assignments`]: { data: [introduced(new Date(Date.now() - 60_000).toISOString())] },
+    });
+    await openJob(page);
+    await expect(page.getByRole('region', { name: 'Who you chose' })).toContainText('Ravi Deshmukh');
+    await expect(page.getByRole('button', { name: 'The work does not go ahead' })).toHaveCount(0);
+
+    const late = new Date(Date.now() - 31 * 24 * 3_600_000).toISOString();
+    const shut = { [`GET ${orgBase}/${JOB}`]: { data: closed }, [`GET ${orgBase}/${JOB}/history`]: closedHistory };
+    await prepare(page, { ...shut, [`GET ${orgBase}/${JOB}/assignments`]: { data: [completed(late)] } });
+    await page.reload();
+    await expect(page.getByRole('region', { name: 'Who you chose' })).toContainText('Ravi Deshmukh');
+    await expect(page.getByRole('region', { name: 'Your feedback' })).toHaveCount(0);
+
+    await prepare(page, {
+      ...shut,
+      [`GET ${orgBase}/${JOB}/assignments`]: { data: [completed(now())] },
+      [`POST ${orgBase}/${JOB}/assignments/${assignment.id}/feedback`]: { status: 409, error: 'CONFLICT' },
+    });
+    await page.reload();
+    await page.getByRole('radio', { name: '1, poor' }).check();
+    await page.getByRole('button', { name: 'Send your feedback' }).click();
+    await expect(page.getByText('Feedback for this job was already given.')).toBeVisible();
+  });
+
+  test('a colleague reads the report but cannot close the job', async ({ page }) => {
+    await prepare(page, {
+      'GET /me/contexts': { data: [organization([...staff, 'jobs.manage.own'])] },
+      [`GET ${orgBase}/${JOB}`]: { data: { ...running, postedBy: '4'.repeat(24) } },
+      [`GET ${orgBase}/${JOB}/history`]: runningHistory,
+      [`GET ${orgBase}/${JOB}/assignments`]: {
+        data: [introduced(new Date(Date.now() + 3_600_000).toISOString())],
+      },
+    });
+    await openJob(page);
+    await expect(page.getByRole('region', { name: 'The engineer’s report' })).toBeVisible();
+    for (const name of ['Close the job', 'The work does not go ahead', 'Cancel the job']) {
+      await expect(page.getByRole('button', { name })).toHaveCount(0);
+    }
+  });
+});
+
 test.describe('responses', () => {
   test('are compared, questions are asked, and one is chosen', async ({ page }) => {
     const answered = { ...thread, messages: [...thread.messages, message('2', 'REQUESTER', true, 'Yes, until 2028.')] };

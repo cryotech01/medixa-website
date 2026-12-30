@@ -454,6 +454,145 @@ test.describe('assignment', () => {
   });
 });
 
+test.describe('after the introduction', () => {
+  const hence = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
+  const connected = { ...assignment, status: 'CONNECTED', connectedAt: iso, notTakenDeadline: hence(1) };
+  const report = {
+    workCompleted: false,
+    sparePartNeeded: true,
+    parts: [{ description: 'Flow sensor', quantity: 2, partNumber: null }],
+    notes: null,
+    at: iso,
+  };
+  const completed = (at: string) => ({ ...connected, status: 'COMPLETED', completion: { resolved: 'YES', at } });
+
+  test('the report names the parts, and is sent once', async ({ page }) => {
+    const requests = await prepare(page, {
+      [`GET ${ASSIGNED}`]: [{ data: connected }, { data: { ...connected, completionReport: report } }],
+      [`POST ${ASSIGNED}/completion-report`]: [
+        {
+          status: 422,
+          error: 'CONTACT_DETAILS_NOT_ALLOWED',
+          details: [{ path: 'parts.0.description', message: 'Contains' }],
+        },
+        { data: { ...connected, completionReport: report } },
+      ],
+    });
+    await open(page, '/assignment', ASSIGNMENT);
+    const form = page.getByRole('region', { name: 'Your report' });
+    const send = form.getByRole('button', { name: 'Send your report' });
+    await send.click();
+    for (const name of ['Is the work done?', 'Is a spare part needed?']) {
+      await expect(form.getByRole('group', { name })).toHaveAccessibleDescription('Choose an answer');
+    }
+    await form.getByRole('group', { name: 'Is the work done?' }).getByRole('radio', { name: 'No' }).check();
+    const needed = form.getByRole('group', { name: 'Is a spare part needed?' });
+    await needed.getByRole('radio', { name: 'Yes' }).check();
+    await form.getByRole('button', { name: 'Add another part' }).click();
+    const [first, second] = [form.getByRole('group', { name: 'Part 1' }), form.getByRole('group', { name: 'Part 2' })];
+    await expect(second.getByLabel('What is needed')).toBeFocused();
+    await second.getByLabel('What is needed').fill('Flow sensor, call 98765 43210');
+    await second.getByLabel('How many').fill('0');
+    await send.click();
+    await expect(first.getByLabel('What is needed')).toHaveAccessibleDescription(/Name the part/);
+    await expect(second.getByLabel('How many')).toHaveAccessibleDescription(/from 1 to 99/);
+    await expectNoAccessibilityViolations(page);
+    await expectNoHorizontalOverflow(page);
+    expect(all(requests, `POST ${ASSIGNED}/completion-report`)).toHaveLength(0);
+
+    await first.getByRole('button', { name: 'Remove part 1' }).click();
+    await expect(form.getByRole('group', { name: 'Parts' })).toBeFocused();
+    await expect(first.getByLabel('What is needed')).toHaveValue('Flow sensor, call 98765 43210');
+    await first.getByLabel('How many').fill('2');
+    await send.click();
+    await expect(first.getByLabel('What is needed')).toHaveAccessibleDescription(/Remove phone numbers/);
+    await first.getByLabel('What is needed').fill('Flow sensor');
+    await send.click();
+    await expect(page.getByText('Your report is sent. Thank you.')).toBeVisible();
+    await expect(form).toContainText('2 × Flow sensor');
+    await expect(send).toHaveCount(0);
+    expect(all(requests, `POST ${ASSIGNED}/completion-report`).at(-1)?.postDataJSON()).toEqual({
+      workCompleted: false,
+      sparePartNeeded: true,
+      parts: [{ description: 'Flow sensor', quantity: 2 }],
+    });
+  });
+
+  test('without a missing part, none is asked for or sent', async ({ page }) => {
+    const requests = await prepare(page, {
+      [`GET ${ASSIGNED}`]: { data: connected },
+      [`POST ${ASSIGNED}/completion-report`]: { data: connected },
+    });
+    await open(page, '/assignment', ASSIGNMENT);
+    const form = page.getByRole('region', { name: 'Your report' });
+    await form.getByRole('group', { name: 'Is the work done?' }).getByRole('radio', { name: 'Yes' }).check();
+    const needed = form.getByRole('group', { name: 'Is a spare part needed?' });
+    await needed.getByRole('radio', { name: 'Yes' }).check();
+    await expect(form.getByRole('group', { name: 'Part 1' })).toBeVisible();
+    await needed.getByRole('radio', { name: 'No' }).check();
+    await expect(form.getByRole('group', { name: 'Part 1' })).toHaveCount(0);
+    await form.getByLabel('Notes (optional)').fill('Reset the console.');
+    await form.getByRole('button', { name: 'Send your report' }).click();
+    await expect(page.getByText('Your report is sent. Thank you.')).toBeVisible();
+    expect(all(requests, `POST ${ASSIGNED}/completion-report`).at(-1)?.postDataJSON()).toEqual({
+      workCompleted: true,
+      sparePartNeeded: false,
+      parts: [],
+      notes: 'Reset the console.',
+    });
+  });
+
+  test('for 48 hours the work can be marked as not going ahead', async ({ page }) => {
+    const ended = { ...connected, status: 'NOT_TAKEN', notTaken: { side: 'PROFESSIONAL', at: iso } };
+    const requests = await prepare(page, {
+      [`GET ${ASSIGNED}`]: [{ data: connected }, { data: ended }],
+      [`POST ${ASSIGNED}/not-taken`]: { data: ended },
+    });
+    await open(page, '/assignment', ASSIGNMENT);
+    await page.getByRole('button', { name: 'The work does not go ahead' }).click();
+    await page.getByRole('button', { name: 'Yes, it does not go ahead' }).click();
+    await expect(page.getByText('The requester is told that the work does not go ahead')).toBeVisible();
+    await expect(page.getByText('You were introduced, but the work did not go ahead.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Your report' })).toHaveCount(0);
+    expect(all(requests, `POST ${ASSIGNED}/not-taken`).at(-1)?.postDataJSON()).toEqual({});
+  });
+
+  test('after the close: the answer, a late report for 7 days and feedback for 30', async ({ page }) => {
+    const requests = await prepare(page, {
+      ...engineer(suspended),
+      [`GET ${ASSIGNED}`]: { data: completed(hence(-1)) },
+      [`POST ${ASSIGNED}/feedback`]: {
+        status: 201,
+        data: { assignmentId: ASSIGNMENT, fromSide: 'PROFESSIONAL', receivedAt: iso },
+      },
+    });
+    await open(page, '/assignment', ASSIGNMENT);
+    await expect(page.getByText('The requester’s answer: resolved.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send your report' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'The work does not go ahead' })).toHaveCount(0);
+    await expectNoAccessibilityViolations(page);
+    const form = page.getByRole('region', { name: 'Your feedback' });
+    await form.getByRole('radio', { name: '5, excellent' }).check();
+    await form.getByLabel('Comment (optional)').fill('Clear answers.');
+    await form.getByRole('button', { name: 'Send your feedback' }).click();
+    await expect(form.getByText('Thank you.')).toBeVisible();
+    expect(all(requests, `POST ${ASSIGNED}/feedback`).at(-1)?.postDataJSON()).toEqual({
+      score: 5,
+      comment: 'Clear answers.',
+    });
+
+    await prepare(page, { [`GET ${ASSIGNED}`]: { data: completed(hence(-8 * 24)) } });
+    await page.reload();
+    await expect(form).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send your report' })).toHaveCount(0);
+
+    await prepare(page, { [`GET ${ASSIGNED}`]: { data: completed(hence(-31 * 24)) } });
+    await page.reload();
+    await expect(page.getByText('The requester’s answer: resolved.')).toBeVisible();
+    await expect(form).toHaveCount(0);
+  });
+});
+
 test('notifications and the overview lead to the work', async ({ page }) => {
   const notice = (id: string, kind: string, target: string) => ({
     id: id.repeat(24),
