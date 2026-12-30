@@ -3,13 +3,13 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { Panel } from '@/components/app/Panel';
-import { ReasonForm } from '@/components/app/ReasonForm';
+import { Panel } from './Panel';
+import { ReasonForm } from './ReasonForm';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { errorMessage } from '@/lib/api/errors';
 
-/** Cancelling a job, or taking a choice back: explained first, then confirmed with a reason. */
+/** Cancelling, declining or taking something back: explained first, then confirmed with a reason. */
 export function EndAction({
   title,
   text,

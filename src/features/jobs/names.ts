@@ -33,7 +33,7 @@ export const urgencyName: Record<Job['urgency'], string> = {
 };
 
 /** The machine of a job, as it was when posted. */
-export const equipmentName = ({ equipment }: Pick<Job, 'equipment'>) =>
+export const equipmentName = ({ equipment }: { equipment: Pick<Job['equipment'], 'brandName' | 'model'> }) =>
   [equipment.brandName, equipment.model].filter(Boolean).join(' ');
 
 /** The charge an engineer quoted, and what it stands for. */

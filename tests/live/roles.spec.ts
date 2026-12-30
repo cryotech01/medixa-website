@@ -53,7 +53,7 @@ test('one person is an engineer and the admin of two organizations, and switches
   };
   await switchTo(/Service engineer/);
   await expect(page.getByRole('region', { name: 'Your verification' })).toBeVisible();
-  await expect(menu).toHaveText(['Overview', 'Requests', 'Profile', 'Verification']);
+  await expect(menu).toHaveText(['Overview', 'Work', 'Requests', 'Profile', 'Verification']);
   await switchTo(new RegExp(hospital));
   await expect(heading).toHaveText(hospital);
 

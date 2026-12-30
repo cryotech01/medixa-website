@@ -57,8 +57,9 @@ const messages: Record<string, string> = {
   SELECTION_CONFLICT: 'Someone was already chosen for this job. Reload the page to see who.',
   PROFESSIONAL_NOT_ELIGIBLE: 'This person cannot take the job at the moment. Please choose someone else.',
   PROFESSIONAL_NOT_VERIFIED: 'You can do this once our team has verified you as a service engineer.',
+  RESPONSE_ALREADY_EXISTS: 'You have already responded to this job. You find it under “Responses”.',
   THREAD_CLOSED: 'These messages are closed. You can still read them.',
-  THREAD_LIMIT_REACHED: 'These messages have reached their limit. You can still read them, and make your choice.',
+  THREAD_LIMIT_REACHED: 'These messages have reached their limit. You can still read them.',
   LAST_ORG_ADMIN: 'An organization needs at least one active admin. Make someone else an admin first.',
   ROLE_SELF_MODIFICATION: 'You cannot change your own role or suspend yourself. Ask another admin.',
   PROFESSIONAL_SUSPENDED: 'Your professional profile is suspended, so it cannot be changed.',
@@ -78,7 +79,11 @@ function waitTime(seconds: number): string {
 /** The sentence to show for any failure. Unknown errors carry the request id, so support can find them in the logs. */
 export function errorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return 'Something went wrong. Please try again.';
-  if (error.code === 'RATE_LIMITED' || error.code === 'QUOTA_EXCEEDED') {
+  // Only the engineer's job list and job pages have a quota, and it starts again at midnight in India.
+  if (error.code === 'QUOTA_EXCEEDED') {
+    return 'You have reached the number of jobs you can look at in one day. You can look at more after midnight.';
+  }
+  if (error.code === 'RATE_LIMITED') {
     return `Too many attempts. Please try again ${error.retryAfter ? waitTime(error.retryAfter) : 'later'}.`;
   }
   const known = messages[error.code];

@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardText, Handshake, SealCheck } from '@phosphor-icons/react/dist/ssr';
+import { Briefcase, ClipboardText, Handshake, SealCheck } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { Facts } from '@/components/app/Facts';
@@ -9,6 +9,7 @@ import { Panel } from '@/components/app/Panel';
 import { buttonClass } from '@/components/ui/Button';
 import { cityName } from '@/features/account/useContexts';
 import { jobsPath } from '@/features/jobs/queries';
+import { FEED_PATH } from '@/features/work/queries';
 
 import { ProfessionalLayout } from './ProfessionalLayout';
 import { ProfessionalOffer } from './ProfessionalOffer';
@@ -68,7 +69,13 @@ function Overview({ profile }: { profile: Profile }) {
           />
         </Panel>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <LinkCard
+          href={FEED_PATH}
+          icon={Briefcase}
+          title="Work"
+          text="Jobs that fit you, your responses, and who chose you."
+        />
         <LinkCard
           href={jobsPath(null)}
           icon={Handshake}

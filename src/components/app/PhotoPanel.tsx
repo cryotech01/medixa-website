@@ -13,6 +13,7 @@ import { Panel } from './Panel';
 
 const MAX_MB = 5;
 const MAX_PHOTOS = 5;
+const nothing = () => Promise.resolve();
 
 /** Up to five photos of a machine or a fault. Kind and size are checked here for a quick answer only; the API decides. */
 export function PhotoPanel({
@@ -21,8 +22,8 @@ export function PhotoPanel({
   photos,
   subject,
   mayEdit,
-  onAdd,
-  onRemove,
+  onAdd = nothing,
+  onRemove = nothing,
 }: {
   title: string;
   lead?: string | undefined;
@@ -30,8 +31,9 @@ export function PhotoPanel({
   /** What they show, for the text of each picture. */
   subject: string;
   mayEdit: boolean;
-  onAdd: (file: File) => Promise<unknown>;
-  onRemove: (photoId: string) => Promise<unknown>;
+  /** Needed only with `mayEdit`. */
+  onAdd?: (file: File) => Promise<unknown>;
+  onRemove?: (photoId: string) => Promise<unknown>;
 }) {
   const [problem, setProblem] = useState<string>();
   const upload = useMutation({ mutationFn: onAdd });

@@ -1,14 +1,14 @@
 # medixa-website — Project Status
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 | | |
 |---|---|
 | Design | `01-frontend-design.md`: **Proposed, built slice by slice**. Answered by the owner on 2026-12-22: Q1, Q2, Q10 (W0); Q4–Q9 as recommended, Q11 (**DOTMEDIXA**) and GSAP for motion (W1). Open: Q3 (real photos) |
 | Brand | Received 2026-12-22 (`DOTMEDIXA_Logo_Package`, kept out of git); recorded in design §7.1 |
-| Current slice | **W6 — Jobs, requester side**: **built** on `feat/w6-jobs` (2026-12-28), not merged yet |
-| Next slice | W7 — Work, professional side (design §14) |
-| Done before | **W5 — Organizations and equipment**: merged into `main` 2026-12-28 (pull request 5). **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
+| Current slice | **W7 — Work, professional side**: **built** on `feat/w7-work` (2026-12-29), not merged yet |
+| Next slice | W8 — Close-out (design §14) |
+| Done before | **W6 — Jobs, requester side**: merged into `main` (pull request 6). **W5 — Organizations and equipment**: merged into `main` 2026-12-28 (pull request 5). **W4 — Professional profile and verification**: merged into `main` (pull request 4). **W3 — Account and contexts**: merged into `main` 2026-12-25. **W2 — Sign-in**: merged into `main` 2026-12-25. **W1 — Public website**: merged into `main` 2026-12-22; the owner's review of the copy and look (Q8) is planned before launch. **W0 — Foundation**: merged into `main` 2026-12-22 after CI passed on GitHub; repository `cryotech01/medixa-website` (private) |
 
 ## Before launch (owner, 2026-12-25: these can wait until just before launch)
 
@@ -21,6 +21,32 @@ password-reset forms say that they are not available), `NEXT_PUBLIC_FILES_ORIGIN
 without it profile photos do not show), and `CAPTCHA_PROVIDER=turnstile` with the secret key on the backend's
 server; save the "Notify me" list, switch `wrangler.jsonc` to `out/`, send
 the launch message, delete the list; optionally set the analytics token.
+
+## W7 — Work, professional side (2026-12-29)
+
+**Built:** `/app/work` (open jobs that fit the profile, with filters), `/app/work/job?id=` (the job, and the form to respond),
+`/app/work/responses` and `/app/work/response?id=` (status, offer, change, withdraw, messages), `/app/work/assignments` and
+`/app/work/assignment?id=` (what comes next, decline before the introduction, the requester's name and address after it). Menu
+item "Work" for engineers and technicians; notices about jobs, responses and assignments open their page. No new dependency.
+
+**Decided while building:** every job listed or opened counts against a daily quota and a missing one as probing (ADR-053), so
+these two answers are kept for 12 minutes and never asked for in the background; "Look for new jobs" asks again. The job list
+does not say which jobs were answered, so the website compares it with the newest 50 responses; for an older one the API
+refuses the second response. The message thread and the "end" form are now shared by both sides (`components/app`).
+
+**Waits for W8:** "not taken", completion report, feedback. **Waits for the owner:** the sentence about introductions being free
+and without a limit "during the trial", on the assignments page.
+
+| Check | Result |
+|---|---|
+| `eslint src tests`, `tsc --noEmit`, `npm test` | clean, **98 passed** |
+| `npm run build` | succeeded, 46 pages with CSP |
+| `npx playwright test`, the three screens at the same time, two workers each | **666 passed**, 9 skipped by design, 0 failed |
+| `npm run test:live` with `LIVE_API_PORT=4010` and a build for that port | **34 passed** (2 new) |
+| `npm run lhci` (4 public pages × 3) | every assertion passed. One of the three runs of `/for-hospitals` was slow (performance 0.67, LCP 5.3 s; the other two 1.00), like `/faq` in the run for W6. Cause not found |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+| Before the commit, 2026-12-30 | `format:check`, `eslint src tests`, `npm run typecheck` clean; `npm test` **98 passed**. The build, browser, live and Lighthouse runs were not repeated: only a blank line and documents changed |
+| Not done | manual screen-reader pass; the introduction against the real backend, which needs the coordinator's admin app (the browser tests use a prepared answer) |
 
 ## W6 — Jobs, requester side (2026-12-28)
 

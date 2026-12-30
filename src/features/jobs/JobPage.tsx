@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
+import { EndAction } from '@/components/app/EndAction';
 import { Facts } from '@/components/app/Facts';
 import { ListState } from '@/components/app/ListState';
 import { Panel } from '@/components/app/Panel';
@@ -16,7 +17,6 @@ import { machinePath } from '@/features/equipment/queries';
 import { formatDate } from '@/lib/format/dates';
 
 import { AssignmentPanel } from './AssignmentPanel';
-import { EndAction } from './EndAction';
 import { JobForm } from './JobForm';
 import { JobHistory } from './JobHistory';
 import { JobProgress } from './JobProgress';
